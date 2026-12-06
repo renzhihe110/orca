@@ -25,7 +25,6 @@ import { SectionHeaderIcon } from './SectionHeaderIcon'
 import {
   getProjectGroupHeaderPaddingLeft,
   PINNED_SECTION_HEADER_PADDING_LEFT,
-  WORKTREE_SECTION_HEADER_PADDING_LEFT
 } from './indentation'
 import { FolderPathStatusIndicator } from './FolderPathStatusIndicator'
 import { RepoScanUnavailableIndicator } from './RepoScanUnavailableIndicator'
@@ -58,6 +57,7 @@ export function renderWorktreeSectionHeaderRow(
   const { ctx, row, vItem, isActiveStickyHeader } = args
   const isRepoHeader = ctx.groupBy === 'repo' && row.repo !== undefined
   const isProjectGroupHeader = ctx.groupBy === 'repo' && row.projectGroup !== undefined
+  const isProjectHeader = isRepoHeader || isProjectGroupHeader
   const projectGroupId =
     isProjectGroupHeader && !row.repo && typeof row.projectGroup?.id === 'string'
       ? row.projectGroup.id
@@ -79,10 +79,10 @@ export function renderWorktreeSectionHeaderRow(
       ? getWorkspaceStatusFromGroupKey(row.key, ctx.workspaceStatuses)
       : null
   const isPinnedHeader = row.key === PINNED_GROUP_KEY
-  // Why: Pinned drops its glyph, so it gets its own inset and a muted, lighter title.
   const sectionPaddingLeft = isPinnedHeader
     ? PINNED_SECTION_HEADER_PADDING_LEFT
-    : WORKTREE_SECTION_HEADER_PADDING_LEFT
+    : getProjectGroupHeaderPaddingLeft(isProjectHeader ? (row.projectGroupDepth ?? 0) : 0)
+  const headerTitleSize = isProjectHeader ? 'text-sm' : 'text-[13px]'
   const headerTitleTone = isPinnedHeader ? 'font-medium text-muted-foreground' : 'font-semibold'
   const headerVisual = getSidebarHeaderVisual(row.icon, ctx.workspaceStatuses, t)
   const label = translateWorkspaceStatusHeaderLabel(
@@ -106,7 +106,7 @@ export function renderWorktreeSectionHeaderRow(
   const toggleHeader = (event: React.MouseEvent | React.KeyboardEvent): void =>
     toggleSectionHeaderCollapse(event, { collapseKey, canToggle }, ctx)
   // Why: repo/project/status/pinned/other-windows share compact section chrome; flat "All" stays a simple label.
-  const showHeaderCollapseAffordance = canCollapseSectionHeader(row, headerWorkspaceStatus !== null)
+  const showHeaderCollapseAffordance = isProjectHeader ? canToggle : canCollapseSectionHeader(row, headerWorkspaceStatus !== null)
   const collapseAffordance = showHeaderCollapseAffordance ? (
     <SectionHeaderCollapseAffordance
       collapsed={isHeaderCollapsed}
@@ -179,13 +179,7 @@ export function renderWorktreeSectionHeaderRow(
                 'rounded-md bg-worktree-sidebar-accent ring-1 ring-worktree-sidebar-ring/40',
               row.repo && 'overflow-hidden'
             )}
-            style={{
-              // Why: non-project headers like "All" are flat-list labels; don't reserve project hierarchy indent.
-              paddingLeft:
-                isRepoHeader || isProjectGroupHeader
-                  ? getProjectGroupHeaderPaddingLeft(row.projectGroupDepth ?? 0)
-                  : sectionPaddingLeft
-            }}
+            style={{ paddingLeft: sectionPaddingLeft }}
             onDragOver={
               isPinnedHeader
                 ? ctx.onWorkspacePinDragOver
@@ -223,6 +217,7 @@ export function renderWorktreeSectionHeaderRow(
                 : undefined
             }
           >
+            {isProjectHeader && (<div className="-ml-2.5 -mr-1 w-5 shrink-0">{collapseAffordance}</div>)}
             {/* Stretch the title’s grab area to row height; action attributes exclude buttons while padding still arms drag. */}
             <div
               {...drag.handleAttributes}
@@ -245,10 +240,10 @@ export function renderWorktreeSectionHeaderRow(
 
               <div className="min-w-0 flex-1">
                 <div className="flex min-w-0 items-center gap-1.5">
-                  <div className={cn('min-w-0 truncate text-[13px] leading-4', headerTitleTone)}>
+                  <div className={cn('min-w-0 truncate leading-4', headerTitleSize, headerTitleTone)}>
                     {label}
                   </div>
-                  {isPinnedHeader || ctx.foldBesideTitle ? collapseAffordance : null}
+                  {!isProjectHeader && (isPinnedHeader || ctx.foldBesideTitle) ? collapseAffordance : null}
                   {hostContext ? <ProjectHeaderHostLabel context={hostContext} /> : null}
                   <RepoForkIndicator upstream={getRepoForkParent(row.repo)} />
                   <FolderPathStatusIndicator status={projectGroupPathStatus} />
@@ -275,7 +270,7 @@ export function renderWorktreeSectionHeaderRow(
                 folderBackedProjectGroup={folderBackedProjectGroup}
                 folderPathStatus={projectGroupPathStatus}
               >
-                {ctx.foldBesideTitle ? null : collapseAffordance}
+                {isProjectHeader || ctx.foldBesideTitle ? null : collapseAffordance}
               </SectionHeaderActions>
             )}
           </div>

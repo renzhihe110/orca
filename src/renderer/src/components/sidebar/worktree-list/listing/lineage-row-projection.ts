@@ -9,7 +9,7 @@ import {
 import { isPinnedWorktreeRow, workspaceRowIdentity } from './renderable-rows'
 import type { WorktreeGroupBy } from '../../../../../../shared/sidebar-list/row-types'
 import {
-  getFolderWorkspaceRowGeometry,
+  getWorkspaceRowGeometry,
   getWorktreeCardContentIndentDirect,
   getWorktreeCardSurfaceInsetDirect,
   FLUSH_CARD_CONTENT_PULLBACK,
@@ -55,6 +55,7 @@ const LEGACY_GUIDE_OFFSET = LINEAGE_CHILDREN_INLINE_OFFSET - LEGACY_STATUS_LANE_
 const BRANCH_END_INSET = WORKTREE_CARD_SURFACE_LEFT_INSET
 // Why: a compact line starts with its agent's logo, so its connector stands under the logo's middle.
 const COMPACT_GUIDE_SHIFT = 5
+const PROJECT_WORKSPACE_SURFACE_INSET = 16
 
 export type LineageRowProjection = ReturnType<typeof buildLineageRowProjection>
 
@@ -113,9 +114,9 @@ export function buildLineageRowProjection(
         right = ancestor.right
         // Why: v1 already carries pb-1.5 + border below its toggle; v2 starts the tree line below the card.
         const firstChildGap = !newCardStyle ? 6 : v2 ? 4 : 0
-        before = parent === index - 1 ? firstChildGap : 4
+        before = compactLine ? 0 : parent === index - 1 ? firstChildGap : 4
       } else if (row.type === 'folder-workspace') {
-        const geometry = getFolderWorkspaceRowGeometry({
+        const geometry = getWorkspaceRowGeometry({
           experimentalNewWorktreeCardStyle: newCardStyle,
           isFolderBackedWorkspaceChild:
             !isPinnedWorktreeRow(row) &&
@@ -134,6 +135,9 @@ export function buildLineageRowProjection(
           0,
           getWorktreeCardContentIndentDirect(isGrouped, row.groupDepth, row.depth) - surfaceInset
         )
+      }
+      if (parent === null && groupBy === 'repo' && !isPinnedWorktreeRow(row)) {
+        left += PROJECT_WORKSPACE_SURFACE_INSET
       }
     }
     frames.push({
