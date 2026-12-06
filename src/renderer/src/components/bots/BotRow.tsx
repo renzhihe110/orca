@@ -278,6 +278,7 @@ function BotRowFoldToggle({
     // leftward.
     <button
       type="button"
+      data-s4-control="row-action"
       className={cn(
         FOLD_TOGGLE_CLASS,
         // Negative margins cancel the row's padding so the strip spans its full height and right
@@ -312,6 +313,7 @@ function BotRowFoldToggle({
       ) : null}
       <span className="flex size-4 items-center justify-center">
         <ChevronDown
+          data-s4-bot-chevron=""
           className={cn(
             'size-3.5 transition-transform',
             folded

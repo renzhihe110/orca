@@ -1,5 +1,5 @@
 import React from 'react'
-import { Check, PackageOpen, Trash2, Upload } from 'lucide-react'
+import { Check, PackageOpen, PawPrint, Trash2, Upload } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   DropdownMenu,
@@ -130,10 +130,13 @@ function PetStatusSegmentInner(): React.JSX.Element {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
+          data-s4-control="pet-status"
           className="group inline-flex items-center cursor-pointer pl-1 py-0.5"
           aria-label={t('auto.components.status.bar.PetStatusSegment.aec479308a', 'Pet menu')}
         >
+          <PawPrint data-s4-pet-icon aria-hidden className="hidden size-3" />
           <span
+            data-s4-pet-label=""
             className={`rounded px-1 py-0.5 text-[11px] font-medium text-muted-foreground group-hover:bg-accent/70 group-hover:text-foreground ${petVisible ? '' : 'opacity-50'}`}
           >
             {label}
@@ -172,7 +175,7 @@ function PetStatusSegmentInner(): React.JSX.Element {
             type="range"
             min={PET_SIZE_MIN}
             max={PET_SIZE_MAX}
-            step={10}
+            step={1}
             value={petSize}
             onChange={(e) => setPetSize(Number(e.target.value))}
             className="w-full"

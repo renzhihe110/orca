@@ -10,6 +10,7 @@ export function NativeChatDiffView({ lines }: { lines: DiffLine[] }): React.JSX.
       {lines.map((line, i) => (
         <div
           key={i}
+          data-s4-diff-line={line.kind}
           className={cn(
             'whitespace-pre-wrap break-words px-2',
             line.kind === 'add' && 'bg-[var(--diff-added-background)] text-chat-diff-added',

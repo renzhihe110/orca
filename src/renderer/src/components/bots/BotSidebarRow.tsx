@@ -80,7 +80,7 @@ export function BotSidebarRowPicture({
 }): React.JSX.Element {
   return (
     <span className="relative mr-2 shrink-0">
-      <span className={cn('flex', pictureClassName)} style={pictureStyle}>
+      <span data-s4-control="avatar" className={cn('flex', pictureClassName)} style={pictureStyle}>
         {picture}
       </span>
       {mark}

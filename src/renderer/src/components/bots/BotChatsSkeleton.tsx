@@ -9,15 +9,18 @@ export function BotChatsSkeleton({ toolbar = false }: { toolbar?: boolean }): Re
       <div aria-hidden="true">
         {toolbar ? (
           <div className="px-0.5 pb-2">
-            <div className="h-7 w-full rounded-md bg-muted/60" />
+            <div data-s4-control="skeleton" className="h-7 w-full rounded-md bg-muted/60" />
           </div>
         ) : null}
-        {['w-24', 'w-32', 'w-20'].map((titleWidth) => (
+        {['w-3/5', 'w-4/5', 'w-1/2'].map((titleWidth) => (
           <div key={titleWidth} className="flex min-w-0 gap-2 py-1.5 pr-2 pl-5">
             <div className="mt-0.5 size-3.5 shrink-0 rounded bg-muted/60" />
             <div className="flex min-w-0 flex-1 flex-col gap-2 py-0.5">
-              <div className={cn('h-3 max-w-full rounded bg-muted', titleWidth)} />
-              <div className="h-2.5 w-3/4 rounded bg-muted/60" />
+              <div
+                data-s4-control="skeleton"
+                className={cn('h-3 max-w-full rounded bg-muted', titleWidth)}
+              />
+              <div data-s4-control="skeleton" className="h-2.5 w-3/4 rounded bg-muted/60" />
             </div>
           </div>
         ))}
