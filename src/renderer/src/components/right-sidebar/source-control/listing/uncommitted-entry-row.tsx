@@ -1,7 +1,7 @@
 import React from 'react'
 import { ChevronDown, MessageSquare, Minus, Plus, Trash, Undo2 } from 'lucide-react'
 import { FileTypeIcon } from '@/components/icons/FileTypeIcon'
-import { basename, dirname, joinPath } from '@/lib/path'
+import { joinPath } from '@/lib/path'
 import { cn } from '@/lib/class-names'
 import { writeWorkspaceFileDragPaths } from '@/lib/files/drop/workspace-file-drag'
 import { writeWorkspaceFileDragSourceForWorkspace } from '@/lib/files/drop/workspace-file-drag-source'
@@ -15,7 +15,7 @@ import {
   getLocalizedConflictKindLabel,
   getLocalizedConflictResolutionLabel
 } from './conflict-label'
-import { DiffLineCounts } from './diff-line-counts'
+import { SourceControlFileChanges, SourceControlFileName } from './file-row-columns'
 import { reviewNoteCountTitle } from './review-note-count-title'
 import { SourceControlEntryContextMenu } from './entry-context-menu'
 import {
@@ -36,7 +36,6 @@ import {
   getSubmoduleWorktreeOnlyTooltip
 } from './row-layout'
 import { STATUS_COLORS } from '../../../../lib/source-control/paths/git-path-decoration'
-import { STATUS_LABELS } from '../../../../../../shared/git/status/git-status-labels'
 
 export const UncommittedEntryRow = React.memo(function UncommittedEntryRow({
   entryKey,
@@ -82,9 +81,6 @@ export const UncommittedEntryRow = React.memo(function UncommittedEntryRow({
 }): React.JSX.Element {
   const t = useTranslate()
   useUiLanguageRevision()
-  const fileName = basename(entry.path)
-  const parentDir = dirname(entry.path)
-  const dirPath = parentDir === '.' ? '' : parentDir
   const isUnresolvedConflict = entry.conflictStatus === 'unresolved'
   const isSubmoduleWorktreeOnly = isSubmoduleWorktreeOnlyChange(entry)
   const conflictLabel = entry.conflictKind
@@ -96,6 +92,7 @@ export const UncommittedEntryRow = React.memo(function UncommittedEntryRow({
   // Parent Git cannot unstage submodule-internal files; match bulk gating.
   const canUnstage = canUnstageStatusEntry(entry)
   const conflictResolutions = getConflictResolutions(entry)
+  const hasRowActions = conflictResolutions.length > 0 || canDiscard || canStage || canUnstage
 
   return (
     <SourceControlEntryContextMenu
@@ -174,13 +171,8 @@ export const UncommittedEntryRow = React.memo(function UncommittedEntryRow({
           className: 'size-3.5 shrink-0',
           style: { color: STATUS_COLORS[entry.status] }
         })}
-        <div className="min-w-0 flex-1 text-xs">
-          <span className="min-w-0 block truncate">
-            <span className="text-foreground">{fileName}</span>
-            {showPathHint && dirPath && (
-              <span className="ml-1.5 text-[11px] text-muted-foreground">{dirPath}</span>
-            )}
-          </span>
+        <div className="min-w-0 flex-1">
+          <SourceControlFileName path={entry.path} showPathHint={showPathHint} />
           {conflictLabel && (
             <div className="truncate text-[11px] text-muted-foreground">{conflictLabel}</div>
           )}
@@ -206,17 +198,22 @@ export const UncommittedEntryRow = React.memo(function UncommittedEntryRow({
         {entry.conflictStatus ? (
           <ConflictBadge entry={entry} />
         ) : (
-          <>
-            <DiffLineCounts added={entry.added} removed={entry.removed} />
-            <span
-              className="w-4 shrink-0 text-center text-[10px] font-bold"
-              style={{ color: STATUS_COLORS[entry.status] }}
-            >
-              {STATUS_LABELS[entry.status]}
-            </span>
-          </>
+          // Keep the file column stable when actions take over the trailing space.
+          <div
+            className={cn(
+              'shrink-0',
+              hasRowActions &&
+                'group-hover:opacity-0 group-focus-within:opacity-0 [@media(hover:none)]:opacity-0'
+            )}
+          >
+            <SourceControlFileChanges
+              added={entry.added}
+              removed={entry.removed}
+              status={entry.status}
+            />
+          </div>
         )}
-        <div className={SOURCE_CONTROL_ROW_ACTION_OVERLAY_CLASS}>
+        <div className={cn(SOURCE_CONTROL_ROW_ACTION_OVERLAY_CLASS, 'justify-end empty:hidden')}>
           {conflictResolutions.map((resolution) => (
             <ActionButton
               key={resolution}

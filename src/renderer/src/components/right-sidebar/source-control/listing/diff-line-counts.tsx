@@ -29,30 +29,58 @@ export function formatDiffLineCountsLabel(added: number, removed: number, t: Tra
 export function DiffLineCounts({
   added,
   removed,
-  size = 'xs'
+  size = 'xs',
+  layout = 'inline'
 }: {
   added?: number
   removed?: number
   size?: 'xs' | 'sm'
+  layout?: 'inline' | 'columns'
 }): React.JSX.Element | null {
   const t = useTranslate()
   const addedCount = typeof added === 'number' && added > 0 ? added : 0
   const removedCount = typeof removed === 'number' && removed > 0 ? removed : 0
-  if (addedCount === 0 && removedCount === 0) {
+  const columns = layout === 'columns'
+  const hasCounts = addedCount > 0 || removedCount > 0
+  // Keep the columns in place for files with no available line counts.
+  if (!columns && !hasCounts) {
     return null
   }
   return (
-    <span className={cn('shrink-0 tabular-nums', size === 'sm' ? 'text-xs' : 'text-[10px]')}>
-      <span aria-hidden="true">
-        {addedCount > 0 && (
-          <span style={{ color: 'var(--git-decoration-added)' }}>+{addedCount}</span>
-        )}
-        {addedCount > 0 && removedCount > 0 && <span> </span>}
-        {removedCount > 0 && (
-          <span style={{ color: 'var(--git-decoration-deleted)' }}>-{removedCount}</span>
-        )}
+    <span
+      className={cn(
+        'shrink-0 tabular-nums',
+        size === 'sm' ? 'text-xs' : 'text-[10px]',
+        columns && 'w-16'
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={columns ? 'grid grid-cols-2 gap-1 text-end text-3xs' : undefined}
+      >
+        {addedCount > 0 ? (
+          <span
+            className={columns ? 'col-start-1 truncate' : undefined}
+            style={{ color: 'var(--git-decoration-added)' }}
+            title={columns ? `+${addedCount}` : undefined}
+          >
+            +{addedCount}
+          </span>
+        ) : null}
+        {!columns && addedCount > 0 && removedCount > 0 ? <span> </span> : null}
+        {removedCount > 0 ? (
+          <span
+            className={columns ? 'col-start-2 truncate' : undefined}
+            style={{ color: 'var(--git-decoration-deleted)' }}
+            title={columns ? `-${removedCount}` : undefined}
+          >
+            -{removedCount}
+          </span>
+        ) : null}
       </span>
-      <span className="sr-only">{formatDiffLineCountsLabel(addedCount, removedCount, t)}</span>
+      {hasCounts ? (
+        <span className="sr-only">{formatDiffLineCountsLabel(addedCount, removedCount, t)}</span>
+      ) : null}
     </span>
   )
 }
