@@ -22398,6 +22398,13 @@
         "reattachFiles": "Remove them and attach them again.",
         "mailOwnerUnconfirmed": "Orca couldn't confirm this message is still meant for this chat."
       },
+      "feedback": {
+        "failed": "Could not save feedback",
+        "helpful": "Helpful",
+        "label": "Rate this response",
+        "saved": "Feedback saved on this device",
+        "unhelpful": "Not helpful"
+      },
       "taskList": {
         "title": "Tasks",
         "completed": "Completed",

@@ -3,6 +3,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { cn } from '@/lib/class-names'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-disclosure-store'
 import {
   diffNativeChatTaskLists,
@@ -44,12 +45,23 @@ function changeLabel(change: NativeChatTaskChange, t: Translate = translate): st
   }
 }
 
-function TaskRow({ task, label }: { task: NativeChatTask; label?: string }): React.JSX.Element {
+function TaskRow({
+  task,
+  label,
+  current
+}: {
+  task: NativeChatTask
+  label?: string
+  current?: boolean
+}): React.JSX.Element {
   const t = useTranslate()
   const Icon =
     task.status === 'completed' ? CircleCheck : task.status === 'in_progress' ? CircleDot : Circle
   return (
     <li
+      data-s4-control="step-row"
+      data-state={task.status}
+      aria-current={current ? 'step' : undefined}
       className={cn(
         'flex items-start gap-1.5',
         task.status === 'in_progress' && 'font-medium text-chat-foreground-strong'
@@ -69,15 +81,37 @@ function TaskRow({ task, label }: { task: NativeChatTask; label?: string }): Rea
   )
 }
 
-function Checklist({ list }: { list: TaskList }): React.JSX.Element {
+function Checklist({
+  list,
+  stages = false
+}: {
+  list: TaskList
+  stages?: boolean
+}): React.JSX.Element {
   const t = useTranslate()
+  // The stage lane is the same checklist, with one current step and no estimated percentages.
+  const currentIndex = stages ? list.tasks.findIndex((task) => task.status === 'in_progress') : -1
+  const occurrences = new Map<string, number>()
   return list.tasks.length === 0 ? (
     <p className="text-xs">{t('components.native-chat.taskList.empty', 'No tasks')}</p>
   ) : (
-    <ul aria-label={t('components.native-chat.taskList.title', 'Tasks')} className="space-y-1 py-1">
-      {list.tasks.map((task, index) => (
-        <TaskRow key={`${task.content}:${index}`} task={task} />
-      ))}
+    <ul
+      aria-label={t('components.native-chat.taskList.title', 'Tasks')}
+      data-s4-control={stages ? 'task-stages' : undefined}
+      className={stages ? 'py-1 scrollbar-sleek' : 'space-y-1 py-1'}
+    >
+      {list.tasks.map((task, index) => {
+        // Match the task diff's identity, including duplicate descriptions.
+        const occurrence = occurrences.get(task.content) ?? 0
+        occurrences.set(task.content, occurrence + 1)
+        return (
+          <TaskRow
+            key={`${task.content}:${occurrence}`}
+            task={task}
+            current={index === currentIndex}
+          />
+        )
+      })}
     </ul>
   )
 }
@@ -123,7 +157,7 @@ export function NativeChatTaskList({
         </CollapsibleTrigger>
         <CollapsibleContent>
           <div className="max-h-40 overflow-y-auto px-3 pb-2 text-xs text-muted-foreground scrollbar-sleek">
-            <Checklist list={list} />
+            <Checklist list={list} stages={!isWebClientLocation()} />
             {list.explanation ? (
               <p className="whitespace-pre-wrap break-words text-xs text-muted-foreground">
                 {list.explanation}

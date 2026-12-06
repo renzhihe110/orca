@@ -1,9 +1,11 @@
 import { ArrowUp } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { cn } from '../../../../lib/class-names'
 import { useTranslate } from '../../../../i18n/use-translate'
 import { NativeChatCopyButton } from './NativeChatCopyButton'
 import { NativeChatReplyAction } from './NativeChatReplyAction'
+import { NativeChatMessageFeedback } from './NativeChatMessageFeedback'
 import { NativeChatMessageTimestamp } from '../rows/NativeChatMessageTimestamp'
 import { withoutNativeChatVisualDirectiveLines } from '../../../../../../shared/native-chat/visuals/native-chat-visual-directive'
 
@@ -36,6 +38,7 @@ export function NativeChatAgentControls({
     <div
       data-native-chat-find-skip
       data-native-chat-reply-actions
+      data-s4-control="message-actions"
       className={cn('-ml-1.25 flex h-5 items-center gap-1', className)}
     >
       {/* A visual line means nothing pasted outside Orca, so the copy leaves it out. An image-only
@@ -69,6 +72,9 @@ export function NativeChatAgentControls({
         </TooltipContent>
       </Tooltip>
       <NativeChatMessageTimestamp timestamp={timestamp} />
+      {messageId && !isWebClientLocation() ? (
+        <NativeChatMessageFeedback key={messageId} messageId={messageId} />
+      ) : null}
     </div>
   )
 }

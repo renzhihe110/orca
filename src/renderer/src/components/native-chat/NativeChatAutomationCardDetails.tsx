@@ -162,7 +162,10 @@ function ReadyDetails({
     <>
       {/* Runs sit beside the facts, and drop below them once the card is too narrow for two columns. */}
       <div className="grid gap-3 @md:grid-cols-2">
-        <dl className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1">
+        <dl
+          data-s4-control="key-values"
+          className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1"
+        >
           <NativeChatCardFact label={t('components.native-chat.automationSaved.when', 'When')}>
             {whenLines(automation).map((line) => (
               <div key={line}>{line}</div>

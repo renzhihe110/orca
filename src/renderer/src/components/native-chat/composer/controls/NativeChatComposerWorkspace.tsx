@@ -134,7 +134,10 @@ export function NativeChatComposerWorkspace({
     ) : null
 
   return (
-    <div className="@container mt-1 flex h-5.5 shrink-0 min-w-0 items-center gap-1.5 px-3 text-2xs text-chat-foreground-faint">
+    <div
+      data-s4-control="context-line"
+      className="@container mt-1 flex h-5.5 shrink-0 min-w-0 items-center gap-1.5 px-3 text-2xs text-chat-foreground-faint"
+    >
       {hostId && (
         <span
           className={
@@ -190,7 +193,10 @@ export function NativeChatComposerWorkspace({
       )}
       <NativeChatSlackMirrorItem />
       {identity && (
-        <div className="flex min-w-[min(100%,calc(var(--spacing)*18))] flex-1 items-center">
+        <div
+          data-s4-control="branch-label"
+          className="flex min-w-[min(100%,calc(var(--spacing)*18))] flex-1 items-center"
+        >
           {identity.kind === 'branch' &&
           rowWorktreeId &&
           repoId &&

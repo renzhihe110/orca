@@ -56,7 +56,7 @@ const TOASTER_STYLE: React.CSSProperties & Record<`--${string}`, string> = {
   '--normal-bg': 'var(--notice-surface)',
   '--normal-text': 'var(--popover-foreground)',
   '--normal-border': 'var(--notice-border)',
-  '--border-radius': 'var(--radius)',
+  '--border-radius': 'var(--s4-overlay-radius, var(--radius))',
   '--width': 'min(26rem, calc(100vw - 2rem))'
 }
 

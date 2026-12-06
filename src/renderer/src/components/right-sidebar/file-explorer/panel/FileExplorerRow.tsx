@@ -244,6 +244,7 @@ export function FileExplorerRow({
           ) : null}
           {nodeStatus ? (
             <span
+              data-s4-file-status=""
               className="ml-auto shrink-0 text-[10px] font-semibold tracking-wide mr-2"
               style={{ color: statusColor ?? undefined }}
             >

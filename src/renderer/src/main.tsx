@@ -2,6 +2,8 @@
 import './diagnostics/react-commits/react-devtools-commit-hook-shim'
 import './diagnostics/react-commits/react-commit-cascade-observer'
 import './assets/main.css'
+// The desktop skin leaves the paired web client's shared styles alone.
+import './assets/desktop-s4.css'
 
 import { StrictMode } from 'react'
 import { useTranslation } from 'react-i18next'

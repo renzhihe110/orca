@@ -108,6 +108,7 @@ export function AppRailAccountMenu({
   const face = account ? (
     <span
       aria-hidden
+      data-s4-control="avatar"
       className={cn(
         'flex size-5 shrink-0 items-center justify-center rounded-full bg-foreground/15 text-[10px] font-semibold text-foreground transition-[background-color,box-shadow]',
         'group-hover:bg-foreground/25 group-aria-expanded:bg-foreground/25 group-aria-expanded:ring-1 group-aria-expanded:ring-foreground/50 group-aria-[current=page]:bg-foreground/25 group-aria-[current=page]:ring-1 group-aria-[current=page]:ring-foreground/50',
@@ -140,6 +141,7 @@ export function AppRailAccountMenu({
               <AppRailButton
                 ref={triggerRef}
                 itemId="account"
+                data-s4-control="account-row"
                 label={label}
                 // Setup progress shows as the menu's Milestones row; screen readers also hear it on the button.
                 aria-describedby={milestones ? setupDescriptionId : undefined}

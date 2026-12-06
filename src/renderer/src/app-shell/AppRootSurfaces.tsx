@@ -6,6 +6,8 @@ import { memo, Suspense } from 'react'
 import { createPortal } from 'react-dom'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useTranslate } from '@/i18n/use-translate'
+import { useMediaQuery } from '@/hooks/use-media-query'
+import { isWebClientLocation } from './platform/web-client-location'
 import { RecoverableRenderErrorBoundary } from '../components/error-boundaries/RecoverableRenderErrorBoundary'
 import NewWorkspaceComposerModal from '../components/new-workspace/composer/NewWorkspaceComposerModal'
 import { CrashReportDialog } from '../components/crash-report/CrashReportDialog'
@@ -140,7 +142,11 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
   const hasSshCredentialRequest = useAppStore((s) => s.sshCredentialQueue.length > 0)
   const remoteServerUpdateDialogOpen = useAppStore((s) => s.remoteServerUpdateDialogOpen)
 
-  const renderPetOverlay = shouldRenderPetOverlay({ persistedUIReady, petEnabled, petVisible })
+  const narrowPetWindow = useMediaQuery('(width < 900px)')
+  // A hidden status bar leaves the compact overlay available as a fallback.
+  const petInStatusBar = narrowPetWindow && statusBarVisible && !isWebClientLocation()
+  const renderPetOverlay =
+    !petInStatusBar && shouldRenderPetOverlay({ persistedUIReady, petEnabled, petVisible })
 
   return (
     <>

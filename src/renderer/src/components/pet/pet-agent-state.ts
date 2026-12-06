@@ -15,6 +15,7 @@ export type PetAnimationName =
   | 'running-left'
 
 export type PetDragAnimation = 'running-right' | 'running-left' | null
+type PetActivityAnimation = 'idle' | 'running' | 'waiting' | 'review'
 
 // Advance horizontal hysteresis only after accepted travel so slow diagonal drags accumulate.
 export function nextPetDragAnimation(
@@ -45,7 +46,7 @@ function agentStateAnimation(
   acknowledgedAgentsByPaneKey: Record<string, number>,
   now: number,
   staleAfterMs: number
-): PetAnimationName {
+): PetActivityAnimation {
   let hasWorking = false
   let hasDone = false
 
@@ -79,7 +80,8 @@ function agentStateAnimation(
   return 'idle'
 }
 
-export function selectPetAnimationName({
+/** Keep the real activity available while gestures temporarily choose a different sprite row. */
+export function selectPetPresentation({
   entries,
   acknowledgedAgentsByPaneKey,
   dragging,
@@ -87,14 +89,22 @@ export function selectPetAnimationName({
   hovering,
   now,
   staleAfterMs
-}: PetAnimationInput): PetAnimationName {
+}: PetAnimationInput): { activity: PetActivityAnimation | 'failed'; animation: PetAnimationName } {
   const base = agentStateAnimation(entries, acknowledgedAgentsByPaneKey, now, staleAfterMs)
+  const failed = entries.some(
+    (entry) =>
+      entry.mainAgent?.outcome === 'failure' &&
+      isAgentStatusFresh(entry, now, staleAfterMs) &&
+      isAgentTurnUnacknowledged(
+        acknowledgedAgentsByPaneKey[entry.paneKey] ?? 0,
+        agentAttentionTurnAt(entry)
+      )
+  )
   // Horizontal drags run toward the pointer; stationary grabs retain live agent state, and plain hover jumps.
-  if (dragging) {
-    return dragAnimation ?? base
-  }
-  if (hovering) {
-    return 'jumping'
-  }
-  return base
+  const animation = dragging ? (dragAnimation ?? base) : hovering ? 'jumping' : base
+  return { activity: failed ? 'failed' : base, animation }
+}
+
+export function selectPetAnimationName(input: PetAnimationInput): PetAnimationName {
+  return selectPetPresentation(input).animation
 }

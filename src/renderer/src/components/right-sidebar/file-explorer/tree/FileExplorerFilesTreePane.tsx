@@ -116,6 +116,7 @@ export function FileExplorerFilesTreePane({
 
   return (
     <ScrollArea
+      data-s4-control="file-tree"
       className={cn(
         // Radix forces inline position:relative, so size by height to let the viewport overflow.
         'h-full min-h-0',
