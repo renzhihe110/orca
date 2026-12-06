@@ -2,6 +2,7 @@
 
 import { createToolInputDisplay } from './native-chat-tool-summary'
 import { isToolCallBlock, type NativeChatBlock } from '../native-chat-types'
+import { pairToolBlocks } from './native-chat-tool-pairs'
 
 type NativeChatToolCallBlock = Extract<NativeChatBlock, { type: 'tool-call' }>
 
@@ -83,7 +84,7 @@ export function describeLatestToolCall(call: NativeChatToolCallBlock): string {
   return preview ? `${toolName} ${preview}` : toolName
 }
 
-/** Newest active call; lifecycle-less blocks count only during a known working turn so restored orphan calls cannot spin forever. */
+/** Prefer reported running calls; an unanswered legacy call needs a known working turn. */
 export function selectActiveToolCall(
   blocks: readonly NativeChatBlock[],
   { activeTurnIsWorking }: { activeTurnIsWorking?: boolean }
@@ -92,16 +93,16 @@ export function selectActiveToolCall(
     return null
   }
   const calls = blocks.filter(isToolCallBlock)
-  for (let index = calls.length - 1; index >= 0; index--) {
-    const call = calls[index]
-    if (
-      call &&
-      (call.state === 'running' || (call.state == null && activeTurnIsWorking === true))
-    ) {
-      return call
-    }
+  const running = calls.findLast((call) => call.state === 'running')
+  if (running || activeTurnIsWorking !== true || !calls.some((call) => call.state == null)) {
+    return running ?? null
   }
-  return null
+  // Legacy transcripts prove settlement with a paired result instead of a call state.
+  return (
+    pairToolBlocks(blocks).findLast(
+      ({ call, result }) => call !== undefined && call.state == null && result === undefined
+    )?.call ?? null
+  )
 }
 
 /** Fallback summary when no per-tool summary is available. */
