@@ -1,12 +1,12 @@
 import React from 'react'
 import { MessageSquare } from 'lucide-react'
 import { FileTypeIcon } from '@/components/icons/FileTypeIcon'
-import { basename, dirname, joinPath } from '@/lib/path'
+import { joinPath } from '@/lib/path'
 import { cn } from '@/lib/class-names'
 import { writeWorkspaceFileDragPaths } from '@/lib/files/drop/workspace-file-drag'
 import { writeWorkspaceFileDragSourceForWorkspace } from '@/lib/files/drop/workspace-file-drag-source'
 import type { GitBranchChangeEntry } from '../../../../../../shared/git/diff/git-diff-compare-types'
-import { DiffLineCounts } from './diff-line-counts'
+import { SourceControlFileChanges, SourceControlFileName } from './file-row-columns'
 import { reviewNoteCountTitle } from './review-note-count-title'
 import { SourceControlEntryContextMenu } from './entry-context-menu'
 import { toPermanentSourceControlRowOpenEvent, type SourceControlRowOpenEvent } from './split-open'
@@ -16,7 +16,6 @@ import {
   SOURCE_CONTROL_TREE_INDENT_PX
 } from './row-layout'
 import { STATUS_COLORS } from '../../../../lib/source-control/paths/git-path-decoration'
-import { STATUS_LABELS } from '../../../../../../shared/git/status/git-status-labels'
 import { useTranslate } from '@/i18n/use-translate'
 
 export function BranchEntryRow({
@@ -43,9 +42,6 @@ export function BranchEntryRow({
   showPathHint?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-  const fileName = basename(entry.path)
-  const parentDir = dirname(entry.path)
-  const dirPath = parentDir === '.' ? '' : parentDir
 
   return (
     <SourceControlEntryContextMenu
@@ -83,12 +79,7 @@ export function BranchEntryRow({
           className: 'size-3.5 shrink-0',
           style: { color: STATUS_COLORS[entry.status] }
         })}
-        <span className="min-w-0 flex-1 truncate text-xs">
-          <span className="text-foreground">{fileName}</span>
-          {showPathHint && dirPath && (
-            <span className="ml-1.5 text-[11px] text-muted-foreground">{dirPath}</span>
-          )}
-        </span>
+        <SourceControlFileName path={entry.path} showPathHint={showPathHint} />
         {commentCount > 0 && (
           <span
             className="flex shrink-0 items-center gap-0.5 text-[10px] text-muted-foreground"
@@ -98,13 +89,11 @@ export function BranchEntryRow({
             <span className="tabular-nums">{commentCount}</span>
           </span>
         )}
-        <DiffLineCounts added={entry.added} removed={entry.removed} />
-        <span
-          className="w-4 shrink-0 text-center text-[10px] font-bold"
-          style={{ color: STATUS_COLORS[entry.status] }}
-        >
-          {STATUS_LABELS[entry.status]}
-        </span>
+        <SourceControlFileChanges
+          added={entry.added}
+          removed={entry.removed}
+          status={entry.status}
+        />
       </div>
     </SourceControlEntryContextMenu>
   )
