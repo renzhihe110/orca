@@ -29,6 +29,7 @@ export function PaginationBar({
     )
   return (
     <nav
+      data-s4-control="pagination"
       aria-label={t('auto.components.TaskPage.e65757a338', 'Pagination')}
       className="flex items-center justify-center gap-1 border-t border-border/50 px-4 py-3"
     >

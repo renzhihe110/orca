@@ -108,6 +108,7 @@ export function BotSidebarRowPicture({
     <span className="relative mr-2 shrink-0">
       {/* Only the picture greys out in another window's row; its mark keeps its colour. */}
       <span
+        data-s4-control="avatar"
         data-window-marker-avatar={windowMarker ? '' : undefined}
         className={cn('flex', pictureClassName)}
         style={pictureStyle}

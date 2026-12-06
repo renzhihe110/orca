@@ -17,6 +17,7 @@ export function SectionHeaderIcon({
 }): React.JSX.Element {
   return (
     <div
+      data-s4-control={repo ? 'project-mark' : undefined}
       className={cn(
         'flex size-4 shrink-0 items-center justify-center rounded-[4px]',
         showsRepoColor ? 'text-muted-foreground' : visual.tone

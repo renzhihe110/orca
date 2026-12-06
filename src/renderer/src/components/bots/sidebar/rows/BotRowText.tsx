@@ -162,6 +162,7 @@ export function BotRowChevron({
   const t = useTranslate()
   const icon = (
     <ChevronDown
+      data-s4-bot-chevron=""
       aria-hidden
       // The shift puts the open arrow's ink on the edge. The same when folded, so it turns in place.
       className={cn(
@@ -177,6 +178,7 @@ export function BotRowChevron({
   return (
     <button
       type="button"
+      data-s4-control="row-action"
       className={cn(
         'relative flex h-5 cursor-pointer items-center rounded-sm text-muted-foreground outline-none before:absolute before:-inset-x-3 before:-inset-y-1 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
         // Stops at the gap, off the menu button. Touch hides that button, so it keeps the full reach.

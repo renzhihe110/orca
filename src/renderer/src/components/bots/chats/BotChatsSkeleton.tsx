@@ -9,7 +9,7 @@ export function BotChatsSkeleton({ toolbar = false }: { toolbar?: boolean }): Re
       <div aria-hidden="true">
         {toolbar ? (
           <div className="px-0.5 pb-2">
-            <div className="h-7 w-full rounded-md bg-muted/60" />
+            <div data-s4-control="skeleton" className="h-7 w-full rounded-md bg-muted/60" />
           </div>
         ) : null}
         {['w-24', 'w-32', 'w-20'].map((titleWidth) => (
@@ -19,10 +19,10 @@ export function BotChatsSkeleton({ toolbar = false }: { toolbar?: boolean }): Re
             </div>
             <div className="flex min-w-0 flex-1 flex-col">
               <div className="flex h-5 items-center">
-                <div className={cn('h-3 max-w-full rounded bg-muted', titleWidth)} />
+                <div data-s4-control="skeleton" className={cn('h-3 max-w-full rounded bg-muted', titleWidth)} />
               </div>
               <div className="flex h-4 items-center">
-                <div className="h-2.5 w-3/4 rounded bg-muted/60" />
+                <div data-s4-control="skeleton" className="h-2.5 w-3/4 rounded bg-muted/60" />
               </div>
             </div>
           </div>

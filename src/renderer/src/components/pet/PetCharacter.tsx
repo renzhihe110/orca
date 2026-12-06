@@ -31,6 +31,7 @@ export function PetCharacter({
   size,
   baseAnimation,
   interaction,
+  activity,
   steppedBob = false
 }: {
   pet: ResolvedPet
@@ -38,6 +39,7 @@ export function PetCharacter({
   baseAnimation: PetAgentBaseAnimation
   interaction: PetPointerInteraction
   // One whole-pixel step at a time: a smooth bob redraws an always-on-top window at the display's full rate.
+  activity?: PetAgentBaseAnimation | 'failed'
   steppedBob?: boolean
 }): React.JSX.Element {
   const documentVisible = useDocumentVisible()
@@ -58,6 +60,8 @@ export function PetCharacter({
   return (
     <div
       {...handlers}
+      data-s4-control={activity ? 'pet-overlay' : undefined}
+      data-s4-pet-activity={activity}
       className="pointer-events-auto flex h-fit w-fit select-none"
       style={{
         cursor: dragging ? 'grabbing' : 'grab',
