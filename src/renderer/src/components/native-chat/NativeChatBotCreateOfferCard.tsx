@@ -350,7 +350,10 @@ function OfferCard({
         {hasDetails ? (
           <NativeChatExpandable open={open}>
             {open ? (
-              <dl className="mt-2 grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1 border-t border-border pt-2">
+              <dl
+                data-s4-control="key-values"
+                className="mt-2 grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1 border-t border-border pt-2"
+              >
                 {details.map((detail) => (
                   <NativeChatCardFact key={detail.label} label={say(detail.label)}>
                     {detail.text}

@@ -79,6 +79,7 @@ export function NativeChatToolOutput({
     <div className="space-y-1">
       <pre
         data-native-chat-code-content
+        data-s4-control="terminal-output"
         className={cn(
           'max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-chat-code-border bg-chat-code-surface p-2 font-mono text-chat-code scrollbar-sleek',
           body.isError ? 'text-destructive' : 'text-chat-foreground'

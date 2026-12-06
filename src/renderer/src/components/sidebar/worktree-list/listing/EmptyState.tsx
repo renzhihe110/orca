@@ -50,7 +50,10 @@ export function SidebarWorktreeListEmptyState({
       {/* The viewport that owns the workspace shortcuts isn't mounted without rows; Bots rows still cycle. */}
       <WorktreeListShortcutKeyboard />
       <div className="worktree-sidebar-scrollbar flex h-full flex-col overflow-y-auto overflow-x-hidden pl-1 pt-px">
-        <div className="flex flex-col items-center gap-2 px-4 py-6 text-center text-[11px] text-muted-foreground">
+        <div
+          data-s4-control="empty-state"
+          className="flex flex-col items-center gap-2 px-4 py-6 text-center text-[11px] text-muted-foreground"
+        >
           {discoveryCompleted && (
             <span>
               {projectScope && !hasFilters && scopedRepo

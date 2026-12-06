@@ -1,4 +1,6 @@
 import '../assets/main.css'
+// The explorer renders the desktop branches and their desktop-only styles.
+import '../assets/desktop-s4.css'
 
 import ReactDOM from 'react-dom/client'
 import { getDefaultSettings } from '../../../shared/orca-profiles/constants'

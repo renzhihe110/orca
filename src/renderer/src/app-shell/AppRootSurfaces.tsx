@@ -6,6 +6,8 @@ import { memo, Suspense } from 'react'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { createPortal } from 'react-dom'
 import { useTranslate } from '@/i18n/use-translate'
+import { useMediaQuery } from '@/hooks/use-media-query'
+import { isWebClientLocation } from './platform/web-client-location'
 import { RecoverableRenderErrorBoundary } from '../components/error-boundaries/RecoverableRenderErrorBoundary'
 import { CrashReportDialog } from '../components/crash-report/CrashReportDialog'
 import { MarkdownTemplatePicker } from '../components/editor/markdown/documents/MarkdownTemplatePicker'
@@ -112,6 +114,12 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
   const activeContextualTourId = useAppStore((s) => s.activeContextualTourId)
   const hasSshCredentialRequest = useAppStore((s) => s.sshCredentialQueue.length > 0)
   const remoteServerUpdateDialogOpen = useAppStore((s) => s.remoteServerUpdateDialogOpen)
+
+  const narrowPetWindow = useMediaQuery('(width < 900px)')
+  // A hidden status bar leaves the compact overlay available as a fallback.
+  const petInStatusBar = narrowPetWindow && statusBarVisible && !isWebClientLocation()
+  const renderPetOverlay =
+    !petInStatusBar && shouldRenderPetOverlay({ persistedUIReady, petEnabled, petVisible })
 
   return (
     <>
@@ -257,7 +265,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
         </Suspense>
       )}
       {/* Wait for UI hydration so default visibility cannot flash a saved-hidden pet. */}
-      {shouldRenderPetOverlay({ persistedUIReady, petEnabled, petVisible }) ? (
+      {renderPetOverlay ? (
         <Suspense fallback={null}>
           <OverlayBoundary boundaryId="overlay.pet" resetKey={petVisible}>
             <PetOverlay />
