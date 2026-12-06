@@ -2402,6 +2402,7 @@
     "activityWaitingSuffix": "活動等待中"
   },
   "worktreeJumpPalette": {
+    "noMatches": "沒有相符項目",
     "goToWebsite": "前往 {{value0}}",
     "openWebsiteInNewTab": "在新的瀏覽器分頁中開啟",
     "websiteBadge": "網站",
@@ -4799,9 +4800,9 @@
       "WorktreeJumpPalette": {
         "ac037cfac2": "移動",
         "75499e01d9": "關閉",
-        "66b5a67bee": "Esc 鍵",
+        "66b5a67bee": "Esc",
         "45def60329": "開啟",
-        "f65d992a11": "Enter 鍵",
+        "f65d992a11": "Enter",
         "c5081f2814": "目前工作樹",
         "52404f8096": "目前分頁",
         "739bda980c": "主要",

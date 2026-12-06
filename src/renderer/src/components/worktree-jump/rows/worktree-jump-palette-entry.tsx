@@ -32,8 +32,9 @@ export function WorktreeJumpPaletteEntry({
   const t = useTranslate()
   if (entry.type === 'section-header') {
     return (
-      <div className="mx-0.5 mt-2.5 mb-1 h-4 truncate px-3 text-[11px] font-medium leading-4 uppercase tracking-wider text-muted-foreground/70 first:mt-0.5">
-        {entry.label}
+      <div className="mx-0.5 mt-3 mb-1 flex items-center gap-3 px-3 text-2xs font-semibold leading-4 uppercase tracking-wider text-muted-foreground first:mt-0.5">
+        <span className="min-w-0 truncate">{entry.label}</span>
+        <span aria-hidden="true" className="h-px min-w-4 flex-1 bg-border/70" />
       </div>
     )
   }

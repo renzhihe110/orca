@@ -270,6 +270,8 @@ export function NativeChatComposerField({
               // A joined card above makes the two one shape.
               joinedCard !== null && 'rounded-t-none',
               !launch && 'native-chat-composer-card',
+              docked &&
+                'has-[[data-native-chat-prompt-editor]:focus-visible]:ring-2 has-[[data-native-chat-prompt-editor]:focus-visible]:ring-inset has-[[data-native-chat-prompt-editor]:focus-visible]:ring-ring',
               launch
                 ? 'border-foreground/10 bg-background dark:bg-foreground/[0.04]'
                 : 'border-chat-composer-border bg-chat-composer-surface',
@@ -280,7 +282,11 @@ export function NativeChatComposerField({
           >
             <NativeChatReplyStrip scopeKey={draftScopeKey} agent={agent} onDone={focusComposer} />
             {imageAttachments.length > 0 ? (
-              <div className="mb-2 flex flex-wrap gap-2 px-1 pt-1.5">
+              <div
+                data-slot="composer-attachments"
+                // Leave room for the remove buttons and their rings inside the scroller.
+                className="scrollbar-sleek mb-1 flex gap-2 overflow-x-auto overscroll-x-contain p-2"
+              >
                 {imageAttachments.map((attachment, index) => (
                   <NativeChatImageAttachmentPreview
                     key={attachment.id}
@@ -361,6 +367,7 @@ export function NativeChatComposerField({
             <div
               className={cn(
                 'flex flex-wrap items-center gap-2 pt-0.5',
+                docked && 'mt-1 border-t border-chat-composer-border pt-1.5',
                 // An empty launch prompt is one line; its controls appear once it has focus, content or live dictation.
                 launch &&
                   !isDictating &&
