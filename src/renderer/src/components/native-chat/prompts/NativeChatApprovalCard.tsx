@@ -204,20 +204,23 @@ export function NativeChatApprovalCard({
                 data-native-chat-dock-pinned={stacked ? undefined : ''}
                 className={cn('flex shrink-0 items-start', quiet ? 'min-h-6 gap-1.5' : 'gap-2')}
               >
-                <ShieldQuestion
+                <span
                   className={cn(
-                    'shrink-0',
+                    'flex shrink-0 items-center justify-center',
                     quiet
-                      ? 'mt-[5px] size-3.5 text-chat-foreground-faint'
-                      : 'mt-0.5 size-4 text-muted-foreground'
+                      ? 'mt-[5px] size-3.5 text-foreground'
+                      : 'mt-0.5 size-6 rounded-md bg-secondary text-secondary-foreground'
                   )}
-                />
+                >
+                  {/* Keep the consent cue in the host palette supplied by SecuritySurface. */}
+                  <ShieldQuestion aria-hidden className="size-3.5" />
+                </span>
                 <div className="min-w-0 flex-1">
                   <p
                     className={cn(
                       'line-clamp-2 break-words text-sm',
                       quiet
-                        ? 'font-medium leading-relaxed text-chat-foreground'
+                        ? 'font-semibold leading-relaxed text-foreground'
                         : 'font-semibold text-foreground'
                     )}
                   >

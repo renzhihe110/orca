@@ -1,4 +1,5 @@
 import { useTranslate } from '@/i18n/use-translate'
+import { cn } from '@/lib/class-names'
 import { NATIVE_CHAT_TOOL_ACTIVITY_COPY } from '../../../../../../shared/native-chat/tools/native-chat-tool-activity'
 
 /** Count failures separately from calls interrupted by Stop. */
@@ -44,15 +45,15 @@ export function NativeChatToolRunCallCounts({
     return null
   }
   return (
-    /* Keep counts outside truncation and on the first summary line so narrow panes cannot hide outcomes. */
-    <span className="flex h-[1lh] shrink-0 items-center">
-      <span
-        aria-label={marks.map((mark) => mark.label).join(', ')}
-        className="shrink-0 font-sans text-xs tabular-nums text-chat-foreground-faint transition-colors group-hover/tool-run:text-chat-foreground"
-      >
-        <span aria-hidden> · </span>
-        {marks.map((mark) => mark.text).join(', ')}
-      </span>
+    /* Keep outcomes outside the truncated summary in narrow panes. */
+    <span
+      aria-label={marks.map((mark) => mark.label).join(', ')}
+      className={cn(
+        'shrink-0 rounded-full px-1.5 py-0.5 text-3xs leading-none font-medium tabular-nums',
+        failed > 0 ? 'bg-chat-warning/12 text-chat-warning' : 'text-chat-foreground-faint'
+      )}
+    >
+      {marks.map((mark) => mark.text).join(', ')}
     </span>
   )
 }

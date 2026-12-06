@@ -5,6 +5,7 @@ import { useShallow } from 'zustand/react/shallow'
 import {
   DEFAULT_NATIVE_CHAT_FONT_SIZE,
   DEFAULT_NATIVE_CHAT_LINE_HEIGHT,
+  NATIVE_CHAT_PROSE_COLUMNS,
   resolveNativeChatAppearanceSettings,
   resolveNativeChatFontSizes
 } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
@@ -49,6 +50,7 @@ export type NativeChatAppearanceStyle = CSSProperties &
     '--chat-ui-font-size': string
     '--chat-line-height': string
     '--chat-prose-line-height': string
+    '--chat-prose-max-width': string
     '--chat-code-font-size': string
     '--chat-content-max-width': string
     '--chat-inline-code-ratio': string
@@ -219,6 +221,7 @@ export function nativeChatAppearanceStyle(
     '--chat-ui-font-size': `${uiFontSize}px`,
     '--chat-line-height': `${lineHeightPx}px`,
     '--chat-prose-line-height': `${proseLineHeightPx}px`,
+    '--chat-prose-max-width': `${NATIVE_CHAT_PROSE_COLUMNS}ch`,
     '--chat-code-font-size': `${codeFontSize}px`,
     '--chat-content-max-width': width === 'full' ? 'none' : width === 'wide' ? '60rem' : '46rem',
     '--chat-inline-code-ratio': `${codeFontSize / fontSize}em`,

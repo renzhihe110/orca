@@ -143,7 +143,8 @@ export function NativeChatUserMessageRow({
       className={cn(
         'group relative flex flex-col gap-0.5',
         NATIVE_CHAT_ROW_LANDING_RING,
-        from ? 'items-start' : 'items-end'
+        // Padding belongs to the measured message row, so a new turn reads apart in virtualized history.
+        from ? 'items-start' : 'items-end pt-2'
       )}
     >
       {!from && message.asker ? <NativeChatConnectorAskerTag asker={message.asker} /> : null}

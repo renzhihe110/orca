@@ -89,6 +89,9 @@ export const MIN_NATIVE_CHAT_LINE_HEIGHT = 1.2
 export const MAX_NATIVE_CHAT_LINE_HEIGHT = 2.2
 export const DEFAULT_NATIVE_CHAT_CONTRAST = 100
 
+/** Shared reading measure for assistant prose in CSS ch units and line estimates. */
+export const NATIVE_CHAT_PROSE_COLUMNS = 72
+
 const APPEARANCE_SETTING_KEYS = new Set([
   'fontFamily',
   'fontSize',
