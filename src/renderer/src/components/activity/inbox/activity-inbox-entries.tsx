@@ -261,8 +261,16 @@ function AgentEntryRow({
 }: RowProps<'agent'> & { onOpenThread: (thread: AgentPaneThread) => void }): React.JSX.Element {
   const { thread, bot } = entry
   const t = useTranslate()
-  const { taskTitle, statusLine, statusKind, workspaceLabel } = activityThreadRowCopy(thread, t)
+  const { taskTitle, statusLine, statusKind, needsAttention, workspaceLabel } =
+    activityThreadRowCopy(thread, t)
   const where = bot ? taskTitle : workspaceLabel
+  const stateLabel = threadAgentStateLabel(thread, t)
+  const toDo = entry.todo && !entry.gone
+  // A pane that needs a restart still uses the generic to-do label.
+  const stateBadge =
+    toDo && needsAttention && thread.migrationUnsupportedPtyId === undefined
+      ? stateLabel
+      : undefined
   const controls = useActivityInboxRowControls(entry)
   return (
     <ActivityInboxRow
@@ -272,13 +280,19 @@ function AgentEntryRow({
       avatar={bot ? botAvatar(bot) : <ThreadProjectMark thread={thread} />}
       title={bot ? bot.name : taskTitle}
       timestamp={thread.latestTimestamp}
-      line={statusKind === 'message' ? markdownPlainText(statusLine) : statusLine}
+      line={
+        stateBadge && statusKind === 'state'
+          ? null
+          : statusKind === 'message'
+            ? markdownPlainText(statusLine)
+            : statusLine
+      }
       contextIcon={
         <AgentStateDot state={activityThreadStatusId(thread)} size="sm" unread={thread.unread} />
       }
-      context={[threadAgentStateLabel(thread, t), where].filter(Boolean).join(' · ')}
+      context={[stateBadge ? null : stateLabel, where].filter(Boolean).join(' · ')}
       contextEnd={bot ? undefined : <ThreadAgentMark thread={thread} />}
-      badge={entry.todo && !entry.gone ? t('activityInbox.toDo', 'To do') : undefined}
+      badge={stateBadge ?? (toDo ? t('activityInbox.toDo', 'To do') : undefined)}
       selected={selected}
       onOpen={() => {
         onOpened(entry)
