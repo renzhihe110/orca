@@ -43,6 +43,11 @@ const TABLE_BODY_END = new RegExp(
 // marked recognizes a GFM delimiter row before validating cell counts and ends the preceding paragraph.
 const TABLE_DELIMITER_ROW = /^(?=[^\n]*[:|]) {0,3}(?:\| *)?:?-+:? *(?:\| *:?-+:? *)*(?:\| *)?$/
 
+/** Detect the row that separates a GFM table's header from its cells. */
+export function isMarkdownTableDelimiterRow(line: string): boolean {
+  return TABLE_DELIMITER_ROW.test(line)
+}
+
 function splitBlockquotePrefix(line: string): { depth: number; rest: string } {
   const prefix = BLOCKQUOTE_PREFIX.exec(line)?.[0]
   if (!prefix) {
@@ -66,7 +71,7 @@ function findTableDelimiterAhead(
   }
   const next = content.slice(start, findMarkdownLineEnd(content, start))
   const quote = splitBlockquotePrefix(next)
-  return TABLE_DELIMITER_ROW.test(quote.rest) ? quote : null
+  return isMarkdownTableDelimiterRow(quote.rest) ? quote : null
 }
 
 function isEscapedAt(content: string, index: number, lineStart: number): boolean {
@@ -130,7 +135,7 @@ export function createMarkdownCodeSpanScanner(content: string): MarkdownCodeSpan
     }
     const quote = isBoundary ? null : splitBlockquotePrefix(line)
     const quoteDepth = quote ? quote.depth : previousQuoteDepth
-    const isDelimiterRow = quote !== null && TABLE_DELIMITER_ROW.test(quote.rest)
+    const isDelimiterRow = quote !== null && isMarkdownTableDelimiterRow(quote.rest)
     const delimiter =
       quote !== null && !isDelimiterRow ? findTableDelimiterAhead(content, nextLineStart) : null
     const isTableHeader = delimiter !== null
