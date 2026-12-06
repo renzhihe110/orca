@@ -4,6 +4,7 @@ import { cn } from '@/lib/class-names'
 import { Checkbox } from '@/components/ui/checkbox'
 import { formatUiShortTimeAgo } from '@/i18n/short-time-ago'
 import { useIntlLocale } from '@/i18n/use-translate'
+import { ActivityAttentionBadge } from '../ActivityAttentionBadge'
 import { formatAbsoluteDate } from '../threads/activity-thread-presentation'
 
 export type ActivityInboxRowPick = {
@@ -62,7 +63,7 @@ export function ActivityInboxRow({
   line: string | null
   contextIcon: React.ReactNode
   context: React.ReactNode
-  /** A short tag by the time, for a row that stays until you act on it, unlike the read-or-clear rest. */
+  /** A short attention label for a row that stays until you act on it. */
   badge?: string
   /** News draws unread (semibold title) or read (medium title), at full colour either way, as the agent list
    *  does; to-dos pass nothing and always draw unread. */
@@ -234,11 +235,6 @@ export function ActivityInboxRow({
                 {title}
               </span>
               {readLabel ? <span className="sr-only">{readLabel}</span> : null}
-              {badge ? (
-                <span className="mt-0.5 shrink-0 rounded-sm border border-border px-1 text-[10px] font-medium leading-4 text-muted-foreground">
-                  {badge}
-                </span>
-              ) : null}
               {timestamp === undefined ? null : (
                 <RowTime
                   timestamp={timestamp}
@@ -246,12 +242,13 @@ export function ActivityInboxRow({
                 />
               )}
             </span>
+            {badge ? <ActivityAttentionBadge>{badge}</ActivityAttentionBadge> : null}
             {line ? (
               <span className="line-clamp-2 min-w-0 break-words text-[13px] leading-5 text-foreground/80">
                 {line}
               </span>
             ) : null}
-            <span className="flex min-w-0 items-center gap-1.5 pt-0.5 text-[11px] text-muted-foreground">
+            <span className="flex min-w-0 items-center gap-1.5 pt-0.5 text-2xs text-muted-foreground">
               <span className="inline-flex shrink-0 items-center">{contextIcon}</span>
               <span className="truncate">{context}</span>
             </span>
