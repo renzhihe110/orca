@@ -199,10 +199,14 @@ export function ExternalFileChangeBanner({
       className="outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
     >
       {/* Announce asynchronous external-write conflicts to screen readers. */}
-      <div role="alert" className="border-b border-amber-500/20 bg-amber-500/10 px-4 py-2 text-xs">
+      <div
+        role="alert"
+        data-s4-control="banner"
+        className="border-b border-status-warning-border bg-status-warning-background px-4 py-2 text-xs"
+      >
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
-            <TriangleAlert className="size-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+            <TriangleAlert className="size-3.5 shrink-0 text-status-warning-foreground" />
             {/* Wrap the overwrite warning so truncation cannot hide it. */}
             <span className="min-w-0 font-medium text-foreground">
               {t(

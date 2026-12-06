@@ -36,10 +36,14 @@ export function TaskPageLinearIssueBoardColumns({
     handleOpenOrUseLinearItem
   } = model
   return (
-    <div className="grid min-w-0 gap-3 p-3 md:grid-cols-2 xl:grid-cols-3">
+    <div
+      data-s4-control="phase-board"
+      className="grid min-w-0 gap-3 p-3 md:grid-cols-2 xl:grid-cols-3"
+    >
       {linearBoardSections.map((section) => (
         <section
           key={section.key}
+          data-s4-control="phase-lane"
           onDragOver={(event) => handleLinearBoardDragOver(section, event)}
           onDrop={(event) => void handleLinearBoardDrop(section, event)}
           className={cn(
@@ -49,7 +53,9 @@ export function TaskPageLinearIssueBoardColumns({
         >
           <div className="flex h-9 items-center justify-between border-b border-border/50 px-3">
             <span className="truncate text-xs font-medium text-foreground">{section.label}</span>
-            <span className="text-[11px] text-muted-foreground">{section.issues.length}</span>
+            <span data-s4-control="phase-progress" className="text-[11px] text-muted-foreground">
+              {section.issues.length}
+            </span>
           </div>
           <div className="space-y-2 p-2">
             {section.issues.map((issue) => {

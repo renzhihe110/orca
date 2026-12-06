@@ -20921,6 +20921,13 @@
         "annotateUnavailable": "这张图片已不在屏幕上。请关闭预览后重新打开再添加标注。"
       },
       "launchPromptNotDelivered": "未送达 — 请检查终端",
+      "feedback": {
+        "failed": "无法保存评价",
+        "helpful": "有帮助",
+        "label": "评价这条回复",
+        "saved": "评价已保存在此设备",
+        "unhelpful": "没帮助"
+      },
       "taskList": {
         "title": "任务",
         "completed": "已完成",

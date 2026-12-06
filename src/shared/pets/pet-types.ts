@@ -1,6 +1,7 @@
 export const PET_SIZE_MIN = 60
 export const PET_SIZE_MAX = 360
-export const PET_SIZE_DEFAULT = 180
+// The S4 card starts compact; stored sizes still come from the user's settings.
+export const PET_SIZE_DEFAULT = 74
 
 /** Fetch pet bytes via pet:read(id,fileName); keep storage paths out of the renderer. */
 export type CustomPet = {

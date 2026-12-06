@@ -64,6 +64,7 @@ export function NativeChatDiffCard({
       <div className="flex min-w-0 items-center gap-2">
         <button
           type="button"
+          data-s4-control="file-chip"
           onClick={() => hasBody && setExpanded(!expanded)}
           // Intent to open: load the grammar now so the rows draw on the opening frame.
           onPointerEnter={warm}

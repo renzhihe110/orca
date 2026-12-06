@@ -21307,6 +21307,13 @@
         "compactAfterSending": "你之前的訊息仍在傳送中。傳送完成後再執行 /compact。",
         "pendingWork": "請等候待處理的工作和訊息處理完畢，再使用此命令。"
       },
+      "feedback": {
+        "failed": "無法儲存評價",
+        "helpful": "有幫助",
+        "label": "評價這則回覆",
+        "saved": "評價已儲存在此裝置",
+        "unhelpful": "沒幫助"
+      },
       "taskList": {
         "title": "任務",
         "completed": "已完成",
