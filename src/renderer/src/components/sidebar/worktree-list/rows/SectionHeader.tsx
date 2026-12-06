@@ -25,6 +25,7 @@ import { getStickyHeaderRowProps, type StickyPushRange } from '../viewport/virtu
 import { getSidebarHeaderVisual } from './header-visuals'
 import { resolveProjectGroupHeaderColor } from './project-header-color'
 import { ProjectHeaderActions } from './ProjectHeaderActions'
+import { ProjectHeaderAttentionButton } from './ProjectHeaderAttentionButton'
 import { getProjectGroupHeaderPaddingLeft, PINNED_SECTION_HEADER_PADDING_LEFT } from './indentation'
 import {
   FolderPathStatusIndicator,
@@ -314,7 +315,7 @@ export function renderWorktreeSectionHeaderRow(
             data-repo-header-drag-handle={isDraggableRepoHeader ? '' : undefined}
             data-project-group-header-drag-handle={isDraggableProjectGroupHeader ? '' : undefined}
             className={cn(
-              'flex min-w-0 flex-1 items-center gap-1.5 self-stretch',
+              'flex min-w-0 flex-1 items-center gap-1.5 self-stretch can-hover:has-[[data-project-header-attention]]:pr-12',
               hostContext && 'can-hover:pr-12',
               (isDraggableRepoHeader || isDraggableProjectGroupHeader) &&
                 'cursor-grab active:cursor-grabbing'
@@ -348,6 +349,7 @@ export function renderWorktreeSectionHeaderRow(
                 <div className={cn('min-w-0 truncate leading-4', headerTitleSize, headerTitleTone)}>
                   {label}
                 </div>
+                {isRepoHeader ? <ProjectHeaderAttentionButton row={row} label={label} /> : null}
                 {isPinnedHeader ? collapseAffordance : null}
                 {hostContext ? <ProjectHeaderHostLabel context={hostContext} /> : null}
                 <RepoForkIndicator upstream={row.repo?.upstream} />

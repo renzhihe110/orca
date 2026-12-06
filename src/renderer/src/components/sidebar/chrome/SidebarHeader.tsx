@@ -135,6 +135,7 @@ const SidebarHeader = React.memo(function SidebarHeader({
                       <PopoverAnchor asChild>
                         <Button
                           type="button"
+                          data-sidebar-activity-toggle=""
                           variant="ghost-muted"
                           size="icon-xs"
                           className={cn(
