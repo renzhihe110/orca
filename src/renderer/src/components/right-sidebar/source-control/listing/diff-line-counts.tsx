@@ -38,12 +38,14 @@ export function DiffLineCounts({
   added,
   removed,
   size = 'xs',
-  layout = 'inline'
+  layout = 'inline',
+  tone = 'git'
 }: {
   added?: number
   removed?: number
   size?: 'xs' | 'sm'
   layout?: 'inline' | 'columns'
+  tone?: 'git' | 'chat'
 }): React.JSX.Element | null {
   const t = useTranslate()
   const addedCount = typeof added === 'number' && added > 0 ? added : 0
@@ -69,7 +71,9 @@ export function DiffLineCounts({
         {addedCount > 0 ? (
           <span
             className={columns ? 'col-start-1 truncate' : undefined}
-            style={{ color: 'var(--git-decoration-added)' }}
+            style={{
+              color: tone === 'chat' ? 'var(--chat-diff-added)' : 'var(--git-decoration-added)'
+            }}
             title={columns ? `+${addedCount}` : undefined}
           >
             +{addedCount}
@@ -79,7 +83,9 @@ export function DiffLineCounts({
         {removedCount > 0 ? (
           <span
             className={columns ? 'col-start-2 truncate' : undefined}
-            style={{ color: 'var(--git-decoration-deleted)' }}
+            style={{
+              color: tone === 'chat' ? 'var(--chat-diff-removed)' : 'var(--git-decoration-deleted)'
+            }}
             title={columns ? `-${removedCount}` : undefined}
           >
             -{removedCount}
