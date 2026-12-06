@@ -273,6 +273,8 @@ export function NativeChatComposerField({
               joinedCard !== null && 'rounded-t-none',
               !launch && 'native-chat-composer-card',
               !launch && 'border-chat-composer-border bg-chat-composer-surface',
+              docked &&
+                'has-[[data-native-chat-prompt-editor]:focus-visible]:ring-2 has-[[data-native-chat-prompt-editor]:focus-visible]:ring-inset has-[[data-native-chat-prompt-editor]:focus-visible]:ring-ring',
               // Contain caret-blink repaint to the composer; keep 4px slack around overhanging attachment buttons, while menus use portals.
               '[contain:paint]',
               glowing && 'native-chat-composer-glow'
@@ -285,7 +287,9 @@ export function NativeChatComposerField({
             {imageAttachments.length > 0 ? (
               <div
                 data-native-chat-composer-attachments=""
-                className="mb-2 flex w-full flex-wrap gap-2 px-1 pt-1.5"
+                data-slot="composer-attachments"
+                // Leave room for the remove buttons and their rings inside the scroller.
+                className="scrollbar-sleek mb-1 flex w-full min-w-0 gap-2 overflow-x-auto overscroll-x-contain p-2"
               >
                 {imageAttachments.map((attachment, index) => (
                   <NativeChatImageAttachmentPreview
@@ -379,7 +383,12 @@ export function NativeChatComposerField({
                 />
               ) : null}
             </div>
-            <div className={launch ? 'shrink-0' : 'flex flex-wrap items-center gap-2 pt-0.5'}>
+            <div
+              className={cn(
+                launch ? 'shrink-0' : 'flex flex-wrap items-center gap-2 pt-0.5',
+                docked && 'mt-1 border-t border-chat-composer-border pt-1.5'
+              )}
+            >
               <NativeChatComposerActions
                 editSession={editSession}
                 attachDisabled={attachDisabled}

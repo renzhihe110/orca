@@ -20,6 +20,8 @@ async function measurePaletteLayout(page: Page) {
       throw new Error('Missing palette dialog')
     }
     const dialogRect = dialog.getBoundingClientRect()
+    const list = dialog.querySelector<HTMLElement>('[cmdk-list]')
+    const scrollbarGutter = list ? list.offsetWidth - list.clientWidth : 0
     const textRightInset = (el: Element | null): number | null => {
       if (!el) {
         return null
@@ -49,8 +51,7 @@ async function measurePaletteLayout(page: Page) {
       Array.from(dialog.querySelectorAll('button')).find(
         (btn) => btn.textContent?.trim() === 'Clear all'
       ) ?? null
-    const footer = dialog.querySelector('[data-slot="palette-footer"]')
-    const hintsRow = footer?.firstElementChild ?? null
+    const hintsRow = dialog.querySelector('[data-slot="palette-footer-hints"]')
 
     const visibleHintRects = hintsRow
       ? Array.from(hintsRow.children)
@@ -72,6 +73,7 @@ async function measurePaletteLayout(page: Page) {
 
     const lastHint = hintsRow?.lastElementChild ?? null
     return {
+      scrollbarGutter,
       filterBtnBoxRightInset: filterBtn
         ? Number((dialogRect.right - filterBtn.getBoundingClientRect().right).toFixed(2))
         : null,
@@ -99,11 +101,13 @@ test('Cmd+J palette aligns Clear all to the 26px right rail and fits default foo
       waitUntil: 'domcontentloaded'
     })
     const metrics = await measurePaletteLayout(page)
-    expect(metrics.filterBtnBoxRightInset).toBeCloseTo(26, 0)
-    expect(metrics.footerLastHintRightInset).toBeCloseTo(26, 0)
+    // Classic scrollbars reserve width in some browsers even before they scroll.
+    const rightRail = 26 + metrics.scrollbarGutter
+    expect(metrics.filterBtnBoxRightInset).toBeCloseTo(rightRail, 0)
+    expect(metrics.footerLastHintRightInset).toBeCloseTo(rightRail, 0)
     expect(metrics.chipsLeftInset).toBeCloseTo(26, 0)
-    expect(metrics.clearAllBoxRightInset).toBeCloseTo(20, 0)
-    expect(metrics.clearAllTextRightInset).toBeCloseTo(26, 0)
+    expect(metrics.clearAllBoxRightInset).toBeCloseTo(rightRail - 6, 0)
+    expect(metrics.clearAllTextRightInset).toBeCloseTo(rightRail, 0)
     expect(metrics.footerRows).toBe(1)
   }
 
@@ -165,17 +169,20 @@ test('Cmd+J palette writes scrollbar gutter only to consumers (never dialog root
   await page.goto('/fixtures.html?id=worktree-jump/WorktreeJumpPalette:filterNone&theme=dark', {
     waitUntil: 'domcontentloaded'
   })
-  await measurePaletteLayout(page)
+  const initialLayout = await measurePaletteLayout(page)
+  const initialWrites = await readGutterWrites()
+  expect(initialWrites.some((write) => write.slot === 'command-dialog-content')).toBe(false)
 
-  // Force a 15px classic scrollbar on the palette list so gutter transitions 0 -> 15.
+  // Force a different gutter even on platforms that already drew a classic scrollbar.
+  const scrollbarWidth = initialLayout.scrollbarGutter === 15 ? 17 : 15
   await page.addStyleTag({
-    content:
-      '[cmdk-list] { overflow-y: scroll !important; scrollbar-width: auto !important; scrollbar-color: auto !important; } [cmdk-list]::-webkit-scrollbar { width: 15px !important; display: block !important; background: transparent !important; }'
+    content: `[cmdk-list] { overflow-y: scroll !important; scrollbar-width: auto !important; scrollbar-color: auto !important; } [cmdk-list]::-webkit-scrollbar { width: ${scrollbarWidth}px !important; display: block !important; background: transparent !important; }`
   })
-  await page.waitForFunction(() => {
+  await page.waitForFunction((initialGutter) => {
     const list = document.querySelector<HTMLElement>('[cmdk-list]')
-    return Boolean(list && list.offsetWidth - list.clientWidth > 0)
-  })
+    const gutter = list ? list.offsetWidth - list.clientWidth : 0
+    return gutter > 0 && gutter !== initialGutter
+  }, initialLayout.scrollbarGutter)
   const classicGutter = await page.evaluate(() => {
     const list = document.querySelector<HTMLElement>('[cmdk-list]')
     return list ? list.offsetWidth - list.clientWidth : 0
@@ -183,7 +190,7 @@ test('Cmd+J palette writes scrollbar gutter only to consumers (never dialog root
   expect(classicGutter).toBeGreaterThan(0)
   await page.waitForTimeout(100)
 
-  const writesAfterClassicScrollbar = await readGutterWrites()
+  const writesAfterClassicScrollbar = (await readGutterWrites()).slice(initialWrites.length)
   expect(writesAfterClassicScrollbar.some((w) => w.slot === 'command-dialog-content')).toBe(false)
   expect(writesAfterClassicScrollbar).toEqual([
     { slot: 'cmdk-input-wrapper', value: `${classicGutter}px` },
@@ -201,7 +208,7 @@ test('Cmd+J palette writes scrollbar gutter only to consumers (never dialog root
   expect(metrics.footerLastHintRightInset).toBeCloseTo(26 + classicGutter, 0)
   expect(metrics.chipsLeftInset).toBeCloseTo(26, 0)
 
-  const writesAfterChipMount = await readGutterWrites()
+  const writesAfterChipMount = (await readGutterWrites()).slice(initialWrites.length)
   expect(writesAfterChipMount.some((w) => w.slot === 'command-dialog-content')).toBe(false)
   expect(writesAfterChipMount).toEqual([
     { slot: 'cmdk-input-wrapper', value: `${classicGutter}px` },
