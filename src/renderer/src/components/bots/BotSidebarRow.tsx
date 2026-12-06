@@ -101,7 +101,7 @@ export function BotSidebarRowPicture({
       data-window-marker-avatar={windowMarker ? '' : undefined}
       className="relative mr-2 shrink-0"
     >
-      <span className={cn('flex', pictureClassName)} style={pictureStyle}>
+      <span data-s4-control="avatar" className={cn('flex', pictureClassName)} style={pictureStyle}>
         {picture}
       </span>
       {mark}

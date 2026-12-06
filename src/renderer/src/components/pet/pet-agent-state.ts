@@ -157,3 +157,43 @@ export function createPetBaseAnimationSelector(
     return cached
   }
 }
+
+// Failure acknowledgement can change while the sprite still shows a working or waiting animation.
+export function createPetFailureSelector(
+  readEpochNow: (epoch: number) => number,
+  staleAfterMs: number
+): (state: PetBaseAnimationStoreSlice) => boolean {
+  let prevStatuses: ReadonlyMap<string, AgentStatusEntry> | null = null
+  let prevAcks: Record<string, number> | null = null
+  let prevEpoch = -1
+  let failed = false
+
+  return ({ agentStatusByPaneKey, acknowledgedAgentsByPaneKey, agentStatusEpoch }) => {
+    if (
+      agentStatusByPaneKey === prevStatuses &&
+      acknowledgedAgentsByPaneKey === prevAcks &&
+      agentStatusEpoch === prevEpoch
+    ) {
+      return failed
+    }
+    prevStatuses = agentStatusByPaneKey
+    prevAcks = acknowledgedAgentsByPaneKey
+    prevEpoch = agentStatusEpoch
+    const now = readEpochNow(agentStatusEpoch)
+    failed = false
+    for (const entry of agentStatusByPaneKey.values()) {
+      if (
+        entry.mainAgent?.outcome === 'failure' &&
+        isAgentStatusFresh(entry, now, staleAfterMs) &&
+        isAgentTurnUnacknowledged(
+          acknowledgedAgentsByPaneKey[entry.paneKey] ?? 0,
+          agentAttentionTurnAt(entry)
+        )
+      ) {
+        failed = true
+        break
+      }
+    }
+    return failed
+  }
+}

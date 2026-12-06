@@ -1,0 +1,732 @@
+/* S4's emphasis blue maps to primary; Orca's accent stays a neutral hover color. */
+html:root {
+  --s4-app: #f4f5f7;
+  --s4-surface: #fff;
+  --s4-inset: #fafbfc;
+  --s4-hover: #f1f3f6;
+  --s4-ink: #14171c;
+  --s4-secondary-ink: #4e5560;
+  --s4-border: #e3e6ea;
+  --s4-strong-border: #d2d6de;
+  --s4-blue: #2c5ce6;
+  --s4-on-blue: #fff;
+  --s4-gradient-light: 8%;
+  --s4-success: #1f7a54;
+  --s4-warning: #b45a12;
+  --s4-danger: #b4342a;
+  --s4-shadow: 0 2px 8px -2px rgb(20 23 28 / 10%), 0 1px 2px rgb(20 23 28 / 5%);
+  --s4-pill: 999px;
+  --s4-inline-radius: 4px;
+  --s4-group-radius: 8px;
+  --s4-card-radius: 10px;
+  --s4-row-radius: 12px;
+  --s4-overlay-radius: 14px;
+  --s4-duration: 120ms;
+  --s4-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  --background: var(--s4-surface);
+  --foreground: var(--s4-ink);
+  --card: var(--s4-surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--s4-surface);
+  --popover-foreground: var(--foreground);
+  --primary: var(--s4-blue);
+  --primary-foreground: var(--s4-on-blue);
+  --secondary: var(--s4-hover);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--s4-inset);
+  --muted-foreground: var(--s4-secondary-ink);
+  --accent: var(--s4-hover);
+  --accent-foreground: var(--foreground);
+  --border: var(--s4-border);
+  --input: var(--s4-strong-border);
+  --ring: var(--s4-blue);
+  --destructive: var(--s4-danger);
+  --sidebar: var(--s4-app);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-accent: var(--s4-hover);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --worktree-sidebar: var(--s4-surface);
+  --worktree-sidebar-foreground: var(--foreground);
+  --worktree-sidebar-accent: var(--s4-hover);
+  --worktree-sidebar-accent-foreground: var(--foreground);
+  --worktree-sidebar-border: var(--border);
+  --worktree-sidebar-ring: var(--ring);
+  --tab-bar: var(--s4-app);
+  --tab-active: color-mix(in srgb, var(--primary) var(--tab-contrast-mix), var(--tab-bar));
+  --unread: var(--primary);
+  --ai-action-accent: var(--primary);
+  --agent-working: var(--primary);
+  --agent-working-text: var(--primary);
+  --agent-question: var(--s4-warning);
+  --agent-question-text: var(--s4-warning);
+}
+
+/* The same controls inherit a separate surface and contrast scale in dark mode. */
+html:root.dark {
+  --s4-app: #131519;
+  --s4-surface: #191c21;
+  --s4-inset: #1e2228;
+  --s4-hover: #272b33;
+  --s4-ink: #e6e9ee;
+  --s4-secondary-ink: #a8b0bd;
+  --s4-border: #2f343d;
+  --s4-strong-border: #3d434e;
+  --s4-blue: #6e8bff;
+  --s4-on-blue: #131519;
+  --s4-gradient-light: 20%;
+  --s4-success: #4cc38a;
+  --s4-warning: #f0a858;
+  --s4-danger: #f09084;
+  --s4-shadow: 0 2px 8px -2px rgb(0 0 0 / 48%), 0 1px 2px rgb(0 0 0 / 26%);
+}
+
+/* Shared primitives keep Radix interactions and the caller's existing sizing. */
+:where(
+  [data-slot='button']:not(
+    [data-variant^='link'],
+    [data-variant='destructive-link'],
+    [data-variant^='menu-'],
+    [data-variant^='pane-title']
+  ),
+  [data-slot='badge'],
+  [data-slot='input'],
+  [data-slot='select-trigger'],
+  [data-slot='toggle'],
+  [data-slot='toggle-group-item'],
+  [data-slot='tabs-trigger']
+) {
+  border-radius: var(--s4-pill);
+  transition-duration: var(--s4-duration);
+  transition-timing-function: var(--s4-ease);
+}
+
+:where([data-slot='button-group']) > [data-slot='button']:not(:first-child) {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+:where([data-slot='button-group']) > [data-slot='button']:not(:last-child) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+/* The gradient follows the effective theme, including specialized security surfaces. */
+:where([data-slot='button'][data-variant='default'].bg-primary.text-primary-foreground) {
+  --s4-action-color: var(--primary);
+  background-color: var(--primary);
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--s4-action-color), white var(--s4-gradient-light)),
+    var(--s4-action-color)
+  );
+  color: var(--primary-foreground);
+}
+
+/* Leave the primitive's box-shadow focus ring visible on keyboard focus. */
+:where([data-slot='button'][data-variant='default'].bg-primary.text-primary-foreground):not(
+  :focus-visible,
+  :disabled,
+  [aria-disabled='true']
+) {
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--primary) 28%, transparent);
+}
+
+:where([data-slot='button'][data-variant='default'].bg-primary.text-primary-foreground):hover:not(
+    :disabled,
+    [aria-disabled='true']
+  ) {
+  --s4-action-color: color-mix(in srgb, var(--primary) 88%, var(--foreground));
+}
+
+:where([data-slot='button'][data-variant='default'].bg-primary.text-primary-foreground):active:not(
+    :disabled,
+    [aria-disabled='true']
+  ) {
+  background-color: color-mix(in srgb, var(--primary) 90%, var(--foreground));
+  background-image: none;
+}
+
+:where([data-slot='button'][data-variant='outline'], [data-slot='select-trigger']):not(
+  :focus-visible,
+  :disabled,
+  [aria-disabled='true']
+) {
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+
+/* A dark danger fill needs a lower luminance than the standalone error ink. */
+html.dark :where([data-slot='button'][data-variant='destructive'].bg-destructive.text-white) {
+  background-color: color-mix(in srgb, var(--destructive) 58%, var(--background));
+}
+
+html.dark
+  :where([data-slot='button'][data-variant='destructive'].bg-destructive.text-white):hover:not(
+    :disabled,
+    [aria-disabled='true']
+  ) {
+  background-color: color-mix(in srgb, var(--destructive) 64%, var(--background));
+}
+
+:where([data-slot='button']):is(:disabled, [aria-disabled='true']) {
+  cursor: not-allowed;
+}
+
+:where([data-slot='badge']) {
+  font-variant-numeric: tabular-nums;
+}
+
+:where([data-slot='input'][type='search']) {
+  background-color: var(--muted);
+}
+
+:where([data-slot='textarea'], [data-slot='card']) {
+  border-radius: var(--s4-card-radius);
+}
+
+:where(
+  [data-slot='tabs-list']:not([data-variant='line']),
+  [data-slot='toggle-group'],
+  [data-s4-control='segmented'],
+  [data-s4-control='segmented'] button
+) {
+  border-radius: var(--s4-pill);
+}
+
+:where(
+  [data-slot='tabs-list']:not([data-variant='line'])
+    [data-slot='tabs-trigger'][data-state='active'],
+  [data-slot='toggle-group-item'][data-state='on'],
+  [data-slot='toggle'][data-state='on'],
+  [data-s4-control='segmented'] [aria-checked='true']
+) {
+  background-color: color-mix(in srgb, var(--primary) 12%, var(--background));
+  color: var(--primary);
+}
+
+:where(
+  [data-slot='switch'],
+  [data-slot='slider-track'],
+  [data-slot='slider-range'],
+  [data-slot='progress'],
+  [data-slot='progress-indicator']
+) {
+  border-radius: var(--s4-pill);
+}
+
+:where([data-slot='checkbox'], [data-slot='radio-group-item']) {
+  border-color: var(--input);
+}
+
+:where(
+  [data-slot='checkbox'][data-state='checked'],
+  [data-slot='checkbox'][data-state='indeterminate'],
+  [data-slot='switch'][data-state='checked'],
+  [data-slot='slider-range'],
+  [data-slot='progress-indicator']
+) {
+  background-color: var(--primary);
+}
+
+/* Floating surfaces preserve their event handling, focus, inset and stacking policies. */
+:where(
+  [data-slot='dropdown-menu-content'],
+  [data-slot='dropdown-menu-sub-content'],
+  [data-slot='context-menu-content'],
+  [data-slot='context-menu-sub-content'],
+  [data-slot='select-content'],
+  [data-slot='popover-content'],
+  [data-slot='hover-card-content'],
+  [data-slot='dialog-content'],
+  [data-slot='command-dialog-content']
+) {
+  border-radius: var(--s4-overlay-radius);
+}
+
+:where(
+  [data-slot='dropdown-menu-item'],
+  [data-slot='dropdown-menu-checkbox-item'],
+  [data-slot='dropdown-menu-radio-item'],
+  [data-slot='context-menu-item'],
+  [data-slot='context-menu-radio-item'],
+  [data-slot='select-item'],
+  [data-slot='command-item']
+) {
+  border-radius: var(--s4-group-radius);
+}
+
+:where(
+  [data-slot='command-item'][data-selected='true'],
+  [data-slot='select-item'][data-state='checked']
+) {
+  background-color: color-mix(in srgb, var(--primary) 12%, var(--popover));
+  color: var(--popover-foreground);
+}
+
+:where([data-slot='tooltip-content']) {
+  border-radius: var(--s4-group-radius);
+}
+
+:where([data-sonner-toast]) {
+  border-radius: var(--s4-overlay-radius);
+}
+
+/* Navigation uses Orca's real tab, rail and sidebar selection states. */
+:where(
+  [data-tab-id].h-pill,
+  [data-tab-close-button],
+  [data-contextual-tour-target='tab-create-menu'],
+  [data-app-rail-item],
+  [data-slot='breadcrumb-button'],
+  button[data-floating-terminal-toggle]
+) {
+  border-radius: var(--s4-pill);
+}
+
+:where([data-app-rail-item][aria-current='page'], [data-app-rail-item][data-state='open']) {
+  background-color: color-mix(in srgb, var(--primary) 12%, var(--worktree-sidebar));
+  color: var(--primary);
+}
+
+:where([data-app-rail-item='workspaces'], [data-s4-control='project-mark']) {
+  border-radius: var(--s4-group-radius);
+}
+
+:where([data-app-rail-item='workspaces'][aria-current='page']):not(:focus-visible) {
+  box-shadow:
+    0 0 0 2px var(--card),
+    0 0 0 4px color-mix(in srgb, var(--ring) 50%, transparent);
+}
+
+:where(button[data-floating-terminal-toggle], [data-s4-control='panel-action']) {
+  border-radius: var(--s4-pill);
+  background-color: var(--card);
+}
+
+:where(button[data-floating-terminal-toggle], [data-s4-control='panel-action']):not(
+  :focus-visible
+) {
+  box-shadow: var(--s4-shadow);
+}
+
+:where(button[data-floating-terminal-toggle], [data-s4-control='panel-action']):hover {
+  background-color: var(--accent);
+}
+
+:where([data-sidebar-section-title]) {
+  font-variant-numeric: tabular-nums;
+}
+
+:where(
+  [data-sidebar-section-header],
+  [data-s4-control='account-row'],
+  [data-file-explorer-row],
+  [data-workspace-agent-row],
+  [data-native-chat-question-options] button
+) {
+  border-radius: var(--s4-group-radius);
+}
+
+:where(
+  [data-sidebar-section-header] button,
+  [data-sidebar-header-actions] button,
+  [data-s4-control='row-action']
+) {
+  border-radius: var(--s4-pill);
+}
+
+:where([data-s4-control='file-tree']) {
+  container: s4-file-tree / inline-size;
+}
+
+/* Keep the status text available to assistive tech when only the filename color fits. */
+@container s4-file-tree (width < 260px) {
+  :where([data-s4-file-status]) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@container bot-row (width < 240px) {
+  :where([data-s4-control='row-action']:not(:hover, :focus-visible) [data-s4-bot-chevron]) {
+    opacity: 0;
+  }
+}
+
+:where([data-worktree-card-surface]) {
+  border-radius: var(--s4-row-radius);
+}
+
+[data-worktree-card-surface][data-worktree-card-active='primary'],
+.dark [data-worktree-card-surface][data-worktree-card-active='primary'] {
+  background-color: color-mix(in srgb, var(--primary) 10%, var(--worktree-sidebar));
+}
+
+:where(
+  [data-file-explorer-row][data-selected='true'],
+  [data-workspace-agent-row][data-current='true']
+) {
+  background-color: color-mix(in srgb, var(--primary) 10%, var(--background));
+}
+
+:where([data-s4-control='branch-label'], [data-composer-control='model'] [data-slot='button']) {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+:where(
+  [data-s4-control='avatar'],
+  [data-composer-control='model'] [data-slot='button'],
+  [data-s4-control='file-chip'],
+  [data-s4-control='account-row'],
+  [data-native-chat-file-reference],
+  [data-native-chat-image-reference]
+) {
+  border-radius: var(--s4-pill);
+}
+
+:where([data-s4-control='keycap'], kbd, [data-native-chat-root] :not(pre) > code) {
+  border-radius: var(--s4-inline-radius);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The existing panes, messages and dock retain their geometry and terminal color profiles. */
+:where(
+  [data-pane-card],
+  [data-native-chat-code-block],
+  [data-native-chat-code-content],
+  [data-s4-control='terminal-output'],
+  [data-native-chat-receipt]
+) {
+  border-radius: var(--s4-card-radius);
+}
+
+:where([data-rail-page-header], .h-pane-card-header, [data-slot='sheet-header']) {
+  border-color: var(--border);
+}
+
+:where([data-s4-control='file-chip']) {
+  font-variant-numeric: tabular-nums;
+  padding-inline: 8px;
+}
+
+:where([data-s4-control='phase-progress']) {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+:where([data-native-chat-root] dd, [data-native-chat-root] li) {
+  overflow-wrap: anywhere;
+}
+
+:where([data-native-chat-root] [data-native-chat-code-content]) {
+  overflow-wrap: normal;
+}
+
+:where([data-native-chat-code-block] pre[data-native-chat-code-content]) {
+  max-block-size: 320px;
+  overflow: auto;
+}
+
+:where([data-native-chat-root] dl) {
+  font-variant-numeric: tabular-nums;
+}
+
+:where([data-native-chat-root] ul > li)::marker {
+  color: var(--muted-foreground);
+}
+
+:where(
+  [data-s4-control='phase-lane'],
+  [data-s4-control='step-row'],
+  [data-native-chat-tool-run-row]
+) {
+  border-radius: var(--s4-group-radius);
+}
+
+:where([data-s4-control='phase-lane']) {
+  border-color: var(--border);
+  background-color: var(--muted);
+}
+
+/* Expanded plans use real task states for their stage cards. */
+:where([data-s4-control='task-stages']) {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(124px, 1fr);
+  align-items: stretch;
+  gap: 8px;
+  overflow-x: auto;
+}
+
+:where([data-s4-control='task-stages'] [data-s4-control='step-row']) {
+  min-inline-size: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  background-color: var(--card);
+}
+
+:where([data-s4-control='task-stages'] [data-state='completed']) {
+  border-color: color-mix(in srgb, var(--s4-success) 30%, var(--border));
+}
+
+:where([data-s4-control='task-stages'] [aria-current='step']) {
+  border-color: color-mix(in srgb, var(--primary) 36%, var(--border));
+  background-color: color-mix(in srgb, var(--primary) 10%, var(--card));
+}
+
+:where([data-s4-control='step-row'][data-state='completed']) > svg {
+  color: var(--s4-success);
+}
+
+:where([data-s4-control='step-row'][data-state='in_progress']) > svg {
+  color: var(--primary);
+}
+
+:where([data-native-chat-turn-activity], [data-native-chat-turn-activity] button) {
+  border-radius: var(--s4-pill);
+  font-variant-numeric: tabular-nums;
+}
+
+:where(
+  [data-native-chat-approval-actions],
+  [data-s4-control='message-actions'],
+  [data-s4-control='feedback'],
+  [data-s4-control='phase-progress']
+) {
+  flex-wrap: wrap;
+}
+
+:where(
+  [data-native-chat-approval-card],
+  [data-native-chat-thread-goal],
+  [data-native-chat-usage-card],
+  [data-s4-control='banner'],
+  [data-s4-control='skeleton'],
+  [data-s4-control='empty-state']
+) {
+  border-radius: var(--s4-card-radius);
+}
+
+:where([data-s4-control='skeleton']) {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(html:not([data-reduce-effects]) [data-s4-control='skeleton'])::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--background), transparent);
+    content: '';
+    opacity: 0.65;
+    animation: s4-skeleton-shine 1.6s var(--s4-ease) infinite;
+  }
+}
+
+@keyframes s4-skeleton-shine {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(100%);
+  }
+}
+
+:where([data-s4-control='empty-state']) {
+  color: var(--muted-foreground);
+}
+
+:where([data-native-chat-loading-cue]) {
+  color: var(--primary);
+}
+
+:where(
+  [data-native-chat-rail-tick],
+  [data-bot-chat-question-page],
+  [data-s4-control='pagination'] button,
+  [data-s4-control='message-actions'] button
+) {
+  border-radius: var(--s4-pill);
+}
+
+:where(
+  [data-native-chat-rail-tick][aria-current='true'],
+  [data-s4-control='pagination'] button[aria-current='page'],
+  [data-s4-control='feedback'] button[aria-pressed='true']
+) {
+  background-color: color-mix(in srgb, var(--primary) 14%, var(--background));
+  color: var(--primary);
+}
+
+:where([data-orca-status-bar], [data-s4-control='context-line']) {
+  font-variant-numeric: tabular-nums;
+}
+
+:where([data-orca-status-bar]) {
+  box-shadow: inset 0 1px var(--border);
+}
+
+:where([data-s4-control='context-line']) {
+  color: var(--muted-foreground);
+}
+
+:where([data-native-chat-critical-action='stop']) {
+  border-radius: var(--s4-pill);
+  background-color: var(--foreground);
+  color: var(--background);
+}
+
+:where([data-native-chat-critical-action='stop']):hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--foreground) 85%, var(--background));
+}
+
+/* Existing diff markers carry meaning alongside the success and error tints. */
+:where([data-s4-diff-line='add']) {
+  background-color: color-mix(in srgb, var(--s4-success) 13%, transparent);
+}
+
+:where([data-s4-diff-line='del']) {
+  background-color: color-mix(in srgb, var(--destructive) 13%, transparent);
+}
+
+/* The pets subsystem still owns the image, drag behavior and menu. */
+:where([data-s4-control='pet-overlay']) {
+  display: flex;
+  inline-size: 100%;
+  block-size: 100%;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: var(--s4-overlay-radius);
+  background-color: var(--card);
+  box-shadow: var(--s4-shadow);
+}
+
+:where([data-s4-pet-activity='running']) {
+  border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
+}
+
+:where([data-s4-pet-activity='waiting']) {
+  border-color: color-mix(in srgb, var(--s4-warning) 60%, var(--border));
+}
+
+:where([data-s4-pet-activity='failed']) {
+  border-color: var(--destructive);
+}
+
+:where([data-s4-control='pet-status']):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+/* A narrow desktop uses the existing overflow and status controls instead of new navigation. */
+@media (width < 1200px) {
+  :where([data-tab-strip-slot] .tab-label) {
+    max-inline-size: 140px;
+  }
+}
+
+@media (width < 1100px) {
+  :where([data-s4-control='pet-overlay']) {
+    border-radius: var(--s4-card-radius);
+  }
+}
+
+@media (width < 1000px) {
+  :where([data-orca-status-bar]) {
+    gap: 8px;
+  }
+}
+
+@media (width < 900px) {
+  :where([data-s4-control='phase-board']) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :where([data-s4-control='task-stages']) {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+  }
+
+  :where([data-s4-control='pet-status']) {
+    display: inline-grid;
+    inline-size: 22px;
+    block-size: 22px;
+    padding: 0;
+    place-items: center;
+    border-radius: var(--s4-pill);
+  }
+
+  :where([data-s4-pet-icon]) {
+    display: block;
+  }
+
+  :where([data-s4-pet-label]) {
+    display: none;
+  }
+
+  :where([data-bot-chat-question-page]) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (width < 520px) {
+  :where(
+    [data-slot='dialog-content']:not([data-size='full']),
+    [data-slot='command-dialog-content']
+  ) {
+    max-inline-size: calc(100vw - 32px);
+  }
+
+  :where([data-s4-control='key-values']) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :where([data-native-chat-approval-actions]) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (width < 480px) {
+  :where(
+    [data-slot='dropdown-menu-content'],
+    [data-slot='context-menu-content'],
+    [data-slot='select-content']
+  ) {
+    max-inline-size: min(280px, calc(100vw - 32px));
+  }
+}
+
+@media (height < 480px) {
+  :where([data-native-chat-rail]:not([data-list-open], :focus-within)) {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(
+    [data-slot='button'],
+    [data-slot='input'],
+    [data-slot='select-trigger'],
+    [data-slot='tabs-trigger'],
+    [data-slot='toggle'],
+    [data-slot='toggle-group-item']
+  ) {
+    transition-duration: 0ms;
+  }
+}

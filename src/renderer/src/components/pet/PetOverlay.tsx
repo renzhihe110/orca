@@ -1,8 +1,11 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { usePrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
+import { useMediaQuery } from '@/hooks/use-media-query'
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
+import { useTranslate } from '@/i18n/use-translate'
 import { usePetUrl } from './usePetUrl'
 import type { DetectedSpriteCacheEntry } from './pet-blob-cache'
-import type { CustomPet } from '../../../../shared/pets/pet-types'
+import { PET_SIZE_DEFAULT, type CustomPet } from '../../../../shared/pets/pet-types'
 import { useAppStore } from '../../store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-capture'
@@ -10,6 +13,7 @@ import { getAgentStatusEpochNow } from '@/lib/agent-status/evidence/agent-status
 import { AGENT_STATUS_STALE_AFTER_MS } from '../../../../shared/agent-status/contracts/agent-status-freshness'
 import {
   createPetBaseAnimationSelector,
+  createPetFailureSelector,
   resolvePetAnimationName,
   type PetAnimationName,
   type PetDragAnimation
@@ -20,16 +24,19 @@ import { buildSpriteAnimationCss } from './sprite-animation-css'
 
 type Sprite = NonNullable<CustomPet['sprite']>
 
-function usePetAnimationName(
-  dragging: boolean,
-  dragAnimation: PetDragAnimation,
-  hovering: boolean
-): PetAnimationName {
+function usePetPresentation(dragging: boolean, dragAnimation: PetDragAnimation, hovering: boolean) {
   const [selectBaseAnimation] = useState(() =>
     createPetBaseAnimationSelector(getAgentStatusEpochNow, AGENT_STATUS_STALE_AFTER_MS)
   )
+  const [selectFailure] = useState(() =>
+    createPetFailureSelector(getAgentStatusEpochNow, AGENT_STATUS_STALE_AFTER_MS)
+  )
   const baseAnimation = useAppStore(selectBaseAnimation)
-  return resolvePetAnimationName(baseAnimation, { dragging, dragAnimation, hovering })
+  const failed = useAppStore(selectFailure)
+  return {
+    activity: failed ? ('failed' as const) : baseAnimation,
+    animation: resolvePetAnimationName(baseAnimation, { dragging, dragAnimation, hovering })
+  }
 }
 
 // Step backgrounds across the resolved sprite row; pixelated rendering keeps fractional-scale edges crisp.
@@ -217,12 +224,19 @@ function useDocumentVisible(): boolean {
 const PET_BOB_KEYFRAMES_CSS =
   '@keyframes pet-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }'
 export function PetOverlay(): React.JSX.Element {
+  const t = useTranslate()
   const documentVisible = useDocumentVisible()
   const reducedMotion = usePrefersReducedMotion()
   const { url, sprite, detected } = usePetUrl()
-  const size = useAppStoreKey('petSize')
+  const preferredSize = useAppStoreKey('petSize')
   // Why: `orca plugin shot` keeps Orca's floating overlays out of the picture.
   const capturing = usePluginViewCaptureStore((s) => s.capturing)
+  const narrowWindow = useMediaQuery('(width < 1100px)')
+  const desktop = !isWebClientLocation()
+  // Keep the stored size separate from the compact card used by a narrow desktop window.
+  const compact = desktop && narrowWindow
+  const size = compact ? 44 : (preferredSize ?? PET_SIZE_DEFAULT)
+  const artSize = desktop ? size - (compact ? 12 : 18) : size
 
   const { preferredPosition, position, moveTo } = usePetOverlayPosition(size)
   const { dragging, dragAnimation, hovering, dragGeneration, handlers } = usePetPointerInteraction(
@@ -241,12 +255,22 @@ export function PetOverlay(): React.JSX.Element {
   // Stationary/vertical grabs pause at frame 0; horizontal drags animate running rows, while bob always pauses.
   const spriteAnimate = motionAllowed && (!dragging || dragAnimation !== null)
   const bobAnimate = motionAllowed && !dragging
-  const animationName = usePetAnimationName(dragging, dragAnimation, hovering)
+  const { activity, animation: animationName } = usePetPresentation(
+    dragging,
+    dragAnimation,
+    hovering
+  )
+  const activityLabel = {
+    failed: t('workspace.activity.failed', 'Failed'),
+    running: t('workspace.activity.working', 'Working'),
+    waiting: t('components.native-chat.taskList.pending', 'Pending'),
+    review: t('workspace.activity.done', 'Done'),
+    idle: t('workspace.activity.inactive', 'Inactive')
+  }[activity]
 
   return (
     // Only the content-fit wrapper takes pointer events so empty overlay space cannot block app chrome.
     <div
-      aria-hidden
       className="pointer-events-none fixed z-40"
       style={{
         left: position.x,
@@ -256,9 +280,16 @@ export function PetOverlay(): React.JSX.Element {
         visibility: capturing ? 'hidden' : undefined
       }}
     >
-      <div className="pointer-events-none flex size-full items-center justify-end">
+      {desktop ? (
+        <span role="status" className="sr-only">
+          {activityLabel}
+        </span>
+      ) : null}
+      <div aria-hidden className="pointer-events-none flex size-full items-center justify-end">
         <div
           {...handlers}
+          data-s4-control="pet-overlay"
+          data-s4-pet-activity={activity}
           className="pointer-events-auto flex h-fit w-fit select-none"
           style={{
             cursor: dragging ? 'grabbing' : 'grab',
@@ -278,19 +309,19 @@ export function PetOverlay(): React.JSX.Element {
               url={url}
               sprite={sprite}
               animate={spriteAnimate}
-              maxSize={size}
+              maxSize={artSize}
               animationName={animationName}
               restartKey={dragGeneration}
             />
           ) : detected ? (
-            <DetectedSpriteFrame detected={detected} animate={spriteAnimate} maxSize={size} />
+            <DetectedSpriteFrame detected={detected} animate={spriteAnimate} maxSize={artSize} />
           ) : (
             // Fit-content parents give max-full no fixed size; cap the image explicitly to preserve clamping bounds.
             <img
               src={url}
               alt=""
               className="max-h-full max-w-full object-contain"
-              style={{ maxWidth: size, maxHeight: size }}
+              style={{ maxWidth: artSize, maxHeight: artSize }}
               draggable={false}
             />
           )}

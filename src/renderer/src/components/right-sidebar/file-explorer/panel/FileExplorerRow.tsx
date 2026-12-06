@@ -284,7 +284,8 @@ export function FileExplorerRow({
           ) : null}
           {compactSegment && !compactSegment.last ? null : nodeStatus ? (
             <span
-              className="ml-auto shrink-0 text-[10px] font-semibold tracking-wide"
+              data-s4-file-status=""
+              className="ml-auto shrink-0 text-[10px] font-semibold tracking-wide mr-2"
               style={{ color: statusColor ?? undefined }}
             >
               {STATUS_LABELS[nodeStatus]}
