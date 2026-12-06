@@ -12,6 +12,13 @@ import {
   nativeChatUserMessageFolds
 } from '../../../../../../shared/native-chat/transcript/folding/native-chat-user-message-fold'
 import { shownRowCount } from '../../../../../../shared/list-overflow'
+import { NATIVE_CHAT_PROSE_COLUMNS } from '../../../../../../shared/native-chat/settings/native-chat-appearance-settings'
+import {
+  createMarkdownFenceTracker,
+  findMarkdownLineEnd,
+  skipMarkdownLineBreak
+} from '../../../../../../shared/markdown/markdown-fence-scanner'
+import { isMarkdownTableDelimiterRow } from '../../../../../../shared/markdown/markdown-code-span-scanner'
 
 export type NativeChatRowContentMetrics = {
   role: NativeChatMessage['role']
@@ -54,8 +61,8 @@ export const DEFAULT_ROW_TYPOGRAPHY: NativeChatRowTypography = {
   spacingScale: 1
 }
 const PROSE_MIN_LINES = 1
-/** The bubble's padding; its hover-only copy and time row takes no height where a pointer hovers. */
-const USER_BUBBLE_CHROME_PX = 20
+/** The bubble's padding and space before the person's turn. */
+const USER_BUBBLE_CHROME_PX = 28
 /** That row in flow where nothing hovers: its 24px buttons and the 2px gap above them. */
 const USER_META_ROW_PX = 26
 const USER_FOLD_TOGGLE_PX = 24
@@ -88,23 +95,47 @@ const ROW_MAX_PX = 1600
 export function estimateNativeChatTextLines(
   markdown: string,
   charsPerLine = DEFAULT_ROW_TYPOGRAPHY.charsPerLine,
-  maxLines = Number.POSITIVE_INFINITY
+  maxLines = Number.POSITIVE_INFINITY,
+  proseCharsPerLine = charsPerLine
 ): number {
   if (markdown.length === 0) {
     return 0
   }
   let lines = 0
   let lineStart = 0
+  let previousLineBlank = true
+  let inIndentedCode = false
+  let inTable = false
   const length = Math.min(markdown.length, Math.ceil(maxLines * Math.max(1, charsPerLine)))
-  for (let index = 0; index <= length; index += 1) {
-    if (index === length || markdown.charCodeAt(index) === 10) {
-      const length = index - lineStart
-      lines += Math.max(PROSE_MIN_LINES, Math.ceil(length / charsPerLine))
-      lineStart = index + 1
-      if (lines >= maxLines) {
-        return maxLines
-      }
+  const source = markdown.slice(0, length)
+  const fence = proseCharsPerLine < charsPerLine ? createMarkdownFenceTracker() : null
+  while (lineStart <= source.length) {
+    const lineEnd = findMarkdownLineEnd(source, lineStart)
+    const nextLineStart = skipMarkdownLineBreak(source, lineEnd)
+    let columns = charsPerLine
+    if (fence) {
+      // Only assistant text uses the narrower measure. Fences, indented code and tables use the column.
+      const fenced = fence.consumeRange(source, lineStart, lineEnd) || fence.insideFence
+      const line = fenced ? '' : source.slice(lineStart, lineEnd)
+      inIndentedCode = (previousLineBlank || inIndentedCode) && /^(?: {4}| {0,3}\t)/.test(line)
+      inTable =
+        !inIndentedCode &&
+        line.includes('|') &&
+        (inTable ||
+          isMarkdownTableDelimiterRow(
+            source.slice(nextLineStart, findMarkdownLineEnd(source, nextLineStart))
+          ))
+      columns = fenced || inIndentedCode || inTable ? charsPerLine : proseCharsPerLine
+      previousLineBlank = line.trim().length === 0
     }
+    lines += Math.max(PROSE_MIN_LINES, Math.ceil((lineEnd - lineStart) / columns))
+    if (lines >= maxLines) {
+      return maxLines
+    }
+    if (lineEnd === source.length) {
+      break
+    }
+    lineStart = nextLineStart
   }
   return lines
 }
@@ -136,7 +167,16 @@ export function nativeChatRowContentMetrics(
   const scanLimit = Math.ceil(maxLines * Math.max(1, typography.charsPerLine))
   const charBudget = Math.max(601, scanLimit)
   const markdown = nativeChatProseToMarkdown(content.prose, charBudget)
-  const textLines = estimateNativeChatTextLines(markdown, typography.charsPerLine, maxLines)
+  const proseCharsPerLine =
+    message.role === 'assistant'
+      ? Math.min(typography.charsPerLine, NATIVE_CHAT_PROSE_COLUMNS)
+      : typography.charsPerLine
+  const textLines = estimateNativeChatTextLines(
+    markdown,
+    typography.charsPerLine,
+    maxLines,
+    proseCharsPerLine
+  )
   // Surrogate-safe slicing can stop 1 code unit shy of charBudget; any limit hit means more text may follow.
   const truncated =
     textLines >= maxLines || markdown.length >= scanLimit || markdown.length >= charBudget - 1

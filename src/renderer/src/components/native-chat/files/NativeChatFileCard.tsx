@@ -62,9 +62,17 @@ export function NativeChatFileCard({
       {row ? (
         <>
           {/* The directory gives way first, then the name; meta always stays whole. */}
-          <span className="min-w-0 truncate font-mono text-chat-foreground">{name}</span>
-          <span className="min-w-0 flex-1 truncate text-right font-mono">{detail}</span>
-          <span className="flex shrink-0 items-center gap-1 whitespace-nowrap">{meta}</span>
+          <span className="flex min-w-0 flex-1 items-baseline gap-1.5 overflow-hidden font-mono">
+            <span className="max-w-full shrink-0 truncate font-medium text-chat-foreground">
+              {name}
+            </span>
+            {detail ? (
+              <span className="min-w-0 truncate text-2xs" title={detail}>
+                {detail}
+              </span>
+            ) : null}
+          </span>
+          {meta ? <span className="shrink-0 whitespace-nowrap">{meta}</span> : null}
         </>
       ) : (
         <span className="flex min-w-0 flex-1 flex-col">
@@ -79,7 +87,7 @@ export function NativeChatFileCard({
   const className = cn(
     'flex min-w-0 items-center text-left text-xs text-chat-foreground-faint',
     row
-      ? 'h-6 flex-1 gap-2 rounded-md pl-1.5 pr-2'
+      ? 'h-7 flex-1 gap-1.5 rounded-md pl-1.5 pr-1'
       : // Never wider than its column, so a long name truncates instead of overflowing a narrow chat.
         cn(
           'max-w-[min(18rem,100%)] gap-2.5 rounded-lg border px-2.5 py-2',

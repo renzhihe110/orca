@@ -28,6 +28,29 @@
   font-size: 0.9285714286em;
 }
 
+/* Reading width follows the text setting while technical blocks can use the whole column. */
+.native-chat-reply-prose > :where(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6) {
+  max-inline-size: var(--chat-prose-max-width);
+}
+
+.native-chat-reply-prose > :where(h1, h2, h3, h4, h5, h6) {
+  margin-block: calc(var(--spacing) * 4) calc(var(--spacing) * 1.5);
+}
+
+.native-chat-reply-prose > :where(h1, h2, h3, h4, h5, h6):first-child {
+  margin-block-start: 0;
+}
+
+.native-chat-reply-prose > :where(h1, h2, h3, h4, h5, h6) + :where(p, ul, ol) {
+  margin-block-start: calc(var(--spacing) * 1.5);
+}
+
+.native-chat-reply-prose > blockquote {
+  margin-block: calc(var(--spacing) * 2.5);
+  padding-block: calc(var(--spacing) * 1.5);
+  border-inline-start-color: var(--chat-code-border);
+}
+
 .native-chat-markdown a {
   word-break: normal;
   overflow-wrap: anywhere;
