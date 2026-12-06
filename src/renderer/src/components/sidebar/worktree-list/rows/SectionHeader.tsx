@@ -22,6 +22,7 @@ import { resolveProjectGroupHeaderColor } from './project-header-color'
 import { SectionHeaderActions } from './SectionHeaderActions'
 import { sectionHeaderDragModel } from './section-header-drag-model'
 import { SectionHeaderIcon } from './SectionHeaderIcon'
+import { ProjectHeaderAttentionButton } from './ProjectHeaderAttentionButton'
 import {
   getProjectGroupHeaderPaddingLeft,
   PINNED_SECTION_HEADER_PADDING_LEFT,
@@ -222,7 +223,7 @@ export function renderWorktreeSectionHeaderRow(
             <div
               {...drag.handleAttributes}
               className={cn(
-                'flex min-w-0 flex-1 items-center gap-1.5 self-stretch',
+                'flex min-w-0 flex-1 items-center gap-1.5 self-stretch can-hover:has-[[data-project-header-attention]]:pr-12',
                 // Reserve the actions' width only while they overlay the fold arrow.
                 ctx.foldBesideTitle &&
                   (hostContext || isRepoHeader || isProjectGroupHeader) &&
@@ -243,6 +244,7 @@ export function renderWorktreeSectionHeaderRow(
                   <div className={cn('min-w-0 truncate leading-4', headerTitleSize, headerTitleTone)}>
                     {label}
                   </div>
+                  {isRepoHeader ? <ProjectHeaderAttentionButton row={row} label={label} /> : null}
                   {!isProjectHeader && (isPinnedHeader || ctx.foldBesideTitle) ? collapseAffordance : null}
                   {hostContext ? <ProjectHeaderHostLabel context={hostContext} /> : null}
                   <RepoForkIndicator upstream={getRepoForkParent(row.repo)} />

@@ -89,6 +89,7 @@ const SidebarHeader = React.memo(function SidebarHeader({
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
+            data-sidebar-activity-toggle=""
             type="button"
             variant={agentsViewActive ? 'muted-field-icon' : 'ghost-muted'}
             size="icon-xs"
