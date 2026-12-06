@@ -21,8 +21,6 @@ export const LEGACY_STATUS_LANE_CENTER = 8
 // Why: header icon+gap (22) vs. card margin+border+legacy lane+gap (23) minus pullback lands the title on the header label.
 const GROUPED_CARD_TITLE_HEADER_LABEL_OFFSET = 3
 export const PROJECT_GROUP_HEADER_BASE_PADDING = 10
-// Why: shared with project headers so titles don't shift when grouping mode changes.
-export const WORKTREE_SECTION_HEADER_PADDING_LEFT = PROJECT_GROUP_HEADER_BASE_PADDING
 // Why: Pinned has no leading icon, so its label must line up with the "Projects" section title
 // (px-2 + pl-2 = 16px) after the viewport's 4px pl-1 gutter.
 export const PINNED_SECTION_HEADER_PADDING_LEFT = 12
@@ -80,7 +78,7 @@ export function getFolderWorkspaceCardSurfaceInset(args: {
   return Math.min(genericSurfaceInset, Math.max(0, maxSurfaceInset))
 }
 
-export function getFolderWorkspaceRowGeometry(args: {
+export function getWorkspaceRowGeometry(args: {
   experimentalNewWorktreeCardStyle: boolean
   isFolderBackedWorkspaceChild: boolean
   isGrouped: boolean

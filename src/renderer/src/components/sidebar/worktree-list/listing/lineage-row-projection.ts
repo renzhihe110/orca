@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useAppStore } from '@/store'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { buildRenderRowKeyIndex, type RenderRow } from './render-row'
+import { isPinnedWorktreeRow } from './renderable-rows'
 import {
   composeWorktreeHostIdentity,
   getWorktreeHostIdentity,
@@ -10,9 +11,7 @@ import {
 import { getFolderWorkspaceHostIdentity } from '../../../../../../shared/folder-workspaces/folder-workspace-worktree'
 import type { WorktreeGroupBy } from '../../../../../../shared/sidebar-list/row-types'
 import {
-  getFolderWorkspaceRowGeometry,
-  getWorktreeCardContentIndentDirect,
-  getWorktreeCardSurfaceInsetDirect,
+  getWorkspaceRowGeometry,
   FLUSH_CARD_CONTENT_PULLBACK,
   NEW_CARD_STYLE_STATUS_LANE_EXTRA_PULLBACK,
   FLUSH_CARD_MIN_CONTENT_INSET,
@@ -54,6 +53,8 @@ const NEW_STYLE_GUIDE_OFFSET = 8
 const LEGACY_GUIDE_OFFSET = LINEAGE_CHILDREN_INLINE_OFFSET - LEGACY_STATUS_LANE_CENTER
 // Why: ends the elbow on the child card's left border (ml-1 margin + 1px border).
 const BRANCH_END_INSET = WORKTREE_CARD_SURFACE_LEFT_INSET
+// Why: reserve a project gutter for cards and the guides, backdrops and drag targets that follow them.
+const PROJECT_WORKSPACE_SURFACE_INSET = 16
 // Why: a compact line has no branch icon, so its tick runs to its own status glyph; CSS trims it by the glyph's ink.
 const COMPACT_TICK_END = BRANCH_END_INSET + FLUSH_CARD_MIN_CONTENT_INSET + LEGACY_STATUS_LANE_CENTER
 
@@ -115,24 +116,20 @@ export function buildLineageRowProjection(
         // Why: v1 already carries pb-1.5 + border below its toggle; v2 starts the tree line below the card.
         const firstChildGap = !newCardStyle ? 6 : v2 ? 4 : 0
         before = compactLine ? 0 : parent === index - 1 ? firstChildGap : 4
-      } else if (row.type === 'folder-workspace') {
-        const geometry = getFolderWorkspaceRowGeometry({
+      } else {
+        const geometry = getWorkspaceRowGeometry({
           experimentalNewWorktreeCardStyle: newCardStyle,
           isFolderBackedWorkspaceChild:
-            groupBy === 'repo' && row.projectGroup.createdFrom === 'folder-scan',
+            groupBy === 'repo' &&
+            row.type === 'folder-workspace' &&
+            row.projectGroup.createdFrom === 'folder-scan',
           isGrouped,
           groupDepth: row.groupDepth,
           lineageDepth: row.depth
         })
-        left = geometry.surfaceInset
-        contentIndent = Math.max(0, geometry.cardContentIndent)
-      } else {
-        const surfaceInset = getWorktreeCardSurfaceInsetDirect(isGrouped, row.groupDepth)
-        left = surfaceInset
-        contentIndent = Math.max(
-          0,
-          getWorktreeCardContentIndentDirect(isGrouped, row.groupDepth, row.depth) - surfaceInset
-        )
+        const isInProject = groupBy === 'repo' && (row.type !== 'item' || !isPinnedWorktreeRow(row))
+        left = geometry.surfaceInset + (isInProject ? PROJECT_WORKSPACE_SURFACE_INSET : 0)
+        contentIndent = geometry.cardContentIndent
       }
     }
     frames.push({

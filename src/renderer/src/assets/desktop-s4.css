@@ -369,6 +369,35 @@ html.dark
   background-color: color-mix(in srgb, var(--primary) 10%, var(--worktree-sidebar));
 }
 
+/* Cards without a leading status lane still indent their titles past the project name. */
+[data-worktree-sidebar-grouping='repo']
+  :where([data-worktree-id]:not([data-worktree-section-key='pinned']))
+  [data-worktree-card-parent-content]:not(:has(> [data-worktree-card-status-slot])) {
+  padding-inline-start: calc(var(--spacing) * 5);
+}
+
+/* Use the workspace's own tree as the nested conversation list. */
+[data-worktree-sidebar] [data-worktree-card-conversations] {
+  width: auto;
+  margin-inline-start: var(--spacing);
+  padding-inline-start: calc(var(--spacing) * 3);
+  border-inline-start: 1px solid var(--worktree-sidebar-border);
+}
+
+[data-worktree-sidebar]
+  [data-worktree-card-surface][data-worktree-card-active='primary']:has(
+    [data-worktree-card-conversations] :where([data-focused-agent-pane='true'])
+  ):not(:where(.worktree-sidebar-family-root *)) {
+  background-color: var(--worktree-sidebar-accent);
+}
+
+[data-worktree-sidebar]
+  [data-worktree-card-conversations]
+  .worktree-agent-row-hover[data-workspace-agent-row][data-focused-agent-pane='true'] {
+  background-color: color-mix(in srgb, var(--primary) 10%, var(--worktree-sidebar));
+  box-shadow: inset 2px 0 var(--worktree-sidebar-ring);
+}
+
 :where(
   [data-file-explorer-row][data-selected='true'],
   [data-workspace-agent-row][data-current='true']
