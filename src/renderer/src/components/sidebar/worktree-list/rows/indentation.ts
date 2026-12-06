@@ -80,7 +80,7 @@ export function getFolderWorkspaceCardSurfaceInset(args: {
   return Math.min(genericSurfaceInset, Math.max(0, maxSurfaceInset))
 }
 
-export function getFolderWorkspaceRowGeometry(args: {
+export function getWorkspaceRowGeometry(args: {
   experimentalNewWorktreeCardStyle: boolean
   isFolderBackedWorkspaceChild: boolean
   isGrouped: boolean

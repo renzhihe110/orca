@@ -39,6 +39,7 @@
     "tightMetaRow": "vars.projectNameInMeta && vars.hostBadge && host.kind != 'local'",
     "star": "!vars.hasWindowMarker && vars.compact && ws.isMain && !vars.folder",
     "inlineAgents": "!vars.hasWindowMarker && options.show.inlineAgents && !vars.compact && !place.compactLine",
+    "headerActions": "vars.star || place.deleteQuickAction",
     "hoverBranch": "vars.newStyle ? ws.identity : vars.compact && vars.branch ? ws.branch : null",
     "hoverTitle": "len(vars.title) > 0 && vars.title != vars.hoverBranch ? vars.title : null",
     "hoverDetails": "!vars.hasWindowMarker && (ws.hasRenameError || place.compactLine || (!vars.v2 && !vars.classic && (links.count > 0 || links.issue || links.linearIssue || links.jiraIssue || review != null || vars.hasComment || (options.show.automation && provenance.automation) || (options.show.cli && provenance.cli) || provenance.bot || ports.count > 0 || vars.hoverTitle != null || vars.hoverBranch != null)))",

@@ -91,6 +91,7 @@ export const WorktreeViewport = React.memo(function WorktreeViewport({
       <div
         ref={setScrollRootRef}
         data-worktree-sidebar
+        data-worktree-sidebar-grouping={props.groupBy}
         tabIndex={0}
         role="listbox"
         aria-busy={virtualizer === null || undefined}
