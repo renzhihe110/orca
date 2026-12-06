@@ -89,17 +89,17 @@ export function NativeChatToolLine({
   defaultOpen?: boolean
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const { open: expanded, setOpen: setExpanded } = useNativeChatDisclosure(
-    disclosureKey,
-    defaultOpen
-  )
-
   const view = useMemo(
     () =>
       isToolCallBlock(block) || isToolResultBlock(block)
         ? nativeChatToolLineView(block, result)
         : null,
     [block, result]
+  )
+  // Surface the failure output while preserving the reader's explicit fold choice.
+  const { open: expanded, setOpen: setExpanded } = useNativeChatDisclosure(
+    disclosureKey,
+    defaultOpen || view?.failed === true
   )
   const command = view?.label?.fullCommand ?? null
   const words = view?.label?.target ?? null

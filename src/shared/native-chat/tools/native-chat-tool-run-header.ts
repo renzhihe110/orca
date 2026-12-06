@@ -18,6 +18,7 @@ export type NativeChatToolRunHeader = NativeChatToolRunOutcome & {
   live: boolean
   callCount: number
   fallbackLabel: NativeChatToolRunFallbackLabel
+  activeCallLabel: string | null
   latestCallLabel: string | null
   iconName: NativeChatToolIconName | null
 }
@@ -36,11 +37,13 @@ export function nativeChatToolRunHeader(
   const askIsActive =
     context.askPending === true ||
     selectActiveToolCall(unansweredAsks, { activeTurnIsWorking }) !== null
+  // While waiting for input, only an explicit running state proves parallel work is active.
+  const activeCall = selectActiveToolCall(work, {
+    activeTurnIsWorking: askIsActive && activeTurnIsWorking ? undefined : activeTurnIsWorking
+  })
   // Keep the trailing run live between calls; without a running unblocked turn, fall back to call state.
   const live =
-    activeTurnIsWorking === true && !askIsActive
-      ? trailing !== false
-      : selectActiveToolCall(work, { activeTurnIsWorking }) !== null
+    activeTurnIsWorking === true && !askIsActive ? trailing !== false : activeCall !== null
   const calls = work.filter(isToolCallBlock)
   const callCount = calls.length
   // Keep the latest call named between calls, even if it finished within one frame.
@@ -53,6 +56,7 @@ export function nativeChatToolRunHeader(
     live,
     callCount,
     fallbackLabel: callCount === 0 ? 'result' : callCount === 1 ? 'countOne' : 'countN',
+    activeCallLabel: live && activeCall ? describeLatestToolCall(activeCall) : null,
     latestCallLabel: latestCall ? describeLatestToolCall(latestCall) : null,
     // Whole-run category; completion state belongs to the trailing mark.
     iconName: nativeChatToolRunIconName(calls)

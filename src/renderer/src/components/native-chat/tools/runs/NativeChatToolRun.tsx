@@ -2,8 +2,9 @@ import { useContext, useMemo } from 'react'
 import { NativeChatExpandable } from '../../messages/disclosure/NativeChatExpandable'
 import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-disclosure-store'
 import { NativeChatTranscriptScrollContext } from '../../viewport/scroll/native-chat-transcript-scroll-context'
-import { Check } from 'lucide-react'
+import { Check, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/class-names'
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { useTranslate } from '@/i18n/use-translate'
 import { recomputeOn } from '@/lib/recompute-on'
 import {
@@ -95,10 +96,6 @@ export function NativeChatToolRun({
     disclosureId === undefined
       ? undefined
       : `run:${disclosureId}:${expandSignal}:${revealedDiff?.requestId ?? '-'}`
-  const { open, setOpen, deferToolRunMount } = useNativeChatDisclosure(
-    runKey,
-    revealedDiff ? true : expandSignal
-  )
   const transcriptScroll = useContext(NativeChatTranscriptScrollContext)
 
   // Share the renderability predicate with slot selection so childless groups cannot create empty margin wrappers.
@@ -124,7 +121,7 @@ export function NativeChatToolRun({
     live,
     callCount,
     fallbackLabel: fallbackKey,
-    latestCallLabel,
+    activeCallLabel,
     iconName: settledHeaderIcon,
     succeeded: runSucceeded,
     failedCallCount,
@@ -133,10 +130,14 @@ export function NativeChatToolRun({
     () => nativeChatToolRunHeader(blocks, { activeTurnIsWorking, trailing }),
     [activeTurnIsWorking, blocks, trailing]
   )
-  // A finished lone command names itself instead of "Ran 1 command"; a running one keeps the count, so another call changes no shape.
+  // Failures bring their details into view until the reader makes a disclosure choice.
+  const { open, setOpen, deferToolRunMount } = useNativeChatDisclosure(
+    runKey,
+    Boolean(revealedDiff) || expandSignal || failedCallCount > 0
+  )
   const loneCommand = useMemo(() => nativeChatLoneRunCommand(headerBlocks), [headerBlocks])
   const commandWords = live ? null : loneCommand?.text || null
-  const rowWords = commandWords ?? latestCallLabel
+  const rowWords = commandWords ?? activeCallLabel
   const found = useNativeChatCommandFind(
     rowWords,
     loneCommand && open ? rowWords : (loneCommand?.command ?? null)
@@ -154,6 +155,9 @@ export function NativeChatToolRun({
           count: callCount,
           defaultValue_one: '{{count}} tool call'
         })
+  const summaryLabel = live
+    ? (activeCallLabel ?? t('components.native-chat.status.working', 'Working…'))
+    : (runSentence ?? fallbackLabel)
 
   // Standalone rosters/tasks have no tool calls for a header to summarize.
   if (blocks.length === 0) {
@@ -177,8 +181,7 @@ export function NativeChatToolRun({
         />
       ) : null}
       {!showsHeader ? null : (
-        <div className="flex items-start gap-1">
-          {/* Keep one header across live/settled states; summary line-height aligns marks and wrapped text. */}
+        <div className="flex min-w-0 items-start gap-1">
           <button
             type="button"
             onClick={() => {
@@ -187,13 +190,17 @@ export function NativeChatToolRun({
               }
               setOpen(!open)
             }}
-            className="group/tool-run flex min-h-6 min-w-0 flex-1 items-baseline gap-1.5 rounded-md py-0.5 text-left text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            className="group/tool-run flex min-h-6 w-fit min-w-0 max-w-full items-center gap-1.5 rounded-md border border-chat-code-border bg-chat-code-surface/60 px-1.5 py-0.5 text-left text-sm leading-relaxed hover:bg-chat-code-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             aria-expanded={open}
             // Hover text, which screen readers read after the row's words.
             title={loneCommand ? truncateToolDetail(loneCommand.command) : undefined}
             aria-live="polite"
             data-native-chat-tool-run-state={live ? 'live' : 'settled'}
           >
+            <ChevronRight
+              aria-hidden
+              className="size-3.5 shrink-0 text-chat-foreground-faint group-aria-expanded/tool-run:rotate-90"
+            />
             {settledHeaderIcon ? (
               <span className="flex h-[1lh] shrink-0 items-center self-start">
                 <NativeChatToolRunIcon
@@ -202,38 +209,28 @@ export function NativeChatToolRun({
                 />
               </span>
             ) : null}
-            {/* Keep the collapsed header bounded; the tool detail carries the full command. */}
             <span
               dir={commandWords ? 'auto' : undefined}
               className={cn(
-                'min-w-0 text-sm leading-relaxed transition-colors',
-                commandWords && found === null ? 'truncate' : 'whitespace-normal break-words',
-                !commandWords && 'line-clamp-2',
+                'min-w-0 transition-colors',
+                found === null ? 'truncate' : 'whitespace-normal break-words',
                 live
-                  ? 'max-w-[72%] shrink-0 animate-pulse text-chat-foreground motion-reduce:animate-none'
-                  : 'min-w-0 text-chat-foreground-faint group-hover/tool-run:text-chat-foreground'
+                  ? 'text-chat-foreground'
+                  : 'text-chat-foreground-faint group-hover/tool-run:text-chat-foreground'
               )}
             >
-              {(commandWords && found) || commandWords || (runSentence ?? fallbackLabel)}
+              {found ?? commandWords ?? summaryLabel}
             </span>
             <NativeChatToolRunCallCounts
               failed={failedCallCount}
               interrupted={interruptedCallCount}
             />
             {/* Mark only stated success after settlement; idle gaps between live calls are not completion. */}
-            {!live && runSucceeded ? (
-              <span className="flex h-[1lh] shrink-0 items-center self-start">
+            {live ? (
+              <LoadingSpinner className="size-3 shrink-0" />
+            ) : runSucceeded ? (
+              <span className="flex h-[1lh] shrink-0 items-center">
                 <Check aria-hidden className="size-3 shrink-0 text-chat-foreground-faint" />
-              </span>
-            ) : null}
-            {latestCallLabel ? (
-              <span
-                className={cn(
-                  'min-w-0 font-sans text-xs text-chat-foreground-faint',
-                  found === null ? 'truncate' : 'break-words'
-                )}
-              >
-                {found ?? latestCallLabel}
               </span>
             ) : null}
           </button>
