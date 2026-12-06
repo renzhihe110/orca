@@ -177,6 +177,7 @@ function WorktreeCardAgentsBody({
       onPointerDown={stopBubble}
       role="tree"
       aria-label={t('auto.components.sidebar.WorktreeCardAgents.1b0a156717', 'Agents')}
+      data-worktree-card-conversations=""
       data-compact-agent-list={compact || undefined}
     >
       {summary ? (

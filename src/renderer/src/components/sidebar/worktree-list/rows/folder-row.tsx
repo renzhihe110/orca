@@ -18,7 +18,7 @@ import WorktreeCard from '../../workspace-card/surface/WorktreeCard'
 import type { WorktreeGroupBy } from '../../../../../../shared/sidebar-list/row-types'
 import { getVirtualRowTransform } from '../viewport/virtual-rows'
 import {
-  getFolderWorkspaceRowGeometry,
+  getWorkspaceRowGeometry,
   getLineageChildrenInlineStyle,
   LINEAGE_CHILDREN_INLINE_OFFSET
 } from './indentation'
@@ -110,7 +110,7 @@ export function renderFolderWorkspaceOption(args: {
     prCache: ctx.prCache,
     settings: ctx.settings
   })
-  const geometry = getFolderWorkspaceRowGeometry({
+  const geometry = getWorkspaceRowGeometry({
     experimentalNewWorktreeCardStyle: ctx.newCardStyle,
     isFolderBackedWorkspaceChild:
       ctx.groupBy === 'repo' && row.projectGroup.createdFrom === 'folder-scan',

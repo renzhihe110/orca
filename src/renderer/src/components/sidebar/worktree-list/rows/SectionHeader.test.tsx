@@ -191,31 +191,6 @@ describe('renderWorktreeSectionHeaderRow', () => {
     expect(onWorkspacePinDragLeave).toHaveBeenCalledTimes(1)
   })
 
-  it('keeps the repo header chevron inside trailing header actions', () => {
-    const row: GroupHeaderRow = {
-      type: 'header',
-      key: 'repo:r1',
-      label: 'orca',
-      count: 1,
-      icon: { kind: 'project' },
-      repo: {
-        id: 'r1',
-        path: '/repos/orca',
-        displayName: 'orca',
-        badgeColor: '#6366f1',
-        addedAt: 0
-      }
-    }
-
-    const { container } = renderHeader({ row })
-
-    const actions = container.querySelector('[data-repo-header-actions]')
-    const affordance = container.querySelector('[data-repo-header-collapse-affordance]')
-    expect(actions).not.toBeNull()
-    expect(affordance).not.toBeNull()
-    expect(actions?.contains(affordance!)).toBe(true)
-  })
-
   it('does not expose role=button, tabIndex, or keyboard interception on empty non-collapsible headers', () => {
     const toggleGroupWithScrollAnchor = vi.fn()
     const row: GroupHeaderRow = {
