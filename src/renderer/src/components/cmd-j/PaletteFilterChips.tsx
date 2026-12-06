@@ -85,6 +85,12 @@ export default function PaletteFilterChips({
       </div>
       <button
         type="button"
+        // The command list must not handle Enter on the filter reset button.
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            event.stopPropagation()
+          }
+        }}
         onClick={() => onFilterChange(EMPTY_PALETTE_FILTER)}
         className="ml-1 -mr-1.5 shrink-0 rounded-md px-1.5 py-0.5 hover:bg-accent hover:text-foreground"
       >

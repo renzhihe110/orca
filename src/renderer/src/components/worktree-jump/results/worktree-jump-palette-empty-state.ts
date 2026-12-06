@@ -31,13 +31,7 @@ export function getWorktreeJumpPaletteEmptyState(
       )
     }
   }
-  if (
-    (controller.hasAnySearchableWorktrees ||
-      controller.hasAnyProjectSearchCandidates ||
-      controller.hasAnyMiddleResults ||
-      controller.hasAnyOpenTabs) &&
-    controller.hasQuery
-  ) {
+  if (controller.hasQuery) {
     return {
       title: t('worktreeJumpPalette.noMatches', 'No matches'),
       subtitle: ''
