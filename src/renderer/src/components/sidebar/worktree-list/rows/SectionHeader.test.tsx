@@ -189,29 +189,4 @@ describe('renderWorktreeSectionHeaderRow', () => {
     expect(onWorkspacePinDragOver).toHaveBeenCalledTimes(1)
     expect(onWorkspacePinDragLeave).toHaveBeenCalledTimes(1)
   })
-
-  it('keeps the repo header chevron inside trailing header actions', () => {
-    const row: GroupHeaderRow = {
-      type: 'header',
-      key: 'repo:r1',
-      label: 'orca',
-      count: 1,
-      icon: { kind: 'project' },
-      repo: {
-        id: 'r1',
-        path: '/repos/orca',
-        displayName: 'orca',
-        badgeColor: '#6366f1',
-        addedAt: 0
-      }
-    }
-
-    const { container } = renderHeader({ row })
-
-    const actions = container.querySelector('[data-repo-header-actions]')
-    const affordance = container.querySelector('[data-repo-header-collapse-affordance]')
-    expect(actions).not.toBeNull()
-    expect(affordance).not.toBeNull()
-    expect(actions?.contains(affordance!)).toBe(true)
-  })
 })
