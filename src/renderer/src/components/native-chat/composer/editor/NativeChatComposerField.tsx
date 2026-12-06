@@ -58,6 +58,7 @@ function ComposerAttachmentRow({
   const visible = hasImages || slot !== null
   return (
     <div
+      data-slot="composer-attachments"
       data-native-chat-composer-attachments={visible ? '' : undefined}
       className={cn(
         'relative flex w-full flex-wrap content-start gap-2 px-1',
@@ -308,6 +309,8 @@ export function NativeChatComposerField({
               joinedCard !== null && 'rounded-t-none',
               !launch && 'native-chat-composer-card',
               !launch && 'border-chat-composer-border bg-chat-composer-surface',
+              docked &&
+                'has-[[data-native-chat-prompt-editor]:focus-visible]:ring-2 has-[[data-native-chat-prompt-editor]:focus-visible]:ring-inset has-[[data-native-chat-prompt-editor]:focus-visible]:ring-ring',
               // Contain caret-blink repaint to the composer; keep 4px slack around overhanging attachment buttons, while menus use portals.
               '[contain:paint]',
               'outline-2 -outline-offset-2 motion-safe:transition-[outline-color] motion-safe:duration-150',

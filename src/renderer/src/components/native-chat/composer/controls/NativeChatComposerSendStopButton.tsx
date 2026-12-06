@@ -1,5 +1,5 @@
 import type { MouseEventHandler } from 'react'
-import { ArrowUp, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { NativeChatComposerPrimaryButton } from './NativeChatComposerPrimaryButton'
 import { NativeChatEscapeStopIcon } from './NativeChatEscapeStopIcon'
@@ -12,6 +12,8 @@ export function NativeChatComposerSendStopButton({
   sendPending,
   sendDisabled,
   sendReason,
+  preview,
+  sendIcon,
   focusComposer,
   onClick
 }: {
@@ -21,6 +23,8 @@ export function NativeChatComposerSendStopButton({
   sendPending: boolean
   sendDisabled: boolean
   sendReason: string | null
+  preview: string | null
+  sendIcon: React.ReactNode
   focusComposer?: () => void
   onClick: MouseEventHandler<HTMLButtonElement>
 }): React.JSX.Element {
@@ -41,6 +45,8 @@ export function NativeChatComposerSendStopButton({
       </span>
       <NativeChatComposerPrimaryButton
         data-native-chat-critical-action={stops ? 'stop' : undefined}
+        data-native-chat-steer-preview={preview ?? undefined}
+        aria-busy={(stops ? isStopping : sendPending) || undefined}
         focusComposer={focusComposer}
         aria-label={
           stops ? stopLabel : (sendReason ?? t('components.native-chat.composer.send', 'Send'))
@@ -56,7 +62,7 @@ export function NativeChatComposerSendStopButton({
         ) : sendPending ? (
           <Loader2 className="size-4 animate-spin" />
         ) : (
-          <ArrowUp className="size-4" />
+          sendIcon
         )}
       </NativeChatComposerPrimaryButton>
     </>

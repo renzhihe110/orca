@@ -2,7 +2,7 @@ import type { NativeChatLaunchToolbar } from '../native-chat-composer-types'
 import { NativeChatComposerDraftNotSavedIcon } from '../../drafts/NativeChatComposerDraftNotSavedIcon'
 import { NativeChatRoomContext } from '../../native-chat-room-context'
 import { memo, useContext } from 'react'
-import { CircleStop, CornerDownRight, ListEnd, Save } from 'lucide-react'
+import { ArrowUp, CircleStop, CornerDownRight, ListEnd, Save, Square } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
@@ -27,7 +27,6 @@ import {
 import type { NativeChatHarnessSwitchControl } from '../../session/options/structured/use-native-chat-harness-switch'
 import { NativeChatComposerPermissionPicker } from '../../session/options/controls/NativeChatPermissionModePicker'
 import { NativeChatComposerGoalChip } from './NativeChatComposerGoalChip'
-import { NativeChatComposerPrimaryButton } from './NativeChatComposerPrimaryButton'
 import { NativeChatComposerSendStopButton } from './NativeChatComposerSendStopButton'
 import { NativeChatAttachButton } from './NativeChatAttachButton'
 import { NativeChatDictationButton } from './NativeChatDictationButton'
@@ -136,23 +135,28 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
     snapshot: sessionOptionsSnapshot,
     focusComposer
   })
-  // Like Enter, a typed draft sends while the agent works; Esc twice still stops.
-  const stops = isWorking && (!hasDraft || escapeStopArmed)
+  // Like Enter, a typed draft sends while the agent works; Esc still stops.
+  const preview =
+    !escapeStopArmed && !editSession && (steerPreview === 'steer-queued' || !sendDisabled) ? steerPreview : null
+  const stops = !preview && isWorking && (!hasDraft || escapeStopArmed)
+  const pending = !preview && (stops ? isStopping : sendPending)
   const handleCriticalAction = (event: React.MouseEvent<HTMLButtonElement>): void => {
-    // Ignore a double-click’s second press after Send becomes Stop so it cannot cancel the newly started turn.
+    // A second click must not trigger a different action after the first click updates the turn.
     if (event.detail > 1) {
       return
     }
-    if (stops) {
+    if (preview) {
+      onSteerPreview?.()
+    } else if (stops) {
       onStop?.()
     } else {
       onSend()
     }
   }
-  const sendReason = stops ? null : (sendBlockedReason ?? null)
+  const sendReason = stops || preview ? null : (sendBlockedReason ?? null)
   const alternateShortcut = getNativeChatSendShortcutLabel(sendShortcut, 'alternate')
   const alternateHint =
-    !stops && alternateSend
+    !preview && !stops && alternateSend
       ? alternateSend === 'steer'
         ? steerInterrupts
           ? t(
@@ -169,23 +173,46 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
       : null
   // Enter sending is what people expect; only the other choices need saying.
   const plainHint =
-    sendShortcut !== 'enter' && !stops && !editSession
+    sendShortcut !== 'enter' && !preview && !stops && !editSession
       ? t('components.native-chat.composer.sendShortcutHint', '{{shortcut}} to send', {
           shortcut: getNativeChatSendShortcutLabel(sendShortcut)
         })
       : null
-  const sendHint = sendReason ?? ([plainHint, alternateHint].filter(Boolean).join(' · ') || null)
+  const sendHint = ([plainHint, alternateHint].filter(Boolean).join(' · ') || null)
   const interruptsPreview =
-    steerInterrupts && isWorking && (steerPreview === 'steer' || steerPreview === 'steer-queued')
-  const steerPreviewLabel =
-    steerPreview === 'queue'
-      ? t('components.native-chat.composer.previewQueue', 'Queue')
+    steerInterrupts && isWorking && (preview === 'steer' || preview === 'steer-queued')
+  const queues =
+    preview === 'queue' || (!preview && !stops && isWorking && alternateSend === 'steer')
+  const actionLabel = stops
+    ? isStopping
+      ? t('components.native-chat.status.stopping', 'Stopping…')
+      : t('components.native-chat.stop', 'Stop the agent')
+    : pending
+      ? t('components.native-chat.question.sending', 'Sending…')
+      : queues
+        ? t('components.native-chat.composer.previewQueue', 'Queue')
+        : interruptsPreview
+          ? t('components.native-chat.queuedMessages.interrupt', 'Interrupt & send')
+          : preview === 'steer'
+            ? t('components.native-chat.composer.previewSteer', 'Steer')
+            : preview === 'steer-queued'
+              ? t('components.native-chat.composer.previewSteerQueued', 'Steer queued')
+              : t('components.native-chat.composer.send', 'Send')
+  const ActionIcon = stops
+    ? Square
+    : queues
+      ? ListEnd
       : interruptsPreview
-        ? t('components.native-chat.queuedMessages.interrupt', 'Interrupt & send')
-        : steerPreview === 'steer'
-          ? t('components.native-chat.composer.previewSteer', 'Steer')
-          : t('components.native-chat.composer.previewSteerQueued', 'Steer queued')
-  const sendButton = editSession ? (
+        ? CircleStop
+        : preview
+          ? CornerDownRight
+          : ArrowUp
+  const actionDescription = sendReason ?? actionLabel
+  // A Radix tooltip consumes Escape before the editor can interrupt an active turn.
+  const runningHint = isWorking
+    ? [actionDescription, sendHint].filter(Boolean).join('\n')
+    : undefined
+  const primary = editSession ? (
     <Button
       type="button"
       variant="composer-primary"
@@ -205,11 +232,25 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
       </span>
     </Button>
   ) : (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        {/* Keep the same button mounted while the action changes, including when it is disabled. */}
+        <span className="inline-flex" title={runningHint}>
     <NativeChatComposerSendStopButton
-      {...{ stops, isStopping, escapeStopArmed, sendPending, sendDisabled, sendReason }}
+      {...{ stops, isStopping, escapeStopArmed, sendPending: pending, sendDisabled: !preview && sendDisabled, sendReason: actionDescription, preview }}
+      sendIcon={<ActionIcon className="size-4" />}
       focusComposer={focusComposer}
       onClick={handleCriticalAction}
     />
+        </span>
+      </TooltipTrigger>
+      {isWorking ? null : (
+        <TooltipContent side="top" sideOffset={4} className="max-w-72">
+          {actionDescription}
+          {sendHint ? <div className="text-xs">{sendHint}</div> : null}
+        </TooltipContent>
+      )}
+    </Tooltip>
   )
 
   const attach = <NativeChatAttachButton disabled={attachDisabled} onAttach={onAttach} />
@@ -328,12 +369,13 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
         />
       )
     },
+    { id: 'dictation', priority: 2, content: dictation },
     ...(contextUsage || room?.holdsContextUsage
       ? [
           {
             id: 'context',
             // A room's ring holds its place: folding it away would move it, or leave an empty menu.
-            priority: room?.holdsContextUsage ? undefined : 0,
+            priority: room?.holdsContextUsage ? undefined : 3,
             content: contextUsage ? (
               <NativeChatContextUsageRing usage={contextUsage} />
             ) : (
@@ -342,9 +384,9 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
           }
         ]
       : []),
-    { id: 'dictation', priority: 2, content: dictation },
     ...(draftNotSaved
-      ? [{ id: 'draft', priority: 1, content: <NativeChatComposerDraftNotSavedIcon shown /> }]
+      ? // Keep the unsaved-draft warning visible even when space runs out.
+        [{ id: 'draft', content: <NativeChatComposerDraftNotSavedIcon shown /> }]
       : []),
     ...(editSession
       ? [
@@ -365,40 +407,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
       left={left}
       focusComposer={focusComposer}
       right={right}
-      primary={
-        steerPreview && !editSession && (steerPreview === 'steer-queued' || !sendDisabled) ? (
-          <NativeChatComposerPrimaryButton
-            data-native-chat-steer-preview={steerPreview}
-            aria-label={steerPreviewLabel}
-            onClick={(event) => {
-              // As Send: the action can change between a double-click's presses (Steer, then Steer queued).
-              if (event.detail <= 1) {
-                onSteerPreview?.()
-              }
-            }}
-          >
-            {steerPreview === 'queue' ? (
-              <ListEnd className="size-4" />
-            ) : interruptsPreview ? (
-              <CircleStop className="size-4" />
-            ) : (
-              <CornerDownRight className="size-4" />
-            )}
-          </NativeChatComposerPrimaryButton>
-        ) : sendHint ? (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              {/* A disabled button gets no pointer events, so the wrapper carries the hover. */}
-              <span className="inline-flex">{sendButton}</span>
-            </TooltipTrigger>
-            <TooltipContent side="top" sideOffset={4}>
-              {sendHint}
-            </TooltipContent>
-          </Tooltip>
-        ) : (
-          sendButton
-        )
-      }
+      primary={primary}
     />
   )
   if (!saveReason) {

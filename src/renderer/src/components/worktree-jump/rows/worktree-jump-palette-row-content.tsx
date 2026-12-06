@@ -3,6 +3,7 @@ import React from 'react'
 import { Button } from '@/components/ui/button'
 import { HighlightedText } from '@/components/ui/highlighted-text'
 import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
+import { Search } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import type { MatchRange } from '../../../../../shared/palette-match/normalized-text'
@@ -250,12 +251,84 @@ export function PaletteState({
   subtitle: string
 }): React.JSX.Element {
   return (
-    <div className="flex items-center justify-center px-5 py-9 text-center">
-      <div>
-        <p className="text-sm font-medium leading-5 text-muted-foreground">{title}</p>
-        {subtitle ? <p className="mt-1 text-xs text-muted-foreground">{subtitle}</p> : null}
-      </div>
+    <div className="flex flex-col items-center gap-2 px-5 py-9 text-center">
+      <span className="grid size-9 place-items-center rounded-lg border border-border bg-muted text-muted-foreground">
+        <Search aria-hidden="true" className="size-4" />
+      </span>
+      <p className="text-balance text-sm font-medium text-foreground">{title}</p>
+      {subtitle ? (
+        <p className="max-w-sm text-pretty text-xs text-muted-foreground">{subtitle}</p>
+      ) : null}
     </div>
+  )
+}
+
+/** Use the same caps as the app's menus, including for chords with a platform modifier. */
+export function PaletteFooterHint({
+  keys,
+  label,
+  className,
+  'data-slot': slot
+}: {
+  keys: string[]
+  label: string
+  className?: string
+  'data-slot'?: string
+}): React.JSX.Element {
+  return (
+    <span
+      data-slot={slot}
+      className={cn('inline-flex items-center gap-1 text-3xs whitespace-nowrap', className)}
+    >
+      <ShortcutKeyCombo keys={keys} size="compact" />
+      <span>{label}</span>
+    </span>
+  )
+}
+
+export function FooterKey({
+  children,
+  compact = false
+}: {
+  children: React.ReactNode
+  compact?: boolean
+}): React.JSX.Element {
+  return (
+    <span
+      className={cn(
+        'border border-border/60 bg-muted/35 font-medium text-foreground/85',
+        compact
+          ? 'inline-flex h-[17px] min-w-[16px] items-center justify-center rounded-[4px] px-[3.5px] text-[9.5px] leading-none'
+          : 'rounded-full px-2 py-0.5 text-[10px]'
+      )}
+    >
+      {children}
+    </span>
+  )
+}
+
+export function PaletteHostBadgeChip({
+  badge
+}: {
+  badge: PaletteHostBadge | null
+}): React.JSX.Element | null {
+  const t = useTranslate()
+  const wslDistro = useWslHostDistro(badge?.hostId)
+  if (!badge) {
+    return null
+  }
+  if (wslDistro) {
+    return <WslHostMark distro={wslDistro} />
+  }
+  return (
+    <span
+      aria-label={t('auto.components.WorktreeJumpPalette.paletteHostBadge', 'Host: {{value0}}', {
+        value0: badge.label
+      })}
+      className="max-w-[140px] truncate rounded-[6px] border border-border/60 bg-background px-1.5 py-px text-[9px] font-medium leading-normal text-muted-foreground/88"
+    >
+      {badge.label}
+    </span>
   )
 }
 
