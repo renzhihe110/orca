@@ -11,10 +11,12 @@ import '../../sidebar/workspace-card/activity/worktree-card-empty-inputs'
 import { FilledBellIcon } from '../../sidebar/workspace-card/identity/worktree-card-glyphs'
 import CommentMarkdown from '../../comment-markdown/CommentMarkdown'
 import { EventTime, ThreadAgentStateIndicator } from './activity-thread-controls'
+import { ActivityAttentionBadge } from '../ActivityAttentionBadge'
 import { ActivityThreadHoverCard } from '../thread-preview/activity-thread-hover-card'
 import {
   activityThreadRowCopy,
-  activityThreadRowIdentity
+  activityThreadRowIdentity,
+  threadAgentStateLabel
 } from '../threads/activity-thread-presentation'
 import { ProjectChip } from '@/components/repo/project-chip'
 import type { ActivityGroupBy } from '../../../../../shared/agent-status/presentation/agents-view-thread-filters'
@@ -99,6 +101,8 @@ export const ActivityThreadRow = React.memo(function ActivityThreadRow({
     activityThreadRowCopy(thread, t)
   const { showProject, showWorkspace } = activityThreadRowIdentity(thread, groupBy)
   const showMarkdownStatus = statusKind === 'message'
+  // The badge carries the state even when the row also has a message preview.
+  const showStatusPreview = statusLine.length > 0 && !(needsAttention && statusKind === 'state')
   const agentLabel = formatAgentTypeLabel(thread.agentType)
 
   return (
@@ -145,11 +149,15 @@ export const ActivityThreadRow = React.memo(function ActivityThreadRow({
               <EventTime
                 timestamp={thread.latestTimestamp}
                 compact
-                className="shrink-0 whitespace-nowrap py-0.5 text-xs font-medium text-foreground/60 hover:text-foreground/60"
+                className="shrink-0 whitespace-nowrap py-0.5"
               />
             </div>
 
-            {statusLine ? (
+            {needsAttention ? (
+              <ActivityAttentionBadge>{threadAgentStateLabel(thread, t)}</ActivityAttentionBadge>
+            ) : null}
+
+            {showStatusPreview ? (
               showMarkdownStatus ? (
                 <CommentMarkdown
                   content={statusLine}
@@ -166,9 +174,8 @@ export const ActivityThreadRow = React.memo(function ActivityThreadRow({
               ) : (
                 <div
                   className={cn(
-                    'min-w-0 break-words text-[13px] leading-5',
-                    compactMode ? 'line-clamp-2' : 'line-clamp-3',
-                    needsAttention ? 'text-agent-question-text' : 'text-foreground/80'
+                    'min-w-0 break-words text-[13px] leading-5 text-foreground/80',
+                    compactMode ? 'line-clamp-2' : 'line-clamp-3'
                   )}
                 >
                   {statusLine}
@@ -176,7 +183,7 @@ export const ActivityThreadRow = React.memo(function ActivityThreadRow({
               )
             ) : null}
 
-            <div className="flex min-w-0 items-center gap-2 pt-0.5 text-[11px] text-muted-foreground">
+            <div className="flex min-w-0 items-center gap-2 pt-0.5 text-2xs text-muted-foreground">
               <span className="inline-flex shrink-0" title={agentLabel}>
                 <AgentTypeIcon agentType={thread.agentType} size={13} />
               </span>
