@@ -1679,6 +1679,7 @@
     "activityWaitingSuffix": "有待处理活动"
   },
   "worktreeJumpPalette": {
+    "noMatches": "没有匹配项",
     "matchLabel": {
       "comment": "评论",
       "issue": "议题",
@@ -4051,9 +4052,9 @@
       "WorktreeJumpPalette": {
         "ac037cfac2": "移动",
         "75499e01d9": "关闭",
-        "66b5a67bee": "Esc键",
+        "66b5a67bee": "Esc",
         "45def60329": "打开",
-        "f65d992a11": "进入",
+        "f65d992a11": "Enter",
         "c5081f2814": "当前工作树",
         "52404f8096": "当前选项卡",
         "739bda980c": "主要",

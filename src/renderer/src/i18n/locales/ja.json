@@ -1667,6 +1667,7 @@
     "activityWaitingSuffix": "件のアクティビティが待機中"
   },
   "worktreeJumpPalette": {
+    "noMatches": "一致なし",
     "matchLabel": {
       "comment": "コメント",
       "issue": "Issue",

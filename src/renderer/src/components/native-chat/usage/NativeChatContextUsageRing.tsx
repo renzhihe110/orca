@@ -139,8 +139,8 @@ export function NativeChatContextUsageRing({
             data-native-chat-context-usage={usage.percentage}
             data-native-chat-context-usage-estimated={usage.estimated ? 'true' : undefined}
             className={cn(
-              'flex size-7 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11',
-              critical && 'text-destructive'
+              'flex h-7 min-w-7 items-center justify-center gap-1.5 rounded-md px-1.5 text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11 pointer-coarse:min-w-11',
+              critical && 'text-chat-warning hover:text-chat-warning'
             )}
             // A read-only readout: clicking it must not pull focus out of the composer.
             onMouseDown={(event) => event.preventDefault()}
@@ -178,6 +178,13 @@ export function NativeChatContextUsageRing({
                 strokeDashoffset={RING_CIRCUMFERENCE * (1 - filled / 100)}
               />
             </svg>
+            {/* Fixed space keeps a growing percentage from moving the last row of controls. */}
+            <span
+              aria-hidden="true"
+              className="w-8 text-right text-xs tabular-nums group-data-[compact=true]/toolbar:hidden"
+            >
+              {percent}%
+            </span>
           </button>
         </PopoverTrigger>
         <PopoverContent
