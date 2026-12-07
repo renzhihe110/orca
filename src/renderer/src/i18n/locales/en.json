@@ -924,6 +924,14 @@
       "permissionsAgentList": "Permissions for new chats, by agent",
       "permissionsDescription": "New chats only. Agent-specific defaults are in Settings → Agents.",
       "description": "Choose how chats look and behave.",
+      "promptEnhancement": {
+        "title": "Prompt enhancement",
+        "description": "Rewrite the current draft using a model you choose.",
+        "model": "Enhancement model",
+        "chooseModel": "Choose model",
+        "saveFailed": "Could not save the enhancement model.",
+        "off": "Off"
+      },
       "names": {
         "title": "Chat names",
         "description": "New chats use their first message as a title. Set a custom naming recipe in Advanced to generate names automatically.",
@@ -22596,6 +22604,16 @@
       },
       "composer": {
         "send": "Send",
+        "promptEnhancement": {
+          "setup": "Set up prompt enhancement",
+          "enhance": "Enhance prompt",
+          "pending": "Enhancing prompt",
+          "restore": "Restore original prompt",
+          "unchanged": "No changes suggested.",
+          "failed": "Could not enhance the prompt.",
+          "invalid": "Could not apply the rewritten prompt.",
+          "tooLong": "Shorten the draft to enhance it."
+        },
         "planMode": "Plan",
         "moreControls": "More chat controls",
         "exitPlanMode": "Exit plan mode",
@@ -26509,7 +26527,10 @@
         "commandTemplateEmptyDictationCleanup": "Command template is empty for dictation cleanup.",
         "claudeCliCannotRunToolFree": "Claude Code needs an update.",
         "dictationCleanupAgentUnsupported": "Choose a supported agent for AI cleanup in Settings -> Voice -> Cleanup. Supported agents: {{agents}}, or Custom command.",
-        "agentCannotGenerateDictationCleanup": "Agent \"{{agent}}\" does not support dictation cleanup. Supported agents: {{agents}}, or Custom command."
+        "agentCannotGenerateDictationCleanup": "Agent \"{{agent}}\" does not support dictation cleanup. Supported agents: {{agents}}, or Custom command.",
+        "commandTemplateEmptyPromptEnhancement": "Prompt enhancement requires a text-generation model.",
+        "promptEnhancementAgentUnsupported": "Choose a prompt enhancement model in Settings → Chat UI. Available agents include {{agents}}.",
+        "agentCannotEnhancePrompt": "Agent \"{{agent}}\" cannot enhance prompts. Choose from {{agents}}."
       },
       "enableSourceControlAi": "Enable Source Control AI in Settings -> Git.",
       "chooseBaseBranch": "Choose a base branch before generating.",

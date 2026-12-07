@@ -44,6 +44,14 @@
       "permissionsAgentList": "新聊天的权限（按智能体）",
       "permissionsDescription": "仅适用于新聊天。各智能体的默认设置位于设置 → 智能体",
       "description": "选择聊天的外观和行为方式",
+      "promptEnhancement": {
+        "title": "增强提示词",
+        "description": "使用你选择的模型改写当前草稿。",
+        "model": "增强模型",
+        "chooseModel": "选择模型",
+        "saveFailed": "无法保存增强模型。",
+        "off": "关闭"
+      },
       "names": {
         "title": "聊天名称",
         "description": "使用各聊天的智能体根据首条消息命名。可在高级设置中选择其他命名智能体。名称生成前，聊天会显示首条消息",
@@ -20495,6 +20503,16 @@
       "composer": {
         "planMode": "规划",
         "send": "发送",
+        "promptEnhancement": {
+          "setup": "设置提示词增强",
+          "enhance": "增强提示词",
+          "pending": "正在增强提示词",
+          "restore": "恢复原提示词",
+          "unchanged": "没有建议的改写。",
+          "failed": "无法增强提示词。",
+          "invalid": "无法应用改写后的提示词。",
+          "tooLong": "请缩短草稿后再增强。"
+        },
         "alternateSteerHint": "{{shortcut}} 立即发送",
         "alternateInterruptHint": "{{shortcut}} 中断并发送",
         "previewQueue": "加入队列",
@@ -24981,7 +24999,10 @@
         "commandTemplateEmptyDictationCleanup": "听写整理的命令模板为空",
         "claudeCliCannotRunToolFree": "Claude Code 需要更新",
         "dictationCleanupAgentUnsupported": "请在“设置 -> 语音 -> 整理”中为 AI 整理选择受支持的智能体；支持的智能体：{{agents}}，或选择“自定义命令”",
-        "agentCannotGenerateDictationCleanup": "智能体“{{agent}}”不支持听写整理，支持的智能体：{{agents}}，或选择“自定义命令”"
+        "agentCannotGenerateDictationCleanup": "智能体“{{agent}}”不支持听写整理，支持的智能体：{{agents}}，或选择“自定义命令”",
+        "commandTemplateEmptyPromptEnhancement": "增强提示词需要选择一个文本生成模型。",
+        "promptEnhancementAgentUnsupported": "请在设置 → 聊天界面中选择增强模型，可用的智能体包括 {{agents}}。",
+        "agentCannotEnhancePrompt": "智能体“{{agent}}”无法增强提示词，请从 {{agents}} 中选择。"
       },
       "enableSourceControlAi": "请在设置 -> Git 中启用源代码控制 AI",
       "chooseBaseBranch": "请先选择基础分支，再生成",

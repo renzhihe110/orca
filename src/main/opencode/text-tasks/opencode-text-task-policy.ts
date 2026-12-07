@@ -107,15 +107,19 @@ export async function prepareOpenCodeTextTaskPolicy(
       throw new Error('OpenCode subtask command cannot run as a private text task')
     }
   }
-  const rules: readonly (readonly string[])[] = actualSubtask
-    ? [
-        ['*', '*', 'ask'],
-        ...RULES.slice(1),
-        ['bash', '*', 'deny'],
-        ['edit', '*', 'deny'],
-        ['todowrite', '*', 'deny']
-      ]
-    : RULES
+  // Draft rewriting has no repository context, so even read and search tools are denied.
+  const rules: readonly (readonly string[])[] =
+    input.operation === 'prompt-enhancement'
+      ? [RULES[0]]
+      : actualSubtask
+        ? [
+            ['*', '*', 'ask'],
+            ...RULES.slice(1),
+            ['bash', '*', 'deny'],
+            ['edit', '*', 'deny'],
+            ['todowrite', '*', 'deny']
+          ]
+        : RULES
   const policy = v2
     ? {
         permissions: rules.map(([action, resource, effect]) => ({ action, resource, effect }))

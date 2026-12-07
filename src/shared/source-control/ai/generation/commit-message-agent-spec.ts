@@ -163,6 +163,19 @@ export const DEFAULT_COMMIT_MESSAGE_AGENT_ID: TuiAgent = 'claude'
 // Their CLIs can't take the read-only tool policy, so they run only chat naming (source-control-read-only-policy.ts).
 const NAMING_ONLY_AGENT_IDS: ReadonlySet<string> = new Set<TuiAgent>(['amp', 'muse'])
 
+// Only offer runners that can enforce a tool-free request with a fresh session.
+const PROMPT_ENHANCEMENT_AGENT_IDS: ReadonlySet<string> = new Set<TuiAgent>([
+  'claude',
+  'codex',
+  'omp',
+  'opencode',
+  'opencode2'
+])
+
+export function supportsPromptEnhancement(agentId: string): boolean {
+  return PROMPT_ENHANCEMENT_AGENT_IDS.has(agentId)
+}
+
 export function isNamingOnlyTextAgent(agentId: string): boolean {
   return NAMING_ONLY_AGENT_IDS.has(agentId)
 }
@@ -254,6 +267,7 @@ export function listCommitMessageAgentCapabilities(
 ): CommitMessageAgentCapability[] {
   return listCommitMessageAgentIds()
     .filter((id) => actionId === 'conversationName' || !isNamingOnlyTextAgent(id))
+    .filter((id) => actionId !== 'promptEnhancement' || supportsPromptEnhancement(id))
     .map((id) => getCommitMessageAgentCapability(id))
     .filter((capability): capability is CommitMessageAgentCapability => Boolean(capability))
 }

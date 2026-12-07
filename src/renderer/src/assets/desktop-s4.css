@@ -369,6 +369,15 @@ html.dark
   background-color: color-mix(in srgb, var(--primary) 10%, var(--worktree-sidebar));
 }
 
+/* Minimal cards and lineage groups paint their active surface through this token. */
+[data-worktree-sidebar]
+  :is(
+    [data-worktree-family-segment='primary'],
+    [data-worktree-card-surface][data-worktree-card-active='primary']
+  ) {
+  --worktree-sidebar-active: color-mix(in srgb, var(--primary) 10%, var(--worktree-sidebar));
+}
+
 /* Cards without a leading status lane still indent their titles past the project name. */
 [data-worktree-sidebar-grouping='repo']
   :where([data-worktree-id]:not([data-worktree-section-key='pinned']))
@@ -385,17 +394,10 @@ html.dark
 }
 
 [data-worktree-sidebar]
-  [data-worktree-card-surface][data-worktree-card-active='primary']:has(
-    [data-worktree-card-conversations] :where([data-focused-agent-pane='true'])
-  ):not(:where(.worktree-sidebar-family-root *)) {
-  background-color: var(--worktree-sidebar-accent);
-}
-
-[data-worktree-sidebar]
   [data-worktree-card-conversations]
   .worktree-agent-row-hover[data-workspace-agent-row][data-focused-agent-pane='true'] {
-  background-color: color-mix(in srgb, var(--primary) 10%, var(--worktree-sidebar));
-  box-shadow: inset 2px 0 var(--worktree-sidebar-ring);
+  background-color: color-mix(in srgb, var(--primary) 12%, var(--worktree-sidebar));
+  box-shadow: inset 2px 0 var(--s4-blue);
 }
 
 :where(
@@ -408,6 +410,12 @@ html.dark
 :where([data-s4-control='branch-label'], [data-composer-control='model'] [data-slot='button']) {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+/* Keep the composer focus on the desktop palette when the chat has its own focus color. */
+[data-s4-control='chat-composer']:has([data-native-chat-prompt-editor]:focus) {
+  --ring: var(--s4-blue);
+  border-color: var(--ring);
 }
 
 :where(
