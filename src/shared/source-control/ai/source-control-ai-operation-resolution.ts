@@ -6,7 +6,8 @@ import {
   isCustomAgentId,
   isNamingOnlyTextAgent,
   listCommitMessageAgentCapabilities,
-  resolveCommitMessageAgentChoice
+  resolveCommitMessageAgentChoice,
+  supportsPromptEnhancement
 } from './generation/commit-message-agent-spec'
 import { LOCAL_COMMIT_MESSAGE_HOST_KEY } from './generation/commit-message-host-key'
 import {
@@ -91,7 +92,8 @@ const COMMAND_TEMPLATE_EMPTY = {
   pullRequest: 'commandTemplateEmptyPullRequest',
   branchName: 'commandTemplateEmptyBranchName',
   conversationName: 'commandTemplateEmptyChatName',
-  dictationCleanup: 'commandTemplateEmptyDictationCleanup'
+  dictationCleanup: 'commandTemplateEmptyDictationCleanup',
+  promptEnhancement: 'commandTemplateEmptyPromptEnhancement'
 } as const satisfies Record<AiTextOperation, TextGenerationFailureCode>
 
 const AGENT_CANNOT_GENERATE = {
@@ -99,7 +101,8 @@ const AGENT_CANNOT_GENERATE = {
   pullRequest: 'agentCannotGeneratePullRequest',
   branchName: 'agentCannotGenerateBranchName',
   conversationName: 'agentCannotGenerateChatName',
-  dictationCleanup: 'agentCannotGenerateDictationCleanup'
+  dictationCleanup: 'agentCannotGenerateDictationCleanup',
+  promptEnhancement: 'agentCannotEnhancePrompt'
 } as const satisfies Record<AiTextOperation, TextGenerationFailureCode>
 
 // Each failure names the settings page where the action's agent is chosen.
@@ -108,7 +111,8 @@ const AGENT_UNSUPPORTED = {
   pullRequest: 'sourceControlAgentUnsupported',
   branchName: 'sourceControlAgentUnsupported',
   conversationName: 'chatNameAgentUnsupported',
-  dictationCleanup: 'dictationCleanupAgentUnsupported'
+  dictationCleanup: 'dictationCleanupAgentUnsupported',
+  promptEnhancement: 'promptEnhancementAgentUnsupported'
 } as const satisfies Record<AiTextOperation, TextGenerationFailureCode>
 
 const CUSTOM_COMMAND_EMPTY = {
@@ -117,14 +121,9 @@ const CUSTOM_COMMAND_EMPTY = {
   branchName: 'sourceControlCustomCommandEmpty',
   conversationName: 'chatNameCustomCommandEmpty',
   // The custom command is set under Source Control AI for every action that isn't a chat name.
-  dictationCleanup: 'sourceControlCustomCommandEmpty'
+  dictationCleanup: 'sourceControlCustomCommandEmpty',
+  promptEnhancement: 'commandTemplateEmptyPromptEnhancement'
 } as const satisfies Record<AiTextOperation, TextGenerationFailureCode>
-
-function supportedAgentLabels(operation: AiTextOperation): string {
-  return listCommitMessageAgentCapabilities(operation)
-    .map((capability) => capability.label)
-    .join(', ')
-}
 
 function resolveFailure(
   failure: TextGenerationFailureFields
@@ -140,10 +139,14 @@ export function resolveSourceControlAiForOperation(
   const repoOverrides = isGlobalAiTextAction(input.operation)
     ? null
     : normalizeRepoOverrides(input.repo?.sourceControlAi)
+  const supportedAgentLabels = () =>
+    listCommitMessageAgentCapabilities(input.operation)
+      .map(({ label }) => label)
+      .join(', ')
   const agentUnsupported = (): { ok: false } & TextGenerationFailureFields =>
     resolveFailure(
       textGenerationFailure(AGENT_UNSUPPORTED[input.operation], {
-        agents: supportedAgentLabels(input.operation)
+        agents: supportedAgentLabels()
       })
     )
   const prCreationDefaults = resolvePrCreationDefaults(
@@ -156,13 +159,14 @@ export function resolveSourceControlAiForOperation(
     return resolveFailure(textGenerationFailure(COMMAND_TEMPLATE_EMPTY[input.operation]))
   }
   const preferredAgent = hasActionAgentRecipe(actionRecipe) ? actionRecipe.agentId : source.agentId
+  const isEnhancement = input.operation === 'promptEnhancement'
   const hostKey = input.discoveryHostKey ?? LOCAL_COMMIT_MESSAGE_HOST_KEY
   const defaultAgent = resolveCommitMessageAgentChoice(
     preferredAgent,
     input.settings.defaultTuiAgent,
     input.settings.disabledTuiAgents
   )
-  const agentChoice =
+  const agentChoice = isEnhancement ? actionRecipe.agentId :
     resolveUnchosenWorkspaceAgent({
       ...input,
       source,
@@ -171,7 +175,7 @@ export function resolveSourceControlAiForOperation(
       recipe: actionRecipe,
       defaultAgent
     }) ?? defaultAgent
-  if (!agentChoice) {
+  if (!agentChoice || (isEnhancement && !supportsPromptEnhancement(agentChoice))) {
     return agentUnsupported()
   }
 
@@ -223,7 +227,7 @@ export function resolveSourceControlAiForOperation(
     return resolveFailure(
       textGenerationFailure(AGENT_CANNOT_GENERATE[input.operation], {
         agent: spec?.label ?? resolvedAgent,
-        agents: supportedAgentLabels(input.operation)
+        agents: supportedAgentLabels()
       })
     )
   }

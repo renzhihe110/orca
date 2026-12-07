@@ -12,14 +12,17 @@ type TextActionRecipeFailureCode = Extract<
   | 'commandTemplateEmptyPullRequest'
   | 'commandTemplateEmptyBranchName'
   | 'commandTemplateEmptyChatName'
+  | 'commandTemplateEmptyPromptEnhancement'
   | 'sourceControlAgentUnsupported'
   | 'chatNameAgentUnsupported'
+  | 'promptEnhancementAgentUnsupported'
   | 'sourceControlCustomCommandEmpty'
   | 'chatNameCustomCommandEmpty'
   | 'agentCannotGenerateCommitMessage'
   | 'agentCannotGeneratePullRequest'
   | 'agentCannotGenerateBranchName'
   | 'agentCannotGenerateChatName'
+  | 'agentCannotEnhancePrompt'
 >
 
 // Recipe misconfiguration copy, merged into the text-generation copy table.
@@ -49,6 +52,18 @@ export const TEXT_ACTION_RECIPE_ERROR_COPY: Record<
     translate(
       'sourceControl.textGeneration.errors.commandTemplateEmptyChatName',
       EN.commandTemplateEmptyChatName,
+      values
+    ),
+  commandTemplateEmptyPromptEnhancement: (values) =>
+    translate(
+      'sourceControl.textGeneration.errors.commandTemplateEmptyPromptEnhancement',
+      EN.commandTemplateEmptyPromptEnhancement,
+      values
+    ),
+  promptEnhancementAgentUnsupported: (values) =>
+    translate(
+      'sourceControl.textGeneration.errors.promptEnhancementAgentUnsupported',
+      EN.promptEnhancementAgentUnsupported,
       values
     ),
   sourceControlAgentUnsupported: (values) =>
@@ -97,6 +112,12 @@ export const TEXT_ACTION_RECIPE_ERROR_COPY: Record<
     translate(
       'sourceControl.textGeneration.errors.agentCannotGenerateChatName',
       EN.agentCannotGenerateChatName,
+      values
+    ),
+  agentCannotEnhancePrompt: (values) =>
+    translate(
+      'sourceControl.textGeneration.errors.agentCannotEnhancePrompt',
+      EN.agentCannotEnhancePrompt,
       values
     )
 }

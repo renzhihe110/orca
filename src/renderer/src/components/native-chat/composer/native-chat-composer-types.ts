@@ -126,7 +126,7 @@ export type NativeChatComposerProps = {
   structuredTransport?: NativeChatStructuredComposerTransport
   /** Compose against the source checkout until the new workspace and session exist. */
   workspacePending?: true
-  /** The first prompt in an agent's launch panel: two lines that grow, Attach and dictation as its only controls,
+  /** The first prompt in an agent's launch panel: a growing input and has draft tools,
    *  no /resume, the launch workspace's skills, and a draft kept in memory until the launch. */
   launchPrompt?: {
     placeholder: string

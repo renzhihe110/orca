@@ -127,6 +127,7 @@ export function NativeChatComposerField({
   onDictationHoldStart,
   onDictationHoldEnd,
   onSend,
+  promptEnhancement,
   steerPreview = null,
   steerInterrupts,
   onSteerPreview,
@@ -298,6 +299,7 @@ export function NativeChatComposerField({
           {joinedCard}
           <div
             ref={card}
+            data-s4-control="chat-composer"
             data-native-chat-dock-pinned={launch ? undefined : ''}
             className={cn(
               // Use a constant container border so focus changes cannot flash it.
@@ -429,6 +431,7 @@ export function NativeChatComposerField({
               </div>
               <div className={oneRow ? 'shrink-0' : 'flex flex-wrap items-center gap-2 pt-0.5'}>
                 <NativeChatComposerActions
+                  promptEnhancement={promptEnhancement}
                   editSession={editSession}
                   attachDisabled={attachDisabled}
                   dictationDisabled={dictationDisabled}

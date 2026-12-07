@@ -145,6 +145,9 @@ export async function runOpenCodeTextTaskSession(input: OpenCodeTextTaskSession)
     directory = target.directory
     owned = target.owned
     activeSignal.throwIfAborted()
+    if (input.operation === 'prompt-enhancement' && !target.policyAcknowledged) {
+      throw new Error('OpenCode did not acknowledge the tool-free prompt enhancement policy')
+    }
     const legacyPolicy = !v2 && owned && !target.policyAcknowledged
     if (!v2 && owned && (actualSubtask || legacyPolicy || !input.v1SessionPolicyFiltersTools)) {
       await events.subscribe()

@@ -14,7 +14,7 @@ import { useNativeChatLaunchDraftAdoption } from '../drafts/use-native-chat-laun
 import { useNativeChatComposerMentions } from '../native-chat-composer-room'
 import { NativeChatComposerRoomProvider } from '../NativeChatComposerRoomProvider'
 import { NativeChatComposerDetails, useWorkspaceProps } from './controls/NativeChatComposerDetails'
-import { NativeChatComposerField } from './editor/NativeChatComposerField'
+import { NativeChatComposerFieldWithEnhancement } from './editor/NativeChatComposerFieldWithEnhancement'
 import { useNativeChatComposerAttachments } from '../attachments/chips/use-native-chat-composer-attachments'
 import { nativeChatComposerSendState } from './submit/native-chat-composer-send-state'
 import { useNativeChatSteerChordPreview } from './controls/use-native-chat-steer-chord-preview'
@@ -410,7 +410,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
         data-composer-has-notices={hasNotices ? '' : undefined}
       >
         <NativeChatComposerRoomProvider mentions={mentions} uploadCtx={up.uploadCtx}>
-          <NativeChatComposerField
+          <NativeChatComposerFieldWithEnhancement
             {...{ draftScopeKey, textareaRef, sideChat, draft, disabled, hasPty, canSend }}
             positionTarget={editSession ? undefined : terminalTabId}
             placeholderHint={unavailableHint}
