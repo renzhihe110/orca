@@ -12,7 +12,7 @@ import { useNativeChatLaunchDraftAdoption } from '../drafts/use-native-chat-laun
 import { useNativeChatComposerMentions } from '../native-chat-composer-room'
 import { NativeChatComposerRoomProvider } from '../NativeChatComposerRoomProvider'
 import { NativeChatComposerDetails } from './controls/NativeChatComposerDetails'
-import { NativeChatComposerField } from './editor/NativeChatComposerField'
+import { NativeChatComposerFieldWithEnhancement } from './editor/NativeChatComposerFieldWithEnhancement'
 import { useNativeChatComposerAttachments } from '../attachments/chips/use-native-chat-composer-attachments'
 import { nativeChatComposerSendState } from './submit/native-chat-composer-send-state'
 import { useNativeChatSteerChordPreview } from './controls/use-native-chat-steer-chord-preview'
@@ -368,7 +368,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
     return (
       <div ref={root} data-native-chat-composer-scope={draftScopeKey}>
         <NativeChatComposerRoomProvider mentions={mentions}>
-          <NativeChatComposerField
+          <NativeChatComposerFieldWithEnhancement
             draftScopeKey={draftScopeKey}
             positionTarget={editSession ? undefined : terminalTabId}
             textareaRef={textareaRef}

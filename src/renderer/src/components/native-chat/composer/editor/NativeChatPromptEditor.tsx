@@ -1,4 +1,5 @@
 import { nativeChatCaretOnVisualEdge } from './native-chat-prompt-caret-edge'
+import { nativeChatPromptEditCommands } from './native-chat-prompt-rewrite'
 import { insertAgentReferences } from './native-chat-agent-reference'
 import {
   nativeChatDraftPositions,
@@ -25,7 +26,6 @@ import {
 } from './native-chat-composer-editor-owner'
 import Placeholder from '@tiptap/extension-placeholder'
 import {
-  applyPromptTextChanges,
   fileReferenceContent,
   insertPromptMention,
   NativeChatFileReference,
@@ -341,7 +341,7 @@ function NativePromptEditor({
                 to: promptTextPosition(doc, to ?? 0)
               })
             },
-            applyTextEdit: (edit) => applyPromptTextChanges(editor, edit),
+            ...nativeChatPromptEditCommands(editor),
             insertSkill: (from, to, token, path) => {
               const { doc } = editor.state
               const range = { from: promptTextPosition(doc, from), to: promptTextPosition(doc, to) }
