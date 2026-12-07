@@ -1,6 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { posix } from 'node:path'
 import {
+  cachedStartupEnvValue,
   BASH_LOGIN_FILES,
   FISH_CONFIG_FILE,
   FISH_SNIPPET_DIR,
@@ -120,4 +121,26 @@ export async function readShellStartupEnvVarsAsync<T extends string>(
     }
   }
   return collected
+}
+
+/** Read the same shell hints without blocking desktop text-generation requests. */
+export async function readShellStartupEnvVarAsync(
+  name: string,
+  home = process.env.HOME,
+  shell = process.env.SHELL,
+  configHome = process.env.XDG_CONFIG_HOME
+): Promise<string | undefined> {
+  if (process.platform === 'win32' || !home || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) {
+    return undefined
+  }
+  return cachedStartupEnvValue(name, home, shell, configHome, async () => {
+    const loaded = await readShellStartupFileContents(home, shell, configHome)
+    let lastMatch: string | undefined
+    for (const content of loaded?.contents ?? []) {
+      if (loaded && content !== null) {
+        lastMatch = parseAssignedValue(content, name, home, loaded.syntax, lastMatch)
+      }
+    }
+    return lastMatch
+  })
 }

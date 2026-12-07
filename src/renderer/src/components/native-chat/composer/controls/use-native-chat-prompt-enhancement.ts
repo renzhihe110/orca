@@ -36,6 +36,15 @@ function openEnhancementSettings(): void {
   openSettingsPage()
 }
 
+// Always release draft subscriptions, even if applying or reporting a result throws.
+async function runPromptEnhancementWithCleanup(run: () => Promise<void>, stop: () => void) {
+  try {
+    await run()
+  } finally {
+    stop()
+  }
+}
+
 export function useNativeChatPromptEnhancement({
   enabled,
   sendPending,
@@ -147,41 +156,44 @@ export function useNativeChatPromptEnhancement({
       'components.native-chat.composer.promptEnhancement.failed',
       'Could not enhance the prompt.'
     )
-    try {
-      const result = await enhance(original.text)
-      if (!ownsDraft()) {
-        return
-      }
-      stop()
-      if (result.status === 'not-configured') {
-        openEnhancementSettings()
-      } else if (result.status === 'enhanced' && result.text === original.text) {
-        toast.info(
-          t('components.native-chat.composer.promptEnhancement.unchanged', 'No changes suggested.')
-        )
-      } else if (result.status === 'enhanced') {
-        const edit = original.apply(result.text)
-        if (edit) {
-          setUndo({ scopeKey, edit })
-        } else {
-          report(
+    await runPromptEnhancementWithCleanup(async () => {
+      try {
+        const result = await enhance(original.text)
+        if (!ownsDraft()) {
+          return
+        }
+        stop()
+        if (result.status === 'not-configured') {
+          openEnhancementSettings()
+        } else if (result.status === 'enhanced' && result.text === original.text) {
+          toast.info(
             t(
-              'components.native-chat.composer.promptEnhancement.invalid',
-              'Could not apply the rewritten prompt.'
+              'components.native-chat.composer.promptEnhancement.unchanged',
+              'No changes suggested.'
             )
           )
+        } else if (result.status === 'enhanced') {
+          const edit = original.apply(result.text)
+          if (edit) {
+            setUndo({ scopeKey, edit })
+          } else {
+            report(
+              t(
+                'components.native-chat.composer.promptEnhancement.invalid',
+                'Could not apply the rewritten prompt.'
+              )
+            )
+          }
+        } else if (result.status !== 'canceled') {
+          report(failed, result.status === 'failed' ? result.error : undefined)
         }
-      } else if (result.status !== 'canceled') {
-        report(failed, result.status === 'failed' ? result.error : undefined)
+      } catch (cause) {
+        if (ownsDraft()) {
+          const notice = nativeChatNoticeFromError(cause, failed)
+          report(notice.text, notice.errorText)
+        }
       }
-    } catch (cause) {
-      if (ownsDraft()) {
-        const notice = nativeChatNoticeFromError(cause, failed)
-        report(notice.text, notice.errorText)
-      }
-    } finally {
-      stop()
-    }
+    }, stop)
   })
 
   const state = pending ? 'pending' : restorable ? 'restore' : configured ? 'ready' : 'setup'
