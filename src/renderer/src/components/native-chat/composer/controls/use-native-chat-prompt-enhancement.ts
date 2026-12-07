@@ -169,7 +169,7 @@ export function useNativeChatPromptEnhancement({
           toast.info(
             t(
               'components.native-chat.composer.promptEnhancement.unchanged',
-              'No changes suggested.'
+              'Add what you want done or delivered, then try again.'
             )
           )
         } else if (result.status === 'enhanced') {
