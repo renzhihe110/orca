@@ -2871,7 +2871,6 @@
     "activityWaitingSuffix": "ожидает вашего ответа"
   },
   "worktreeJumpPalette": {
-    "noMatches": "Нет совпадений",
     "goToWebsite": "Перейти на {{value0}}",
     "openWebsiteInNewTab": "Открыть в новой вкладке браузера",
     "websiteBadge": "Сайт",
