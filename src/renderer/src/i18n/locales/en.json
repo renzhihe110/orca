@@ -22513,7 +22513,7 @@
           "enhance": "Enhance prompt",
           "pending": "Enhancing prompt",
           "restore": "Restore original prompt",
-          "unchanged": "No changes suggested.",
+          "unchanged": "Add what you want done or delivered, then try again.",
           "failed": "Could not enhance the prompt.",
           "invalid": "Could not apply the rewritten prompt.",
           "tooLong": "Shorten the draft to enhance it."
