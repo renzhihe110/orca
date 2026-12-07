@@ -775,6 +775,14 @@
       "permissionsAgentList": "新聊天的權限（依代理程式）",
       "permissionsDescription": "僅適用於新聊天。各代理程式的預設設定位於「設定 → 代理程式」。",
       "description": "選擇聊天的外觀和行為方式。",
+      "promptEnhancement": {
+        "title": "增強提示詞",
+        "description": "使用你選擇的模型改寫目前的草稿。",
+        "model": "增強模型",
+        "chooseModel": "選擇模型",
+        "saveFailed": "無法儲存增強模型。",
+        "off": "關閉"
+      },
       "names": {
         "title": "聊天名稱",
         "description": "使用各聊天的代理程式，根據第一則訊息為聊天命名。可在「進階」中選擇其他命名代理程式。產生名稱前，聊天會顯示第一則訊息。",
@@ -21400,6 +21408,16 @@
       "composer": {
         "planMode": "規劃",
         "send": "傳送",
+        "promptEnhancement": {
+          "setup": "設定提示詞增強",
+          "enhance": "增強提示詞",
+          "pending": "正在增強提示詞",
+          "restore": "還原提示詞",
+          "unchanged": "沒有建議的改寫。",
+          "failed": "無法增強提示詞。",
+          "invalid": "無法套用改寫後的提示詞。",
+          "tooLong": "請縮短草稿後再增強。"
+        },
         "alternateSteerHint": "{{shortcut}} 引導",
         "alternateInterruptHint": "{{shortcut}} 中斷並傳送",
         "previewQueue": "加入佇列",
@@ -24942,7 +24960,10 @@
         "kimiContinueSessionConflict": "Kimi 收到衝突的選項：--continue, --session。請在重試前修正產生文字的動作範本或 CLI 引數。",
         "commandTemplateEmptyDictationCleanup": "聽寫整理的命令範本為空。",
         "dictationCleanupAgentUnsupported": "請在「設定 -> 語音 -> 整理」中為 AI 整理選擇支援的代理程式。支援的代理程式：{{agents}}，也可選擇「自訂命令」。",
-        "agentCannotGenerateDictationCleanup": "代理程式「{{agent}}」不支援聽寫整理。支援的代理程式：{{agents}}，也可選擇「自訂命令」。"
+        "agentCannotGenerateDictationCleanup": "代理程式「{{agent}}」不支援聽寫整理。支援的代理程式：{{agents}}，也可選擇「自訂命令」。",
+        "commandTemplateEmptyPromptEnhancement": "增強提示詞需要選擇一個文字生成模型。",
+        "promptEnhancementAgentUnsupported": "請在設定 → 聊天介面中選擇增強模型，可用的代理程式包括 {{agents}}。",
+        "agentCannotEnhancePrompt": "代理程式「{{agent}}」無法增強提示詞，請從 {{agents}} 中選擇。"
       },
       "enableSourceControlAi": "請在「設定 -> Git」中啟用原始碼控制 AI。",
       "chooseBaseBranch": "產生前請先選擇基礎分支。",

@@ -276,7 +276,11 @@ const TextActionPicker = memo(
         }
       }
     }
-    const resolvedAgent = resolveCommitMessageAgentChoice(props.agent, defaultAgent, disabledAgents)
+    const independent = operation === 'promptEnhancement'
+    // An unset enhancement model is off, so the picker must not preselect the chat default.
+    const resolvedAgent = independent
+      ? props.agent
+      : resolveCommitMessageAgentChoice(props.agent, defaultAgent, disabledAgents)
     const activeAgent = resolvedAgent && !isCustomAgentId(resolvedAgent) ? resolvedAgent : null
     const active = entries.find((entry) => entry.agent === activeAgent)
     const effective = active
@@ -364,15 +368,24 @@ const TextActionPicker = memo(
           choices: [
             {
               id: 'default',
-              label:
-                props.defaultAgentLabel ??
-                t(
-                  'auto.components.settings.SourceControlAiActionRecipeDefaults.ee0e5c2a48',
-                  'Use default agent'
-                ),
+              label: independent
+                ? t('settings.chat.promptEnhancement.off', 'Off')
+                : (props.defaultAgentLabel ??
+                  t(
+                    'auto.components.settings.SourceControlAiActionRecipeDefaults.ee0e5c2a48',
+                    'Use default agent'
+                  )),
               onSelect: () => props.onAgentChange('__default_agent__')
             },
-            { id: 'custom', label: customLabel, onSelect: () => props.onAgentChange('custom') }
+            ...(independent
+              ? []
+              : [
+                  {
+                    id: 'custom',
+                    label: customLabel,
+                    onSelect: () => props.onAgentChange('custom')
+                  }
+                ])
           ]
         }}
       />
