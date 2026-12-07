@@ -16,6 +16,7 @@ import type { NativeChatSteerChordPreview } from '../../../../shared/native-chat
 import type { NativeChatComposerImageAttachment } from './attachments/chips/native-chat-image-attachment'
 import type { NativeChatOptionPickerRequest } from './session/options/controls/native-chat-option-picker-request'
 import type { NativeChatHarnessSwitchControl } from './session/options/structured/use-native-chat-harness-switch'
+import type { NativeChatPromptEnhancementAction } from './composer/controls/use-native-chat-prompt-enhancement'
 
 export type NativeChatComposerFieldProps = {
   dock?: React.ReactNode
@@ -79,6 +80,7 @@ export type NativeChatComposerFieldProps = {
   onDictationHoldStart: () => void
   onDictationHoldEnd: () => void
   onSend: () => void
+  promptEnhancement?: NativeChatPromptEnhancementAction
   /** Held Cmd/Ctrl: Send shows, and a click runs, what Cmd/Ctrl+Enter would do. */
   steerPreview?: NativeChatSteerChordPreview | null
   steerInterrupts?: boolean

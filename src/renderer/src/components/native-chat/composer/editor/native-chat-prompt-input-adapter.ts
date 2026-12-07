@@ -8,6 +8,7 @@ import { insertAgentReferences } from './native-chat-agent-reference'
 import { isNativeChatComposerEditorDisposed } from './native-chat-composer-editor-owner'
 import type { NativeChatComposerInput } from './native-chat-composer-input'
 import { focusMountedNativeChatEditor, mountedEditorView } from './native-chat-mounted-editor-view'
+import { nativeChatPromptEditCommands } from './native-chat-prompt-rewrite'
 import { nativeChatCaretOnVisualEdge } from './native-chat-prompt-caret-edge'
 import {
   applyPromptTextChanges,
@@ -140,6 +141,7 @@ export function createNativeChatPromptInput({
         to: promptTextPosition(doc, to ?? 0)
       })
     }),
+    capturePromptRewrite: () => isNativeChatComposerEditorDisposed(editor) ? null : nativeChatPromptEditCommands(editor).capturePromptRewrite(),
     applyTextEdit: (edit) =>
       isNativeChatComposerEditorDisposed(editor) ? false : applyPromptTextChanges(editor, edit),
     insertSkill: whenLive((from, to, token, path) => {

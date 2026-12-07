@@ -305,7 +305,8 @@ export function pastePromptContent(view: EditorView, content: ProseMirrorNode): 
  *  when a range edge falls inside a pill's text. */
 export function applyPromptTextChanges(
   editor: Editor,
-  { changes, selection }: MarkdownTextEdit
+  { changes, selection }: MarkdownTextEdit,
+  acceptsDocument?: (next: ProseMirrorNode) => boolean
 ): boolean {
   const { doc } = editor.state
   const edges = changes.flatMap((change) => [change.from, change.to])
@@ -327,6 +328,9 @@ export function applyPromptTextChanges(
       const content = editor.schema.nodeFromJSON(promptTextContent(text))
       tr.replaceRange(from, to, new Slice(content.content, 1, 1))
     }
+  }
+  if (acceptsDocument && !acceptsDocument(tr.doc)) {
+    return false
   }
   const [start, end] = promptTextPositions(tr.doc, [selection.start, selection.end], 'before')
   // A selection made upward keeps its moving end at the top.
