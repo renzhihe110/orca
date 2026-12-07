@@ -1,7 +1,11 @@
 import { useRef } from 'react'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { setRendererUiLanguage } from '@/i18n/i18n'
+import { useAppStore } from '@/store'
 import type { StructuredPromptItem } from '../../../../../shared/agent-session/view/structured-agent-session-message-projection'
+import { getDefaultSourceControlAiSettings } from '../../../../../shared/source-control/ai/settings/source-control-ai-settings'
+import type { SessionOptionDescriptor } from '../../../../../shared/native-chat/input/native-chat-session-options'
+import { updateNativeChatComposerDraft } from '../drafts/native-chat-composer-draft-store'
 import { NativeChatStructuredPromptCard } from '../prompts/NativeChatStructuredPromptCard'
 import { NativeChatComposerTabStrip } from './controls/NativeChatComposerTabStrip'
 import { workerDockFixturePane } from '../tools/tasks/dock/worker-dock-pane-fixture'
@@ -13,6 +17,8 @@ import {
   running
 } from '../tools/tasks/dock/worker-dock-stack-fixture'
 import { NativeChatUsageLimitDock } from '../usage/NativeChatUsageLimitDock'
+import { NativeChatComposer } from './NativeChatComposer'
+import type { NativeChatStructuredComposerTransport } from './submit/native-chat-structured-composer-transport'
 import {
   UsageLimitFixtureProviders,
   usageLimitFixtureMessages,
@@ -37,6 +43,7 @@ type Scene = {
   zh?: boolean | 'zh-Hant'
   /** Override which tray rows appear (for 1-row, 2-row, 4-row stack coverage). */
   trayRows?: { tasks?: boolean; goal?: boolean; mcp?: boolean; queue?: boolean }
+  enhance?: boolean | 'launch'
 }
 
 const mcpRow = (
@@ -149,6 +156,84 @@ async function showJumpToLatest(frame: HTMLElement): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 100))
 }
 
+const enhancementScope = 'fixture:prompt-enhancement'
+const modelOptions: SessionOptionDescriptor[] = [
+  {
+    id: 'model',
+    label: 'Model',
+    category: 'model',
+    valueSource: 'applied',
+    transport: 'agent-session',
+    settable: true,
+    kind: {
+      type: 'select',
+      currentValue: 'sonnet',
+      choices: [{ value: 'sonnet', label: 'Sonnet' }]
+    }
+  }
+]
+const enhancementTransport: NativeChatStructuredComposerTransport = {
+  capturePresentation: () => () => true,
+  send: () => false,
+  dispatchCommand: async () => ({ accepted: false, handled: false, error: null }),
+  optionSnapshot: modelOptions,
+  optionsSurface: {
+    getSnapshot: () => modelOptions,
+    setOption: async () => ({ snapshot: modelOptions }),
+    invokeAction: async () => ({ snapshot: modelOptions }),
+    subscribe: () => () => {}
+  },
+  onError: () => {},
+  runtime: 'local',
+  runtimeEnvironmentId: null,
+  sessionId: enhancementScope
+}
+
+// A real editor and toolbar with a deterministic rewrite, requiring no provider or workspace.
+function setupEnhancement(): void {
+  const { settings } = useAppStore.getState()
+  const sourceControlAi = getDefaultSourceControlAiSettings()
+  if (settings) {
+    useAppStore.setState({
+      settings: {
+        ...settings,
+        sourceControlAi: {
+          ...sourceControlAi,
+          actions: { ...sourceControlAi.actions, promptEnhancement: { agentId: 'claude' } }
+        }
+      }
+    })
+  }
+  const reference = {
+    type: 'nativeChatFileReference',
+    attrs: { path: 'src/app.ts', token: '@src/app.ts' }
+  }
+  updateNativeChatComposerDraft(
+    enhancementScope,
+    {
+      text: 'Review @src/app.ts for edge cases',
+      document: {
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [
+              { type: 'text', text: 'Review ' },
+              reference,
+              { type: 'text', text: ' for edge cases' }
+            ]
+          }
+        ]
+      }
+    },
+    'deferred'
+  )
+  window.api.nativeChat.enhancePrompt = async (text) => ({
+    status: 'enhanced',
+    text: `${text}.\n\nList the concrete issues and suggest fixes.`
+  })
+}
+
 function scene(
   width: number,
   {
@@ -159,7 +244,8 @@ function scene(
     stopped = true,
     prompt,
     zh = false,
-    trayRows
+    trayRows,
+    enhance = false
   }: Scene
 ) {
   const showTasks = trayRows ? Boolean(trayRows.tasks) : !bare
@@ -167,6 +253,7 @@ function scene(
   const showMcp = trayRows ? Boolean(trayRows.mcp) : false
   const showQueue = trayRows ? Boolean(trayRows.queue) : !bare
   return defineFixture({
+    setup: enhance ? setupEnhancement : undefined,
     // Size the pane itself so ComponentFixtureFrame's outer padding does not steal from 320/390/720.
     render: () => (
       <div style={{ width }}>
@@ -195,7 +282,22 @@ function scene(
                   hosted: true,
                   dockTranscript: true,
                   promptReplacesComposer: true,
-                  composer: <RealComposer />,
+                  composer: enhance ? (
+                    <NativeChatComposer
+                      terminalTabId={enhancementScope}
+                      paneKey={enhancementScope}
+                      targetPtyId={null}
+                      agent="claude"
+                      structuredTransport={enhancementTransport}
+                      launchPrompt={
+                        enhance === 'launch'
+                          ? { placeholder: 'First message', onEmptySubmit: () => {} }
+                          : undefined
+                      }
+                    />
+                  ) : (
+                    <RealComposer />
+                  ),
                   promptCard: prompt ? <PromptCard kind={prompt} /> : undefined
                 }
               )}
@@ -214,6 +316,10 @@ function scene(
 export const limit320 = scene(320, { usage: limitHit })
 export const limit390 = scene(390, { usage: limitHit })
 export const limit720 = scene(720, { usage: limitHit })
+export const enhance320 = scene(320, { usage: back, enhance: true })
+export const enhance390 = scene(390, { usage: back, enhance: true, zh: true })
+export const enhance720 = scene(720, { usage: back, enhance: true })
+export const enhanceLaunch390 = scene(390, { usage: back, enhance: 'launch' })
 export const auto320 = scene(320, { usage: autoOn })
 export const auto390 = scene(390, { usage: autoOn })
 export const auto720 = scene(720, { usage: autoOn })

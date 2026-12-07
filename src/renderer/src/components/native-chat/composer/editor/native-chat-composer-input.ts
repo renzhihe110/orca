@@ -13,6 +13,7 @@ import {
   mentionLead,
   replaceMentionRange
 } from '../../../../../../shared/native-chat/input/composer/native-chat-composer-autocomplete'
+import type { NativeChatPromptRewrite } from './native-chat-prompt-rewrite'
 
 export type AttachmentInsertion = {
   point: AttachmentPoint
@@ -63,6 +64,8 @@ export type NativeChatComposerInput = Pick<
   stagePastedText?: (token: string) => void
   /** One undo step; false, changing nothing, when a range would cut into a pill. */
   applyTextEdit?: (edit: MarkdownTextEdit) => boolean
+  /** Capture a text-only rewrite and apply it only while this editor still holds that draft. */
+  capturePromptRewrite?: () => NativeChatPromptRewrite
   /** True only for collapsed carets at the first/last visual line, including wraps. */
   isCaretOnVisualEdge?: (edge: 'start' | 'end') => boolean
 }

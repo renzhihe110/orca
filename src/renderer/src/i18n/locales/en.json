@@ -1160,6 +1160,14 @@
       "permissionsAgentList": "Permissions for new chats, by agent",
       "permissionsDescription": "New chats only. Agent-specific defaults are in Settings → Agents.",
       "description": "Choose how chats look and behave.",
+      "promptEnhancement": {
+        "title": "Prompt enhancement",
+        "description": "Rewrite the current draft using a model you choose.",
+        "model": "Enhancement model",
+        "chooseModel": "Choose model",
+        "saveFailed": "Could not save the enhancement model.",
+        "off": "Off"
+      },
       "names": {
         "title": "Chat names",
         "description": "Titles default to the first message. Use Antigravity for its chats or set a custom naming recipe in Advanced.",
@@ -23522,6 +23530,16 @@
       },
       "composer": {
         "send": "Send",
+        "promptEnhancement": {
+          "setup": "Set up prompt enhancement",
+          "enhance": "Enhance prompt",
+          "pending": "Enhancing prompt",
+          "restore": "Restore original prompt",
+          "unchanged": "No changes suggested.",
+          "failed": "Could not enhance the prompt.",
+          "invalid": "Could not apply the rewritten prompt.",
+          "tooLong": "Shorten the draft to enhance it."
+        },
         "planMode": "Plan",
         "moreControls": "More chat controls",
         "exitPlanMode": "Exit plan mode",
@@ -27656,7 +27674,10 @@
         "agentCannotGenerateDictationCleanup": "Agent \"{{agent}}\" does not support dictation cleanup. Supported agents: {{agents}}, or Custom command.",
         "agentAccountPrepareFailed": "Failed to prepare the selected agent account for commit message generation.",
         "branchNameEmptyAfterSanitization": "Generated branch name was empty after sanitization.",
-        "dictationReturnedNoText": "{{agent}} returned no text."
+        "dictationReturnedNoText": "{{agent}} returned no text.",
+        "commandTemplateEmptyPromptEnhancement": "Prompt enhancement requires a text-generation model.",
+        "promptEnhancementAgentUnsupported": "Choose a prompt enhancement model in Settings → Chat UI. Available agents include {{agents}}.",
+        "agentCannotEnhancePrompt": "Agent \"{{agent}}\" cannot enhance prompts. Choose from {{agents}}."
       },
       "enableSourceControlAi": "Enable Source Control AI in Settings -> Git.",
       "chooseBaseBranch": "Choose a base branch before generating.",

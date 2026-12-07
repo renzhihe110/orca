@@ -25,6 +25,8 @@ import { NativeChatComposerGoalChip } from './NativeChatComposerGoalChip'
 import { NativeChatComposerPrimaryButton } from './NativeChatComposerPrimaryButton'
 import { NativeChatAttachButton } from './NativeChatAttachButton'
 import { NativeChatDictationButton } from './NativeChatDictationButton'
+import { NativeChatPromptEnhancementButton } from './NativeChatPromptEnhancementButton'
+import type { NativeChatPromptEnhancementAction } from './use-native-chat-prompt-enhancement'
 import { NativeChatContextUsageRing } from '../../usage/NativeChatContextUsageRing'
 import type { NativeChatContextUsageSummary } from '../../../../../../shared/native-chat/native-chat-context-usage-summary'
 import type { NativeChatOptionPickerRequest } from '../../session/options/controls/native-chat-option-picker-request'
@@ -57,6 +59,7 @@ export type NativeChatComposerActionsProps = {
   onDictationHoldStart: () => void
   onDictationHoldEnd: () => void
   onSend: () => void
+  promptEnhancement?: NativeChatPromptEnhancementAction
   /** Cmd/Ctrl is held: Send names, and a click runs, what Cmd/Ctrl+Enter would do. */
   steerPreview?: NativeChatSteerChordPreview | null
   /** Sending into the running turn cancels it first: mid-turn steer previews read Interrupt & send. */
@@ -74,7 +77,7 @@ export type NativeChatComposerActionsProps = {
   contextUsage?: NativeChatContextUsageSummary | null
   /** The chat's agent, whose permission modes the picker describes. */
   agent?: string
-  /** A launch prompt: dictation is its only control; launching is the panel's. */
+  /** A launch prompt keeps draft tools here; launching is the panel's action. */
   launchPrompt?: boolean
 }
 
@@ -99,6 +102,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   onDictationHoldStart,
   onDictationHoldEnd,
   onSend,
+  promptEnhancement,
   steerPreview = null,
   steerInterrupts = false,
   onSteerPreview,
@@ -256,8 +260,17 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
       onHoldEnd={onDictationHoldEnd}
     />
   )
+  const enhancement = promptEnhancement && (
+    <NativeChatPromptEnhancementButton action={promptEnhancement} />
+  )
   if (launchPrompt) {
-    return <div className="flex items-center text-muted-foreground">{dictation}</div>
+    return (
+      <div className="flex items-center gap-0.5 text-muted-foreground">
+        {attach}
+        {enhancement}
+        {dictation}
+      </div>
+    )
   }
 
   const left: NativeChatComposerControl[] = [
@@ -315,6 +328,18 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
       : [])
   ]
   const right: NativeChatComposerControl[] = [
+    ...(promptEnhancement
+      ? [
+          {
+            id: 'prompt-enhancement',
+            priority: 3,
+            content: enhancement,
+            overflow: (close: () => void) => (
+              <NativeChatPromptEnhancementButton action={promptEnhancement} closeOverflow={close} />
+            )
+          }
+        ]
+      : []),
     {
       id: 'model',
       content: (

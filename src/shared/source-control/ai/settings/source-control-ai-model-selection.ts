@@ -218,6 +218,15 @@ export function selectPersistedModelId(args: {
   isAvailable: (modelId: string) => boolean
 }): string | undefined {
   const { source, legacy, repoOverrides, operation, hostKey, agentId } = args
+  const actionPick = readSourceControlAiModelChoiceForHost(
+    source.modelOverridesByOperation?.[operation],
+    hostKey,
+    agentId
+  )
+  // This action has its own model choice, including when it uses the agent's default.
+  if (operation === 'promptEnhancement') {
+    return actionPick && args.isAvailable(actionPick) ? actionPick : undefined
+  }
   const picks = [
     isGlobalAiTextAction(operation)
       ? undefined
@@ -226,11 +235,7 @@ export function selectPersistedModelId(args: {
           hostKey,
           agentId
         ),
-    readSourceControlAiModelChoiceForHost(
-      source.modelOverridesByOperation?.[operation],
-      hostKey,
-      agentId
-    ),
+    actionPick,
     operationDefaultModelId(operation, agentId),
     readSourceControlAiModelChoiceForHost(
       {
