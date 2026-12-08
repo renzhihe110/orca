@@ -165,6 +165,7 @@ const NAMING_ONLY_AGENT_IDS: ReadonlySet<string> = new Set<TuiAgent>(['amp', 'mu
 
 // Only offer runners that can enforce a tool-free request with a fresh session.
 const PROMPT_ENHANCEMENT_AGENT_IDS: ReadonlySet<string> = new Set<TuiAgent>([
+  'antigravity',
   'claude',
   'codex',
   'omp',
