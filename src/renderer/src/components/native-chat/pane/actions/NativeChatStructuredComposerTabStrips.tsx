@@ -5,10 +5,8 @@ import { NativeChatTextAttachments } from '../../media/text/NativeChatTextAttach
 import type { NativeChatStructuredComposerTransport } from '../../composer/submit/native-chat-structured-composer-transport'
 import { NativeChatMcpTray } from '../../mcp/NativeChatMcpTray'
 import { NativeChatComposerTrayStack } from '../../composer/tray/NativeChatComposerTrayStack'
-import { NativeChatQueuedMessageList } from '../../queue/NativeChatQueuedMessageList'
+import type { ReactNode } from 'react'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-
-type QueuedMessagesProps = Parameters<typeof NativeChatQueuedMessageList>[0]
 
 /** The structured chat's unified composer tray stack: Tasks slot, Goal, MCP, and Queue. */
 export function NativeChatStructuredComposerTrayStack(props: {
@@ -21,7 +19,7 @@ export function NativeChatStructuredComposerTrayStack(props: {
   pane: Pick<Parameters<typeof NativeChatStructuredComposerTabStrips>[0], 'isVisible' | 'target'>
   transport: NativeChatStructuredComposerTransport
   focusComposer: () => void
-  queue: QueuedMessagesProps
+  queue: ReactNode
 }): React.JSX.Element {
   return (
     <NativeChatComposerTrayStack>
@@ -38,7 +36,7 @@ export function NativeChatStructuredComposerTrayStack(props: {
           focusComposer={props.focusComposer}
         />
       )}
-      <NativeChatQueuedMessageList {...props.queue} />
+      {props.queue}
     </NativeChatComposerTrayStack>
   )
 }

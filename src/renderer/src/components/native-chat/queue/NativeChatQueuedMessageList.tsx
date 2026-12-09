@@ -1,5 +1,5 @@
 import { NativeChatQueuedMessageRows } from './NativeChatQueuedMessageRows'
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { Collapse } from '@/components/ui/collapse'
 import { cn } from '@/lib/class-names'
@@ -20,17 +20,7 @@ import { invalidateNativeChatDockFit } from '../pane/dock/native-chat-dock-fit'
 import { useNativeChatDockFitToken } from '../pane/dock/use-native-chat-dock-fit'
 import { NATIVE_CHAT_QUEUE_FULL_ROWS, useNativeChatQueueRoom } from './use-native-chat-queue-room'
 
-/** Keep host-held drafts outside the transcript until consumed; keep the live region mounted for the first card. */
-export function NativeChatQueuedMessageList({
-  controller,
-  chatWorktreeId,
-  agentName,
-  statedFailures,
-  steerHeld = false,
-  hideSwitchBadge = false,
-  focusComposer,
-  editAttachTo
-}: {
+export type NativeChatQueuedMessageListProps = {
   controller: StructuredAgentSessionQueuedMessagesController
   /** Where a card's sender is opened from; null shows it unlinked. */
   chatWorktreeId: string | null
@@ -44,24 +34,42 @@ export function NativeChatQueuedMessageList({
   focusComposer?: () => void
   /** The chat files added in a card's editor attach to, as its chat box attaches them. */
   editAttachTo?: QueuedEditAttachTarget
+}
+
+/** Keep host-held drafts outside the transcript until consumed; keep the live region mounted for the first card. */
+export function NativeChatQueuedMessageList({
+  controller,
+  chatWorktreeId,
+  agentName,
+  statedFailures,
+  steerHeld = false,
+  hideSwitchBadge = false,
+  focusComposer,
+  editAttachTo,
+  composerActivity
+}: NativeChatQueuedMessageListProps & {
+  /** In the composer dock, the activity summary owns the queue's disclosure and focus return. */
+  composerActivity?: { expanded: boolean; toggle: RefObject<HTMLButtonElement | null> }
 }): React.JSX.Element {
   const t = useTranslate()
   const regionRef = useRef<HTMLDivElement>(null)
   const queueRef = useRef<HTMLDivElement>(null)
-  const foldRef = useRef<HTMLButtonElement>(null)
+  const queueFoldRef = useRef<HTMLButtonElement>(null)
+  const foldRef = composerActivity?.toggle ?? queueFoldRef
   const unitRef = useRef<HTMLSpanElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
   const moreRef = useRef<HTMLButtonElement>(null)
   const { cards, pause, sendAll } = controller
   const listId = useId()
-  const [expanded, setExpanded] = useState(true)
+  const [standaloneExpanded, setExpanded] = useState(true)
+  const expanded = composerActivity?.expanded ?? standaloneExpanded
   // The person unfolded a queue the dock had folded for room; that choice wins until the queue empties.
   const [userOpen, setUserOpen] = useState(false)
   const [showAll, setShowAll] = useState(false)
   // A row holding focus keeps the list from folding for room; the header's own controls do not.
   const [listFocused, setListFocused] = useState(false)
   // Collapsing is local to this queue's run: once it empties, the next card shows open.
-  if (cards.length === 0 && (!expanded || userOpen || showAll)) {
+  if (cards.length === 0 && (!standaloneExpanded || userOpen || showAll)) {
     setExpanded(true)
     setUserOpen(false)
     setShowAll(false)
@@ -84,7 +92,7 @@ export function NativeChatQueuedMessageList({
   const [editSeen, setEditSeen] = useState(editing)
   if (editing !== editSeen) {
     setEditSeen(editing)
-    if (editing && !expanded) {
+    if (!composerActivity && editing && !expanded) {
       setExpanded(true)
     }
   }
@@ -98,7 +106,11 @@ export function NativeChatQueuedMessageList({
     setShowAll(false)
   }
   const fitFolded =
-    useNativeChatDockFitToken(regionRef, 'queue') && !userOpen && !editing && !listFocused
+    useNativeChatDockFitToken(regionRef, 'queue') &&
+    !composerActivity?.expanded &&
+    !userOpen &&
+    !editing &&
+    !listFocused
   const listShown = expanded && !fitFolded
   const hiddenCount = Math.max(0, cards.length - rowCap)
   const offersMore = !editing && rowCap < NATIVE_CHAT_QUEUE_FULL_ROWS && hiddenCount > 0
@@ -200,7 +212,7 @@ export function NativeChatQueuedMessageList({
       aria-live="polite"
       data-native-chat-queue=""
       data-composer-tray-item=""
-      data-user-open={userOpen || undefined}
+      data-user-open={userOpen || composerActivity?.expanded || undefined}
       data-editing={editing || undefined}
       data-list-focus={listFocused || undefined}
       className="relative shrink-0"
@@ -211,11 +223,13 @@ export function NativeChatQueuedMessageList({
       {cards.length > 0 || pause ? (
         <div
           ref={queueRef}
+          hidden={Boolean(composerActivity && !expanded && !pause && !attentionCaption)}
           data-composer-tray-row=""
           className="@container text-xs text-muted-foreground transition-opacity duration-150 starting:opacity-0 motion-reduce:transition-none"
         >
           <NativeChatQueueHeader
-            foldRef={foldRef}
+            foldRef={queueFoldRef}
+            inComposer={Boolean(composerActivity)}
             count={cards.length}
             attentionCaption={attentionCaption}
             pause={pause}
@@ -227,7 +241,9 @@ export function NativeChatQueuedMessageList({
             onClearAll={() => refocusAfter(controller.clear())}
             onResume={() => refocusAfter(controller.resume())}
             sendAll={
-              sendAll && { block: sendAll.block, onPress: () => refocusAfter(sendAll.send()) }
+              sendAll && (!composerActivity || expanded || pause)
+                ? { block: sendAll.block, onPress: () => refocusAfter(sendAll.send()) }
+                : undefined
             }
           />
           {cards.length > 0 ? (

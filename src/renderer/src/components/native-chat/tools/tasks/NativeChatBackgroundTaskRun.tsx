@@ -1,4 +1,5 @@
-import { useContext } from 'react'
+import { useContext, useId } from 'react'
+import { TriangleAlert } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { recomputeOn } from '@/lib/recompute-on'
@@ -76,7 +77,9 @@ export function NativeChatBackgroundTaskRun({
     nativeChatBackgroundTaskRun(block, sayBackgroundTaskTranslated, t)
   )
   const failed = row.dotState === 'failed'
+  const summarizeFailure = failed && row.kind === 'command' && showsCommand
   const disclosure = useNativeChatDisclosure(`background-task:${block.taskId}`, false)
+  const detailsId = useId()
   const transcriptScroll = useContext(NativeChatTranscriptScrollContext)
   const commandOutput = row.commandOutput
   const isCommand = row.kind === 'command'
@@ -86,7 +89,8 @@ export function NativeChatBackgroundTaskRun({
   const settledSentence =
     isCommand && showsCommand && !failed && row.exitCode === null ? row.sentence : null
   const panelOutput = commandOutput ?? settledSentence
-  const discloses = showsCommand && (panelOutput !== null || outputFile !== null)
+  const discloses =
+    showsCommand && (summarizeFailure || panelOutput !== null || outputFile !== null)
   const open = !showsCommand || disclosure.open
   // The row names what ran; the `cd … &&` and env setup stay in the tooltip and the open panel.
   const label =
@@ -98,7 +102,9 @@ export function NativeChatBackgroundTaskRun({
     <>
       {/* The status mark holds the transcript's 14px icon column, so the title meets the text column. */}
       <span className="flex w-3.5 shrink-0 justify-center">
-        {row.exitCode !== null ? (
+        {summarizeFailure ? (
+          <TriangleAlert aria-hidden className="size-3.5 text-destructive" />
+        ) : row.exitCode !== null ? (
           // Its exit code carries the outcome, so the glyph matches the command rows in a run.
           <NativeChatToolRunIcon
             iconName="square-terminal"
@@ -117,7 +123,9 @@ export function NativeChatBackgroundTaskRun({
       </span>
       <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
         <span className="min-w-0 truncate text-chat-foreground" title={row.label}>
-          {label}
+          {summarizeFailure
+            ? t('components.native-chat.backgroundTasks.commandFailed', 'Command failed')
+            : label}
         </span>
         <span className="ml-auto shrink-0 font-sans text-xs tabular-nums text-chat-foreground-faint">
           {row.exitCode === null ? (
@@ -147,6 +155,7 @@ export function NativeChatBackgroundTaskRun({
         <button
           type="button"
           aria-expanded={open}
+          aria-controls={detailsId}
           onClick={() => {
             // Opening a tall panel while following the end would push the clicked row away.
             if (!open) {
@@ -154,29 +163,47 @@ export function NativeChatBackgroundTaskRun({
             }
             disclosure.setOpen(!open)
           }}
-          className="group/timeline-row flex min-h-6 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          className={cn(
+            summarizeFailure &&
+              'min-h-7 rounded-lg border border-border bg-muted/50 px-2 hover:bg-accent',
+            'group/timeline-row flex min-h-6 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring'
+          )}
         >
           {header}
           <NativeChatTimelineRightSlot kind="chevron" open={open} className="ms-0 size-3.5" />
         </button>
       )}
       {/* A sentence that only says how the command exited repeats the exit code beside it. */}
-      {row.sentence === null || row.exitCode !== null || settledSentence !== null ? null : (
+      {summarizeFailure ||
+      row.sentence === null ||
+      row.exitCode !== null ||
+      settledSentence !== null ? null : (
         <p
           className={cn('mt-1 pl-5 text-xs [overflow-wrap:anywhere]', failed && 'text-destructive')}
         >
           {row.sentence}
         </p>
       )}
-      {panelOutput === null && outputFile === null ? null : (
-        <div className="pl-5">
+      {!summarizeFailure && panelOutput === null && outputFile === null ? null : (
+        <div id={detailsId} className="pl-5">
           <NativeChatExpandable open={open}>
-            <CommandOutputPanel
-              command={showsCommand ? row.label : null}
-              output={panelOutput}
-              outputFile={outputFile}
-              failed={failed}
-            />
+            <div>
+              {summarizeFailure && row.sentence ? (
+                <p className="text-xs text-destructive [overflow-wrap:anywhere]">{row.sentence}</p>
+              ) : null}
+              {summarizeFailure &&
+              block.error &&
+              block.error !== row.sentence &&
+              block.error !== commandOutput ? (
+                <p className="text-xs text-destructive [overflow-wrap:anywhere]">{block.error}</p>
+              ) : null}
+              <CommandOutputPanel
+                command={showsCommand ? row.label : null}
+                output={panelOutput}
+                outputFile={outputFile}
+                failed={failed}
+              />
+            </div>
           </NativeChatExpandable>
         </div>
       )}
