@@ -2,6 +2,10 @@ import React, { useCallback, useState } from 'react'
 import { DashboardAgentChildDisclosure } from '@/components/dashboard/rows/DashboardAgentChildDisclosure'
 import { AGENT_ROW_TITLE_BESIDE_MODEL_CHIP } from '@/components/dashboard/rows/agent-row-title-floor'
 import {
+  AgentRowAttentionLabel,
+  getAgentRowAttention
+} from '@/components/agent/status/AgentRowAttention'
+import {
   AgentStateDot,
   agentStateLabel,
   type AgentDotState
@@ -150,6 +154,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
   const hideIcon = hideIdentityIcon || agent.rowSource === 'subagent'
   const { presentation, dotStateOverride } = resolveRowProgramStatus(agent)
   const dotState = dotStateOverride ?? getAgentDotState(agent)
+  const attention = getAgentRowAttention(dotState, isUnvisited)
   const { name: conversationName, forked } = useAgentRowConversationNaming(agent)
   const primary = getCompactAgentPrimary(agent, conversationName)
   const forkNamed = forked && conversationName !== null
@@ -303,6 +308,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
           )}
         </>
       )}
+      {attention && <AgentRowAttentionLabel attention={attention} />}
       {hasChildDisclosure ? (
         <DashboardAgentChildDisclosure
           childAgentCount={childAgentCount}
@@ -338,6 +344,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
       onPointerDown={(e) => e.stopPropagation()}
       onDragStart={(e) => e.stopPropagation()}
       data-workspace-agent-row=""
+      data-agent-row-attention={attention ?? undefined}
       data-focused-agent-pane={highlighted ? 'true' : undefined}
       data-current={view?.current ? 'true' : undefined}
       aria-current={view?.current ? 'true' : undefined}

@@ -223,6 +223,10 @@
         "installLockWaitHolderGone": "The other Orca install in this distro stopped. Orca takes over in a few seconds."
       }
     },
+    "agentRow": {
+      "needsInput": "Needs input",
+      "unread": "Unread"
+    },
     "agentSummary": {
       "state": {
         "waiting": "waiting",

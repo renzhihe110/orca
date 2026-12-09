@@ -3435,15 +3435,24 @@ html.native-shell .app-layout {
   background: var(--worktree-sidebar-accent);
 }
 
-[data-compact-agent-list='true']
-  .compact-agent-row.worktree-agent-row-hover[data-focused-agent-pane='true'] {
-  background: color-mix(in srgb, var(--sidebar-foreground) 12%, var(--sidebar-accent));
+[data-worktree-sidebar]
+  [data-worktree-card-conversations]
+  .worktree-agent-row-hover[data-workspace-agent-row][data-focused-agent-pane='true'] {
+  background-color: color-mix(in srgb, var(--worktree-sidebar-ring) 20%, var(--worktree-sidebar));
+  box-shadow: inset 3px 0 var(--worktree-sidebar-ring);
+  outline: 1px solid color-mix(in srgb, var(--worktree-sidebar-ring) 50%, transparent);
+  outline-offset: -1px;
 }
 
-.dark
-  [data-compact-agent-list='true']
-  .compact-agent-row.worktree-agent-row-hover[data-focused-agent-pane='true'] {
-  background: color-mix(in srgb, var(--accent) 70%, transparent);
+/* Keep attention yellow when the blue selection outline is also present. */
+[data-worktree-sidebar]
+  [data-worktree-card-conversations]
+  .worktree-agent-row-hover[data-workspace-agent-row][data-agent-row-attention] {
+  background-color: color-mix(in srgb, var(--status-warning) 18%, var(--worktree-sidebar));
+}
+
+.agent-row-attention-label {
+  color: color-mix(in srgb, var(--status-warning-foreground) 80%, var(--foreground));
 }
 
 [data-compact-agent-list='true'] .worktree-agent-lineage-children {

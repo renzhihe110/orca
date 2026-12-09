@@ -7,6 +7,10 @@ import {
 import { useClaudeAgentRowView } from './rows/use-claude-agent-row-view'
 import { useAgentSendTargetRow } from './rows/use-agent-send-target-row'
 import {
+  AgentRowAttentionLabel,
+  getAgentRowAttention
+} from '@/components/agent/status/AgentRowAttention'
+import {
   AgentStateDot,
   agentStateLabel,
   agentStateProgressLabel,
@@ -96,6 +100,8 @@ type Props = {
   now: number
   /** Why: bold prompt rides on the card's unvisited signal (shared with the workspace name), not per-agent state. */
   isUnvisited?: boolean
+  /** The sidebar's detailed layout shares the compact rows' attention styling. */
+  showAttentionHighlight?: boolean
   /** Why: inline variant passes 'sm' so the dot isn't mistaken for the adjacent ~12px agent icon. */
   stateDotSize?: 'sm' | 'md'
   /** Why: inline-in-card variant drops the redundant chevron and identity glyph in its tighter layout. */
@@ -124,6 +130,7 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
   onActivate,
   now,
   isUnvisited = false,
+  showAttentionHighlight = false,
   stateDotSize = 'md',
   hideIdentityIcon = false,
   hideExpand = false,
@@ -205,6 +212,7 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
       : [formatAgentTypeLabel(agent.agentType), model].filter(Boolean).join(' · ')
   // Surface failed main-agent outcomes even while subagents continue running.
   const dotState: AgentDotState = dotStateOverride ?? agentRowDisplayDotState(agent)
+  const attention = showAttentionHighlight ? getAgentRowAttention(dotState, isUnvisited) : null
   const dotStatusLabel = agentStateProgressLabel(
     dotState,
     presentation.progress,
@@ -283,6 +291,7 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
         sendTargetStatus === 'disabled' && 'cursor-default opacity-60'
       )}
       data-workspace-agent-row=""
+      data-agent-row-attention={attention ?? undefined}
       data-focused-agent-pane={highlighted ? 'true' : undefined}
       data-current={view?.current ? 'true' : undefined}
       aria-current={view?.current ? 'true' : undefined}
@@ -368,6 +377,7 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
             {childCountBadge}
           </>
         )}
+        {attention && <AgentRowAttentionLabel attention={attention} />}
         <DashboardAgentRowTrailingControls
           paneKey={agent.paneKey}
           relativeTimestamp={relativeTimestamp}
