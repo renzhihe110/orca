@@ -106,6 +106,7 @@ export function NativeChatToolRun({
     disclosureId === undefined
       ? undefined
       : nativeChatToolRunDisclosureKey(disclosureId, expandSignal, revealedDiff?.requestId)
+  // The failure badge keeps failed calls visible in the folded summary.
   const { open, setOpen, deferToolRunMount } = useNativeChatDisclosure(
     runKey,
     revealedDiff ? true : expandSignal
