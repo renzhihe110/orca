@@ -17,8 +17,8 @@ export function getTabRootStateClasses(isActive: boolean): string {
     'focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring forced-colors:focus-visible:outline-solid! forced-colors:focus-visible:outline-2! forced-colors:focus-visible:outline-offset-1! forced-colors:focus-visible:outline-[Highlight]!'
   // Paint the existing 1px border so selection never changes a pill's width.
   return isActive
-    ? `[-webkit-app-region:no-drag] rounded-md border border-ring/80 bg-workspace-tab-active-bg text-tab-active-foreground [[data-unfocused-split-group]_&]:border-ring/45 [[data-unfocused-split-group]_&]:bg-pill-active-bg-unfocused-group [[data-unfocused-split-group]_&]:text-pill-active-fg-unfocused-group forced-colors:border-[Highlight] forced-colors:outline-solid forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight] ${focusClasses}`
-    : `[-webkit-app-region:no-drag] rounded-md border border-foreground/30 bg-pill-bg text-tab-inactive-foreground hover:border-foreground/45 hover:bg-pill-hover-bg hover:text-tab-active-foreground ${focusClasses}`
+    ? `[-webkit-app-region:no-drag] rounded-md border border-workspace-tab-active-border bg-workspace-tab-active-bg text-tab-active-foreground [[data-unfocused-split-group]_&]:border-workspace-tab-inactive-border [[data-unfocused-split-group]_&]:bg-pill-active-bg-unfocused-group [[data-unfocused-split-group]_&]:text-pill-active-fg-unfocused-group forced-colors:border-[Highlight] forced-colors:outline-solid forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight] ${focusClasses}`
+    : `[-webkit-app-region:no-drag] rounded-md border border-workspace-tab-inactive-border bg-workspace-tab-inactive-bg text-tab-inactive-foreground hover:border-foreground/30 hover:bg-workspace-tab-hover-bg hover:text-tab-active-foreground ${focusClasses}`
 }
 
 /**

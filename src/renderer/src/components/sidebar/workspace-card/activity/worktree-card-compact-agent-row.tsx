@@ -11,6 +11,8 @@ import {
   type AgentDotState
 } from '@/components/agent/status/AgentStateDot'
 import { AgentChildRowContent } from '@/components/agent/status/AgentChildRowContent'
+import { agentChildRowText } from '@/components/agent/status/agent-child-row-text'
+import { StateIndicatorTooltip } from '@/components/agent/status/StateIndicatorTooltip'
 import type { DashboardAgentRow as DashboardAgentRowData } from '@/components/dashboard/rows/dashboard-agent-row'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { formatAgentTypeLabel } from '../../../../../../shared/agent-status/presentation/agent-type-label'
@@ -183,6 +185,14 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
   const rowTitle = `${shownText(leadingText)}${trailingText ? ` - ${shownText(trailingText)}` : ''}`
   const model = agent.entry.model?.trim() ?? ''
   const shortTime = getCompactAgentTime(agent, now, intlLocale)
+  const metadata = [showModel && model, shortTime].filter(Boolean).join(' · ')
+  const childTitle = agent.childRow ? agentChildRowText(agent.childRow, now) : null
+  const rowDetails = [
+    childTitle ? [childTitle.lead, childTitle.trail].filter(Boolean).join(' - ') : rowTitle,
+    metadata
+  ]
+    .filter(Boolean)
+    .join(' · ')
   const cacheTimer = usePromptCacheCountdownForPane(agent.paneKey, cacheTimerActive)
 
   const handleActivate = useCallback(
@@ -197,6 +207,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
   const sendTargetRow = useAgentSendTargetRow(agent.paneKey, sendTargetStatus, onSendTargetClick)
   const timestamp = shortTime ? (
     <span
+      data-compact-agent-meta=""
       className={cn(
         'min-w-6 shrink-0 text-right text-3xs tabular-nums',
         highlighted ? 'text-foreground/80' : 'text-muted-foreground/85'
@@ -215,6 +226,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
   const modelChip =
     showModel && model ? (
       <span
+        data-compact-agent-meta=""
         className={cn(
           'min-w-0 max-w-24 truncate font-mono text-3xs',
           highlighted ? 'text-foreground/80' : 'text-muted-foreground'
@@ -226,12 +238,17 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
     ) : null
   const line = (
     <span
-      className={cn('min-w-0 flex-1 truncate', modelChip && AGENT_ROW_TITLE_BESIDE_MODEL_CHIP)}
-      title={sendTargetDisabledReason ? undefined : rowTitle}
+      className={cn(
+        'compact-agent-title min-w-0 flex-1 truncate',
+        modelChip && AGENT_ROW_TITLE_BESIDE_MODEL_CHIP
+      )}
     >
       <span className={leadClassName}>{shownNode(leadingText)}</span>
       {trailingText && (
-        <span className={highlighted ? 'text-foreground/80' : 'text-muted-foreground'}>
+        <span
+          data-compact-agent-meta={leadingText === primary ? '' : undefined}
+          className={highlighted ? 'text-foreground/80' : 'text-muted-foreground'}
+        >
           {' '}
           - {shownNode(trailingText)}
         </span>
@@ -272,8 +289,10 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
             separator=" - "
             dotTitle={sendTargetDisabledReason ? null : undefined}
             tooltipSide="right"
-            lineTitle={!sendTargetDisabledReason}
-            lineClassName={modelChip ? AGENT_ROW_TITLE_BESIDE_MODEL_CHIP : undefined}
+            lineClassName={cn(
+              'compact-agent-title',
+              modelChip && AGENT_ROW_TITLE_BESIDE_MODEL_CHIP
+            )}
           />
           {rowBadges}
           {modelChip}
@@ -323,39 +342,59 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
   )
 
   return (
-    <div
-      draggable={false}
-      className={cn(
-        'compact-agent-row agent-disclosure-row group/compact-agent-row min-w-0 cursor-pointer rounded-sm px-1 text-[11px] leading-none',
-        'text-muted-foreground worktree-agent-row-hover',
-        hasChildDisclosure && 'worktree-agent-lineage-parent-row',
-        isLineageChild && 'worktree-agent-lineage-child-row',
-        'flex h-6 items-center gap-1',
-        highlighted && 'bg-worktree-sidebar-accent',
-        sendTargetStatus === 'sending' && 'cursor-progress opacity-75',
-        sendTargetStatus === 'disabled' && 'cursor-default opacity-60'
-      )}
-      onClickCapture={sendTargetRow.onClickCapture}
-      onClick={handleActivate}
-      onMouseDown={(e) => {
-        e.stopPropagation()
-        sendTargetRow.onMouseDown(e)
-      }}
-      onPointerDown={(e) => e.stopPropagation()}
-      onDragStart={(e) => e.stopPropagation()}
-      data-workspace-agent-row=""
-      data-agent-row-attention={attention ?? undefined}
-      data-focused-agent-pane={highlighted ? 'true' : undefined}
-      data-current={view?.current ? 'true' : undefined}
-      aria-current={view?.current ? 'true' : undefined}
-      aria-description={parentConversationDescription}
-      data-agent-send-target={sendTargetStatus}
-      role={agent.lineage ? 'treeitem' : undefined}
-      aria-level={agent.lineage ? agent.lineage.depth + 1 : undefined}
-      aria-expanded={hasChildDisclosure ? childAgentsExpanded : undefined}
-      title={sendTargetDisabledReason}
-    >
-      {rowBody}
-    </div>
+    <StateIndicatorTooltip label={sendTargetDisabledReason ?? rowDetails} side="right">
+      <div
+        draggable={false}
+        className={cn(
+          'compact-agent-row agent-disclosure-row group/compact-agent-row min-w-0 cursor-pointer rounded-sm px-1 text-[11px] leading-none',
+          'text-muted-foreground worktree-agent-row-hover',
+          'focus-visible:ring-1 focus-visible:ring-worktree-sidebar-ring',
+          hasChildDisclosure && 'worktree-agent-lineage-parent-row',
+          isLineageChild && 'worktree-agent-lineage-child-row',
+          'flex h-6 items-center gap-1',
+          highlighted && 'bg-worktree-sidebar-accent',
+          sendTargetStatus === 'sending' && 'cursor-progress opacity-75',
+          sendTargetStatus === 'disabled' && 'cursor-default opacity-60'
+        )}
+        onClickCapture={sendTargetRow.onClickCapture}
+        onClick={handleActivate}
+        onKeyDown={(event) => {
+          if (
+            event.target === event.currentTarget &&
+            (event.key === 'Enter' || event.key === ' ')
+          ) {
+            event.preventDefault()
+            event.stopPropagation()
+            if (!event.repeat) {
+              event.currentTarget.click()
+            }
+          }
+        }}
+        onMouseDown={(e) => {
+          e.stopPropagation()
+          sendTargetRow.onMouseDown(e)
+        }}
+        onPointerDown={(e) => e.stopPropagation()}
+        onDragStart={(e) => e.stopPropagation()}
+        data-workspace-agent-row=""
+        data-agent-row-attention={attention ?? undefined}
+        data-focused-agent-pane={highlighted ? 'true' : undefined}
+        data-current={view?.current ? 'true' : undefined}
+        aria-current={view?.current ? 'true' : undefined}
+        aria-description={
+          [parentConversationDescription, metadata].filter(Boolean).join('. ') || undefined
+        }
+        data-agent-send-target={sendTargetStatus}
+        role={agent.lineage || sendTargetStatus ? 'treeitem' : 'button'}
+        tabIndex={0}
+        aria-disabled={
+          sendTargetStatus === 'disabled' || sendTargetStatus === 'sending' || undefined
+        }
+        aria-level={agent.lineage ? agent.lineage.depth + 1 : undefined}
+        aria-expanded={hasChildDisclosure ? childAgentsExpanded : undefined}
+      >
+        {rowBody}
+      </div>
+    </StateIndicatorTooltip>
   )
 })

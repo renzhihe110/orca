@@ -3,6 +3,7 @@ import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtim
 import { useNativeChatPinnedWorkerApprovals } from '../../worker-approvals/native-chat-worker-approval-feed'
 import { useWorkerDockFeed } from './dock/worker-dock-feed'
 import type { WorkerDockRowView } from './dock/WorkerDockRow'
+import type { NativeChatQueuedMessageListProps } from '../../queue/NativeChatQueuedMessageList'
 import type {
   WorkerDockElsewhereEntry,
   WorkerDockSnapshot
@@ -55,8 +56,23 @@ export function NativeChatStructuredSessionStatus(props: {
   stop: StructuredSessionTaskStop
   /** The agent whose view the pane shows, marked current in the strip. */
   currentAgentId?: string | null
+  composerQueue?: NativeChatQueuedMessageListProps
+  workerDockActive?: boolean
 }): React.JSX.Element {
   const [expanded, setExpanded] = useState<{ sessionId: string; expanded: boolean } | null>(null)
+  const queue = props.composerQueue?.controller
+  const editorId = queue?.editor?.messageId
+  const [seenEditorId, setSeenEditorId] = useState<string | undefined>()
+  // An edit started from the transcript must reveal its queue card.
+  if (editorId !== seenEditorId) {
+    setSeenEditorId(editorId)
+    if (editorId !== undefined) {
+      setExpanded({ sessionId: props.sessionId, expanded: true })
+    }
+  }
+  if (expanded?.expanded && props.workerDockActive === false && !queue?.cards.length) {
+    setExpanded(null)
+  }
   const childRowContext = useStructuredSessionChildRowContext(
     props.paneKey,
     props.isVisible && props.backgroundTasks.show && Boolean(props.backgroundTasks.children?.length)
@@ -78,7 +94,7 @@ export function NativeChatStructuredSessionStatus(props: {
     target,
     props.sessionId,
     props.isVisible,
-    backgroundTasks.workerDock,
+    props.workerDockActive === false ? undefined : backgroundTasks.workerDock,
     expandedHere
   )
   const approvals = useNativeChatPinnedWorkerApprovals(target, feed.party)
@@ -227,6 +243,7 @@ export function NativeChatStructuredSessionStatus(props: {
         stoppingTaskIds={new Set([...stop.stoppingTaskIds, ...owner.pending])}
         stoppingAll={stop.stoppingAll}
         expanded={expandedHere}
+        composerQueue={props.composerQueue}
         onExpandedChange={(value) => {
           setExpanded({ sessionId: props.sessionId, expanded: value })
         }}

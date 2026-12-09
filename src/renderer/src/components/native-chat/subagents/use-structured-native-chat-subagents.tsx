@@ -7,6 +7,8 @@ import { NativeChatStructuredSessionStatus } from '../tools/tasks/NativeChatStru
 import { useStructuredSessionTaskStop } from '../tools/tasks/use-structured-session-task-stop'
 import { useWorkerDockColdSeed } from '../tools/tasks/dock/worker-dock-feed'
 import { NativeChatStructuredDock } from './NativeChatStructuredDock'
+import { NativeChatWorkerDockFrame } from '../tools/tasks/dock/NativeChatWorkerDockFrame'
+import type { NativeChatQueuedMessageListProps } from '../queue/NativeChatQueuedMessageList'
 import { useNativeChatOpenSubagent } from './native-chat-open-subagent'
 import { NativeChatStructuredSubagentStop } from './NativeChatStructuredSubagentStop'
 import { NativeChatSubagentSheetPromptSlot } from './NativeChatSubagentSheetLayer'
@@ -18,12 +20,14 @@ export function useStructuredNativeChatSubagents({
   target,
   paneKey,
   isVisible,
-  controller
+  controller,
+  composerQueue
 }: {
   sessionId: string
   target: RuntimeClientTarget
   paneKey: string
   isVisible: boolean
+  composerQueue?: NativeChatQueuedMessageListProps
   controller: {
     subagentRoster?: StructuredAgentSubagentRoster
     backgroundTasks: StructuredSessionBackgroundTasksView
@@ -53,10 +57,14 @@ export function useStructuredNativeChatSubagents({
       backgroundTasks={controller.backgroundTasks}
       stop={stop}
       currentAgentId={openId}
+      composerQueue={composerQueue}
+      workerDockActive={hasWork}
     />
   )
   const party = nativeChatWorkerApprovalParty({ sessionId })
-  const chip = isVisible ? (
+  const chip = composerQueue ? (
+    <NativeChatWorkerDockFrame keepMounted>{strip}</NativeChatWorkerDockFrame>
+  ) : isVisible ? (
     <NativeChatStructuredDock
       part="chip"
       hasWork={hasWork}
@@ -102,7 +110,7 @@ export function useStructuredNativeChatSubagents({
         {card}
       </NativeChatSubagentSheetPromptSlot>
     ),
-    /** The worker chip, for the transcript's end. */
+    /** The activity summary, or the standalone worker chip. */
     chip,
     /** Workers' open prompts, for the dock above the composer. */
     dock: approvals

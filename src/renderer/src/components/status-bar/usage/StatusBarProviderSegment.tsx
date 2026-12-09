@@ -21,7 +21,10 @@ import type { StatusBarUsageMode } from '../../../../../shared/status-bar/status
 import { formatCurrencyAmount } from '../../../../../shared/agent-usage/display/currency-format'
 import { formatCreditCount } from '../../../../../shared/agent-usage/display/credit-count-format'
 import { formatPrepaidBalanceSummary } from '../../../../../shared/agent-usage/display/prepaid-balance-format'
-import { hasUsageData } from '../../../../../shared/agent-usage/display/usage-provider-windows'
+import {
+  getProviderDisplayName,
+  hasUsageData
+} from '../../../../../shared/agent-usage/display/usage-provider-windows'
 import { ProviderIcon } from './provider-usage-panel'
 import { USAGE_WARNING_PERCENT } from './usage-health-tone'
 import { UsageBar } from './usage-meter'
@@ -233,6 +236,8 @@ type ProviderSegmentProps = {
   p: ProviderRateLimits | null
   /** Narrow bar: one percentage per window, no mini bar or status text. */
   compact?: boolean
+  /** The compact bar leads with its selected provider's name. */
+  namedHeadline?: boolean
   display: UsagePercentageDisplay
   mode?: StatusBarUsageMode
   /** The user's usage setting; the compact look follows it, not the width-driven `mode`. */
@@ -257,6 +262,7 @@ export function ClippedRowProviderSegment(props: ProviderSegmentProps): React.JS
 export function ProviderSegment({
   p,
   compact = false,
+  namedHeadline = false,
   display,
   mode = 'verbose',
   barMode = mode,
@@ -268,6 +274,12 @@ export function ProviderSegment({
   const provider = p?.provider ?? 'claude'
   const usageFormat = useAppStore((state) => state.statusBarUsageFormat)
   const template = resolveStatusBarUsageTemplate(usageFormat, provider)
+  const identity =
+    namedHeadline && !template ? (
+      <span className="truncate font-medium">{getProviderDisplayName(provider)}</span>
+    ) : (
+      <ProviderIcon provider={provider} size={12} />
+    )
   const statusLabel = p ? getProviderUsageStatusLabel(p, t) : ''
   // Why: not a problem; the CLI updates its own login the next time it runs.
   const calm = p ? isUsageWaitingForCli(p) : false
@@ -279,7 +291,7 @@ export function ProviderSegment({
     : null
   const sections = getStatusBarUsageSections(p, mode, t)
   const groupedBuckets = sections.map((section) => section.window).filter(isGroupedUsagePool)
-  const showLabels = mode === 'verbose' || !compact
+  const showLabels = !namedHeadline && (mode === 'verbose' || !compact)
   // Why: gate only the clock, never the label, so visibility can't change width and re-trigger itself.
   const now = useResetCountdownClock(
     !countdownActive
@@ -303,7 +315,7 @@ export function ProviderSegment({
   if (!p || p.status === 'idle' || (p.status === 'fetching' && !hasData)) {
     return (
       <span className={`${chipClass} text-muted-foreground`}>
-        <ProviderIcon provider={provider} size={12} />
+        {identity}
         <span>{provider === 'antigravity' ? '--' : '···'}</span>
       </span>
     )
@@ -316,7 +328,7 @@ export function ProviderSegment({
   if (p.status === 'unavailable') {
     return (
       <span className={`${chipClass} text-muted-foreground`} title={chipTitle}>
-        <ProviderIcon provider={provider} size={12} />
+        {identity}
         <span>--</span>
       </span>
     )
@@ -327,14 +339,14 @@ export function ProviderSegment({
     if (isUsageStatusNotice(p)) {
       return (
         <span className={`${chipClass} text-muted-foreground`} title={chipTitle}>
-          <ProviderIcon provider={provider} size={12} />
+          {identity}
           <span>--</span>
         </span>
       )
     }
     return (
       <span className={`${chipClass} text-muted-foreground`} title={chipTitle}>
-        <ProviderIcon provider={provider} size={12} />
+        {identity}
         <UsageErrorAlert label={description} />
       </span>
     )
@@ -344,7 +356,7 @@ export function ProviderSegment({
   if (p.status === 'error' && !hasData) {
     return (
       <span className={`${chipClass} text-muted-foreground`}>
-        <ProviderIcon provider={provider} size={12} />
+        {identity}
         {!compact && <span className="text-[11px] font-medium">{statusLabel}</span>}
       </span>
     )
@@ -356,7 +368,7 @@ export function ProviderSegment({
     p.status === 'error' &&
     !isUsageStatusNotice(p) &&
     (!calm || calmClock - p.updatedAt > CALM_STALE_USAGE_MAX_AGE_MS)
-  const showBalance = isExtraUsageActive(p)
+  const showBalance = (!namedHeadline || sections.length === 0) && isExtraUsageActive(p)
   const showGroupedPools =
     mode === 'verbose' && groupedBuckets.length > 0 && groupedBuckets.length === sections.length
   const sectionPoolLabels =
@@ -372,7 +384,7 @@ export function ProviderSegment({
 
   return (
     <span className={chipClass} title={compactTitle}>
-      <ProviderIcon provider={provider} size={12} />
+      {identity}
       {!template && mode === 'verbose' && tightest && !compact ? (
         <MiniBar usedPct={clampUsedPercent(tightest.window.usedPercent)} display={display} />
       ) : null}

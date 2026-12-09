@@ -5,7 +5,10 @@ import { useLatestHandler } from '@/lib/use-latest-handler'
 import { cn } from '@/lib/class-names'
 import { WorkerDockGlyph } from './WorkerDockGlyph'
 import { workerChipAnchor } from './worker-chip-slot'
-import type { WorkerDockGlyph as Glyph } from './worker-dock-card-order'
+import { workerDockGlyph, type WorkerDockGlyph as Glyph } from './worker-dock-card-order'
+import { workerDockRowTitle, type WorkerDockRowView } from './WorkerDockRow'
+import type { WorkerDockIdentity } from './worker-dock-groups'
+import { workerDockSpokenTitle } from './worker-dock-labels'
 
 // Where Jump to latest rests: above the chip, or 8px above the open panel.
 const JUMP_LIFT = '--native-chat-worker-jump-lift'
@@ -13,6 +16,8 @@ const JUMP_LIFT = '--native-chat-worker-jump-lift'
 // A zero-height row at the transcript's end: the chip sits on it, over the transcript (which keeps
 // room for it at its end), and the open panel floats above the chip.
 export const WORKER_DOCK_FLOAT_CLASS = 'pointer-events-none relative h-0 shrink-0'
+export const WORKER_DOCK_STACK_CLASS =
+  'pointer-events-none absolute inset-x-0 bottom-0 flex flex-col-reverse items-center gap-2'
 // The chip's footprint over the transcript's end: the transcript pads its end by this, so its last
 // line still clears the chip.
 const CHIP_ROOM = '--native-chat-worker-chip-room'
@@ -62,20 +67,27 @@ function WorkerDockChipLabel({ label }: { label: string }) {
 /** The worker chip ("3 running"). It stays put while the panel opens above it. */
 export function WorkerDockPill({
   pill,
-  glyph,
+  chipBox,
+  top,
+  topRow,
+  fallbackGlyph,
   label,
   spokenLabel = label,
   ariaLabel,
   commandsOnly = false,
-  latest,
+  count,
   total,
   expanded,
   listId,
+  inComposer = false,
   onToggle,
   onEnterList
 }: {
   pill: RefObject<HTMLButtonElement | null>
-  glyph: Glyph | false
+  chipBox: RefObject<HTMLDivElement | null>
+  top: WorkerDockIdentity | undefined
+  topRow: WorkerDockRowView | undefined
+  fallbackGlyph: Glyph | false
   /** The chip's text: how many run or need you, or what is known. */
   label: string
   /** The chip's count for assistive technology, both groups in full. */
@@ -84,57 +96,72 @@ export function WorkerDockPill({
   ariaLabel?: string
   /** Only background commands are listed: the running chip draws a terminal, not the worker grid. */
   commandsOnly?: boolean
-  /** The most relevant worker's title, for assistive technology. */
-  latest: string
+  count: string
   total: number
   expanded: boolean
   listId: string
+  inComposer?: boolean
   /** A pointer's press, or a key's (Enter or Space: a click with no detail). */
   onToggle: (by: 'pointer' | 'key') => void
   /** Moves focus into the open panel's first row. */
   onEnterList: () => void
 }) {
   const t = useTranslate()
+  const glyph = top ? workerDockGlyph({ ...top, retired: topRow?.retired }) : fallbackGlyph
+  const latest = topRow ? workerDockSpokenTitle(topRow.kind, workerDockRowTitle(topRow)) : count
   return (
-    <button
-      ref={pill}
-      type="button"
-      data-worker-dock-pill=""
-      aria-expanded={expanded}
-      aria-controls={expanded ? listId : undefined}
-      // The visible text leads the name; the latest worker's title follows it.
-      aria-label={
-        ariaLabel ??
-        (total === 0 || label === latest
-          ? undefined
-          : t('components.native-chat.workerDock.chipLabel', '{{label}}, latest: {{title}}', {
-              label: spokenLabel,
-              title: latest
-            }))
-      }
+    <div
+      ref={chipBox}
+      data-worker-dock-chip=""
+      data-native-chat-dock-pinned={inComposer ? '' : undefined}
       className={cn(
-        'flex h-6 w-full min-w-0 items-center justify-start gap-2 rounded-[inherit] pr-2.5 pl-3 text-xs whitespace-nowrap hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-        expanded && 'bg-accent'
+        WORKER_DOCK_SURFACE_CLASS,
+        inComposer
+          ? 'flex w-full overflow-hidden rounded-lg'
+          : 'relative z-30 flex max-w-full overflow-hidden rounded-xl shadow-sm'
       )}
-      onClick={(event) => onToggle(event.detail === 0 ? 'key' : 'pointer')}
-      onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
-        // The panel sits above the chip, so up (or down, as before) moves into its first row.
-        if (expanded && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
-          event.preventDefault()
-          onEnterList()
-        }
-      }}
     >
-      <WorkerDockChipDot glyph={glyph} terminal={commandsOnly} />
-      <WorkerDockChipLabel label={label} />
-      <ChevronUp
-        aria-hidden="true"
+      <button
+        ref={pill}
+        type="button"
+        data-worker-dock-pill=""
+        aria-expanded={expanded}
+        aria-controls={inComposer || expanded ? listId : undefined}
+        // The visible text leads the name; the latest worker's title follows it.
+        aria-label={
+          ariaLabel ??
+          (total === 0 || label === latest
+            ? undefined
+            : t('components.native-chat.workerDock.chipLabel', '{{label}}, latest: {{title}}', {
+                label: spokenLabel,
+                title: latest
+              }))
+        }
         className={cn(
-          'size-3 shrink-0 text-muted-foreground transition-transform duration-150 motion-reduce:transition-none',
-          expanded && 'rotate-180'
+          'flex h-6 w-full min-w-0 items-center justify-start gap-2 rounded-[inherit] pr-2.5 pl-3 text-xs whitespace-nowrap hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+          inComposer && 'h-7',
+          expanded && 'bg-accent'
         )}
-      />
-    </button>
+        onClick={(event) => onToggle(event.detail === 0 ? 'key' : 'pointer')}
+        onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
+          // The panel sits above the chip, so up (or down, as before) moves into its first row.
+          if (expanded && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+            event.preventDefault()
+            onEnterList()
+          }
+        }}
+      >
+        <WorkerDockChipDot glyph={glyph} terminal={commandsOnly} />
+        <WorkerDockChipLabel label={label} />
+        <ChevronUp
+          aria-hidden="true"
+          className={cn(
+            'size-3 shrink-0 text-muted-foreground transition-transform duration-150 motion-reduce:transition-none',
+            expanded !== inComposer && 'rotate-180'
+          )}
+        />
+      </button>
+    </div>
   )
 }
 

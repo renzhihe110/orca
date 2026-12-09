@@ -195,3 +195,33 @@ export function workerDockChip(
       : label
   return { label, spoken, named }
 }
+
+/** Keep actionable states first when the one-line composer summary runs out of room. */
+export function workerDockActivityLabel(
+  t: Translate,
+  {
+    failures,
+    needsYou,
+    running
+  }: Pick<ReturnType<typeof workerDockSummary>, 'failures' | 'needsYou' | 'running'>,
+  workerLabel: string,
+  queued: number
+): string {
+  return [
+    failures > 0 &&
+      t('components.native-chat.workerDock.failedCount', '{{count}} failed', { count: failures }),
+    needsYou > 0 &&
+      t('components.native-chat.workerDock.needsYouCount', '{{count}} needs you', {
+        count: needsYou
+      }),
+    running > 0 &&
+      t('components.native-chat.workerDock.activityRunning', '{{count}} running', {
+        count: running
+      }),
+    !failures && !needsYou && !running && workerLabel,
+    queued > 0 &&
+      t('components.native-chat.workerDock.activityQueued', '{{count}} queued', { count: queued })
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}

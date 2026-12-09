@@ -222,8 +222,9 @@ function paintPluginTokens(
     '--app-canvas': 'var(--tab-bar, var(--card))',
     // Why: the theme contrast check judges tab text over --card, so the pill keeps mixing into it, not the frame.
     '--tab-active-base': 'var(--tab-bar, var(--card))',
-    // Use the theme's contrast-checked fill for selected workspace tabs.
+    // Use the theme's contrast-checked fills for workspace tabs.
     '--workspace-tab-active-bg': 'var(--tab-active)',
+    '--tab-inactive': 'transparent',
     ...withFloatingSurfaces(safe),
     [HOST_PILL_OUTLINE_MIX_TOKEN]: `${hostPillOutlineMix(safe, base, builtIns, probe)}%`,
     [CHAT_SELECTION_MIX_TOKEN]: `${chatSelectionMix(safe, base, builtIns, probe)}%`,
