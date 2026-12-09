@@ -1,5 +1,9 @@
 import { useTranslate } from '@/i18n/use-translate'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
+import {
+  NativeChatQueuedMessageList,
+  type NativeChatQueuedMessageListProps
+} from '../../../queue/NativeChatQueuedMessageList'
 import { workerDockClearable } from '../../../../../../../shared/orchestration/dock/worker-dock'
 import type { WorkerDockRowView } from './WorkerDockRow'
 import { workerDockRowTitle } from './worker-dock-row-words'
@@ -8,6 +12,7 @@ import { WorkerDockGroupedRows } from './WorkerDockGroupedRows'
 import { useLatestHandler } from '@/lib/use-latest-handler'
 import { cn } from '@/lib/class-names'
 import {
+  workerDockActivityLabel,
   workerDockChip,
   workerDockChipMark,
   workerDockSummary,
@@ -35,7 +40,7 @@ import {
 import { WorkerDockHeadActions } from './WorkerDockHeadActions'
 import { useWorkerDockCardFocus } from './use-worker-dock-card-focus'
 import { useWorkerDockViewportReads } from './use-worker-dock-viewport-reads'
-import { useWorkerDockCardBudget } from './use-worker-dock-card-budget'
+import { WORKER_DOCK_ROW, useWorkerDockCardBudget } from './use-worker-dock-card-budget'
 import { useWorkerDockListWindow } from './use-worker-dock-list-window'
 import { useWorkerDockDetailReads } from './use-worker-dock-detail-reads'
 import { revealWorkerDockRow, useWorkerDockOpenState } from './use-worker-dock-open-state'
@@ -78,6 +83,7 @@ export function WorkerDockRoster(props: {
   /** Work running in chats this chat handed work to: read-only rows after its own workers. */
   elsewhere?: readonly WorkerDockElsewhereEntry[]
   onOpenElsewhere?: (entry: WorkerDockElsewhereEntry, opener: HTMLElement) => void
+  composerQueue?: NativeChatQueuedMessageListProps
 }) {
   const t = useTranslate()
   const onAction = useLatestHandler(props.onAction)
@@ -85,6 +91,7 @@ export function WorkerDockRoster(props: {
     props.onOpenElsewhere?.(entry, opener)
   )
   const id = useId()
+  const activityId = useId()
   const root = useRef<HTMLDivElement>(null)
   const viewport = useRef<HTMLDivElement>(null)
   const pill = useRef<HTMLButtonElement>(null)
@@ -115,8 +122,12 @@ export function WorkerDockRoster(props: {
   const ownShown = items.length > 0 || unlisted || unread
   const elsewhere = useWorkerDockElsewhere(props.elsewhere)
   // Every shown Other chats row counts, openable or not; only openable ones take focus.
-  const shown = ownShown || elsewhere.lines > 0
-  const mounted = useWorkerDockPresence(props.expanded)
+  const showsWorkers = ownShown || elsewhere.lines > 0
+  const { composerQueue } = props
+  const queuedCount = composerQueue?.controller.cards.length ?? 0
+  const shown = showsWorkers || queuedCount > 0
+  const present = useWorkerDockPresence(props.expanded)
+  const mounted = showsWorkers && (composerQueue ? props.expanded : present)
   const { listItems, rowWindow } = useWorkerDockListWindow({
     items,
     elsewhere: elsewhere.order,
@@ -138,7 +149,7 @@ export function WorkerDockRoster(props: {
     card,
     list: viewport,
     // Until it has faded out: Jump to latest stays lifted (or set aside) while the panel covers it.
-    open: shown && mounted,
+    open: !composerQueue && showsWorkers && mounted,
     rows: listRows,
     placement
   })
@@ -159,8 +170,15 @@ export function WorkerDockRoster(props: {
       pill.current?.focus()
     }
   })
-  useWorkerDockOutsidePress(root, props.expanded, () => close(false))
-  useWorkerDockJumpLift({ root, chip: chipBox, stack, shown, open: mounted, placement })
+  useWorkerDockOutsidePress(root, !composerQueue && props.expanded, () => close(false))
+  useWorkerDockJumpLift({
+    root,
+    chip: chipBox,
+    stack,
+    shown: !composerQueue && shown,
+    open: mounted,
+    placement
+  })
   const loadWindow = useWorkerDockDetailReads(props.identities, props.loadWindow)
   const { top, topRow } = useWorkerDockTop(props.identities, props.rows, loadWindow)
   const { loadVisibleWindow, navIds } = useWorkerDockViewportReads({
@@ -198,9 +216,9 @@ export function WorkerDockRoster(props: {
   })
   const hover = useWorkerDockHoverIntent({
     root,
-    shown,
+    shown: !composerQueue && shown,
     placement,
-    expanded: props.expanded,
+    expanded: !composerQueue && props.expanded,
     onOpen: () => {
       // A delayed open that outlived the dock's content has nothing to open.
       if (!shown) {
@@ -223,9 +241,6 @@ export function WorkerDockRoster(props: {
       props.onOpen(row, opener, agentId)
     }
   )
-  if (!shown) {
-    return null
-  }
   const latest = topRow ? workerDockSpokenTitle(topRow.kind, workerDockRowTitle(topRow)) : count
   const own = workerDockChip(t, {
     summary,
@@ -241,14 +256,21 @@ export function WorkerDockRoster(props: {
   const workers = named.workers + elsewhere.lines
   const listHeight = small ? 'auto' : rowWindow.totalSize
   const bulk = clearable >= 2 || Boolean(props.stopAll)
+  if (!shown && !composerQueue) {
+    return null
+  }
+  const activityLabel = composerQueue
+    ? workerDockActivityLabel(t, summary, showsWorkers ? chip.label : '', queuedCount)
+    : null
   return (
     <div
       ref={root}
-      data-native-chat-background-tasks="true"
-      data-worker-dock-float=""
-      className={WORKER_DOCK_FLOAT_CLASS}
-      onPointerEnter={hover.enter}
-      onPointerLeave={hover.leave}
+      data-composer-tray-row={composerQueue && shown ? '' : undefined}
+      data-native-chat-background-tasks={shown ? 'true' : undefined}
+      data-worker-dock-float={composerQueue ? undefined : ''}
+      className={composerQueue ? 'min-w-0' : WORKER_DOCK_FLOAT_CLASS}
+      onPointerEnter={composerQueue ? undefined : hover.enter}
+      onPointerLeave={composerQueue ? undefined : hover.leave}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && props.expanded) {
           event.preventDefault()
@@ -287,137 +309,165 @@ export function WorkerDockRoster(props: {
           comes first in the DOM, so Tab from it reaches the panel it discloses. */}
       <div
         ref={stack}
-        className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col-reverse items-center gap-2"
+        className={
+          composerQueue
+            ? 'flex min-w-0 flex-col'
+            : 'pointer-events-none absolute inset-x-0 bottom-0 flex flex-col-reverse items-center gap-2'
+        }
       >
-        <div
-          ref={chipBox}
-          data-worker-dock-chip=""
-          className={cn(
-            WORKER_DOCK_SURFACE_CLASS,
-            // Above the panel, which a short pane may drop over it.
-            'relative z-30 flex max-w-full overflow-hidden rounded-xl shadow-sm'
-          )}
-        >
-          <WorkerDockPill
-            pill={pill}
-            glyph={own.glyph ?? ((unlisted || !ownShown) && 'running')}
-            label={chip.label}
-            spokenLabel={chip.spoken}
-            ariaLabel={ownShown ? undefined : chip.spoken}
-            mark={workerDockChipMark({ ...named, workers })}
-            latest={props.heldTitle ?? latest}
-            total={named.total}
-            expanded={props.expanded}
-            listId={id}
-            onToggle={(by) => {
-              if (!hover.press(by)) {
-                return
-              }
-              // Opening under a pointer already on the dock holds the order at once; closing keeps
-              // it until the rows are gone.
-              if (!props.expanded) {
-                setHeld(root.current?.matches(':hover') ? sorted : null)
-              }
-              props.onExpandedChange(!props.expanded)
-            }}
-            onEnterList={() => navIds.length > 0 && focusRow(0)}
-          />
-        </div>
-        {mounted ? (
+        {shown ? (
           <div
-            ref={card}
-            data-worker-dock-panel=""
-            data-worker-dock-card={props.expanded ? '' : undefined}
-            data-state={props.expanded ? 'open' : 'closed'}
-            // Leaving, the rows still draw but take no focus or presses.
-            inert={!props.expanded}
+            ref={chipBox}
+            data-worker-dock-chip=""
+            data-native-chat-dock-pinned={composerQueue ? '' : undefined}
             className={cn(
               WORKER_DOCK_SURFACE_CLASS,
-              'relative z-20 flex w-full max-w-[36.25rem] origin-bottom flex-col rounded-xl shadow-floating',
-              // The popover recipe, compositor-only: fade with a small rise and scale.
-              'duration-150 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.985] data-[state=open]:slide-in-from-bottom-1 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.985] data-[state=closed]:slide-out-to-bottom-1 data-[state=closed]:fill-mode-forwards motion-reduce:data-[state=open]:animate-none motion-reduce:data-[state=closed]:animate-none',
-              // Bridges the gap to the chip, so crossing it never leaves the hover zone.
-              'after:absolute after:inset-x-0 after:top-full after:h-2.5',
-              !props.expanded && 'pointer-events-none'
+              composerQueue
+                ? 'flex w-full overflow-hidden rounded-lg'
+                : 'relative z-30 flex max-w-full overflow-hidden rounded-xl shadow-sm'
             )}
           >
-            {bulk ? (
-              <div className="@container/dock-header flex justify-end border-b border-border px-1.5 py-1">
-                <WorkerDockHeadActions
-                  stopAll={props.stopAll}
-                  stopAllScope={workerDockStopAllScope(items, props.rows, elsewhere.lines > 0)}
-                  clearable={clearable}
-                  namesWorkers={workerDockClearNamesWorkers(items, isCommand)}
-                  clearing={clearing}
-                  onClearAll={() => {
-                    props.onClearAll()
-                    pill.current?.focus()
-                  }}
-                />
-              </div>
-            ) : null}
-            <div className="@container/dock-list flex flex-col p-1.5">
-              {/* Above the scrolling list, so row positions there are the list's own. */}
-              {unlisted || unread ? (
-                <p className="flex h-[30px] shrink-0 items-center px-2 text-xs text-muted-foreground">
-                  {workerDockEmptyCopy(t, unlisted).note}
-                </p>
-              ) : null}
-              <div
-                ref={viewport}
-                id={id}
-                role="region"
-                aria-label={workerDockRegionLabel(
-                  t,
-                  itemCounts.workers + elsewhere.lines,
-                  itemCounts.subagents,
-                  itemCounts.commands,
-                  itemCounts.workflows
-                )}
-                className="scrollbar-sleek -mr-1.5 min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain"
-                style={{ maxHeight: budget, maskImage: fade }}
-                onScroll={(event) => {
-                  anchor.current =
-                    workerDockScrollAnchorAt(
-                      event.currentTarget,
-                      small ? null : virtual,
-                      listItems
-                    ) ?? anchor.current
-                  hold()
-                  loadVisibleWindow()
-                  refade()
-                }}
-                onKeyDown={(event) =>
-                  moveWorkerDockListFocus(event, navIds, focusRow, pill.current)
+            <WorkerDockPill
+              pill={pill}
+              glyph={
+                !showsWorkers ? 'queued' : (own.glyph ?? ((unlisted || !ownShown) && 'running'))
+              }
+              label={activityLabel || chip.label}
+              spokenLabel={chip.spoken}
+              ariaLabel={activityLabel || (ownShown ? undefined : chip.spoken)}
+              mark={workerDockChipMark({ ...named, workers })}
+              latest={props.heldTitle ?? latest}
+              total={named.total}
+              expanded={props.expanded}
+              listId={composerQueue ? activityId : id}
+              inComposer={Boolean(composerQueue)}
+              onToggle={(by) => {
+                if (!composerQueue && !hover.press(by)) {
+                  return
                 }
-              >
-                {/* As wide as the panel, not the scroller, so a scrollbar arriving never shifts the rows. */}
-                <div className="relative overflow-x-clip" style={{ height: listHeight }}>
-                  <WorkerDockGroupedRows
-                    items={items}
-                    drawn={visibleItems}
-                    counts={itemCounts}
-                    small={small}
-                    measureRow={rowWindow.measureRow}
-                    rows={props.rows}
-                    mixed={mixed}
-                    visible={props.visible}
-                    pending={props.pending}
-                    expandedDetail={props.expandedDetail}
-                    opened={opened}
-                    onOpen={onOpen}
-                    onAction={onAction}
-                    elsewhere={elsewhere.order}
-                    onOpenElsewhere={onOpenElsewhere}
+                // Opening under a pointer already on the dock holds the order at once; closing keeps
+                // it until the rows are gone.
+                if (!props.expanded) {
+                  setHeld(root.current?.matches(':hover') ? sorted : null)
+                }
+                props.onExpandedChange(!props.expanded)
+              }}
+              onEnterList={() => navIds.length > 0 && focusRow(0)}
+            />
+          </div>
+        ) : null}
+        <div
+          id={composerQueue ? activityId : undefined}
+          className={composerQueue ? 'min-w-0' : 'contents'}
+        >
+          {mounted ? (
+            <div
+              ref={card}
+              data-worker-dock-panel=""
+              data-worker-dock-card={props.expanded ? '' : undefined}
+              data-state={props.expanded ? 'open' : 'closed'}
+              // Leaving, the rows still draw but take no focus or presses.
+              inert={!props.expanded}
+              className={cn(
+                WORKER_DOCK_SURFACE_CLASS,
+                composerQueue
+                  ? 'flex w-full flex-col rounded-lg'
+                  : 'relative z-20 flex w-full max-w-[36.25rem] origin-bottom flex-col rounded-xl shadow-floating',
+                // The popover recipe, compositor-only: fade with a small rise and scale.
+                'duration-150 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.985] data-[state=open]:slide-in-from-bottom-1 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.985] data-[state=closed]:slide-out-to-bottom-1 data-[state=closed]:fill-mode-forwards motion-reduce:data-[state=open]:animate-none motion-reduce:data-[state=closed]:animate-none',
+                // Bridges the gap to the chip, so crossing it never leaves the hover zone.
+                'after:absolute after:inset-x-0 after:top-full after:h-2.5',
+                !props.expanded && 'pointer-events-none'
+              )}
+            >
+              {bulk ? (
+                <div className="@container/dock-header flex justify-end border-b border-border px-1.5 py-1">
+                  <WorkerDockHeadActions
+                    stopAll={props.stopAll}
+                    stopAllScope={workerDockStopAllScope(items, props.rows, elsewhere.lines > 0)}
+                    clearable={clearable}
+                    namesWorkers={workerDockClearNamesWorkers(items, isCommand)}
+                    clearing={clearing}
+                    onClearAll={() => {
+                      props.onClearAll()
+                      pill.current?.focus()
+                    }}
                   />
+                </div>
+              ) : null}
+              <div className="@container/dock-list flex flex-col p-1.5">
+                {/* Above the scrolling list, so row positions there are the list's own. */}
+                {unlisted || unread ? (
+                  <p className="flex h-[30px] shrink-0 items-center px-2 text-xs text-muted-foreground">
+                    {workerDockEmptyCopy(t, unlisted).note}
+                  </p>
+                ) : null}
+                <div
+                  ref={viewport}
+                  id={id}
+                  role="region"
+                  aria-label={workerDockRegionLabel(
+                    t,
+                    itemCounts.workers + elsewhere.lines,
+                    itemCounts.subagents,
+                    itemCounts.commands,
+                    itemCounts.workflows
+                  )}
+                  className="scrollbar-sleek -mr-1.5 min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain"
+                  style={{
+                    maxHeight: composerQueue ? WORKER_DOCK_ROW * 3 : budget,
+                    maskImage: fade
+                  }}
+                  onScroll={(event) => {
+                    anchor.current =
+                      workerDockScrollAnchorAt(
+                        event.currentTarget,
+                        small ? null : virtual,
+                        listItems
+                      ) ?? anchor.current
+                    hold()
+                    loadVisibleWindow()
+                    refade()
+                  }}
+                  onKeyDown={(event) =>
+                    moveWorkerDockListFocus(event, navIds, focusRow, pill.current)
+                  }
+                >
+                  {/* As wide as the panel, not the scroller, so a scrollbar arriving never shifts the rows. */}
+                  <div className="relative overflow-x-clip" style={{ height: listHeight }}>
+                    <WorkerDockGroupedRows
+                      items={items}
+                      drawn={visibleItems}
+                      counts={itemCounts}
+                      small={small}
+                      measureRow={rowWindow.measureRow}
+                      rows={props.rows}
+                      mixed={mixed}
+                      visible={props.visible}
+                      pending={props.pending}
+                      expandedDetail={props.expandedDetail}
+                      opened={opened}
+                      onOpen={onOpen}
+                      onAction={onAction}
+                      elsewhere={elsewhere.order}
+                      onOpenElsewhere={onOpenElsewhere}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        ) : null}
+          ) : null}
+          {composerQueue ? (
+            <NativeChatQueuedMessageList
+              {...composerQueue}
+              composerActivity={{ expanded: shown && props.expanded, toggle: pill }}
+            />
+          ) : null}
+        </div>
       </div>
       <span className="sr-only" role="status" aria-live="polite">
-        {[own.announced, count ? chip.elsewhereSpoken : ''].filter(Boolean).join(', ') ||
+        {activityLabel ||
+          [own.announced, count ? chip.elsewhereSpoken : ''].filter(Boolean).join(', ') ||
           chip.spoken}
       </span>
     </div>

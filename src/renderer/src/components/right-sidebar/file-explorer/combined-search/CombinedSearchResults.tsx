@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { defaultRangeExtractor, type Range } from '@tanstack/react-virtual'
 import { useSidebarRowsVirtualizer } from '@/components/sidebar/worktree-list/viewport/use-virtualizer'
 import { useAppStore } from '@/store/index'
+import { dirname } from '@/lib/path'
 import type { NameMatchRowActions } from './use-name-match-row-actions'
 import type { CombinedSearchRow } from './combined-search-rows'
 import type { CombinedSearchResultsState } from './combined-search-types'
@@ -10,8 +11,8 @@ import { CombinedSearchRowView, type ActivateRow, type ToNode } from './Combined
 
 const OVERSCAN = 12
 const ROW_HEIGHT = 24
+const FILE_WITH_PATH_ROW_HEIGHT = 36
 const TEXT_SECTION_GAP = 6
-const TEXT_FILE_ROW_HEIGHT = 28
 const MATCH_ROW_HEIGHT = 20
 
 function getRowHeight(row: CombinedSearchRow | undefined, index: number): number {
@@ -22,7 +23,11 @@ function getRowHeight(row: CombinedSearchRow | undefined, index: number): number
     return ROW_HEIGHT + TEXT_SECTION_GAP
   }
   if (row.type === 'file') {
-    return TEXT_FILE_ROW_HEIGHT
+    const hasPath = dirname(row.fileResult.relativePath) !== '.'
+    return (hasPath ? FILE_WITH_PATH_ROW_HEIGHT : ROW_HEIGHT) + 4
+  }
+  if (row.type === 'name' && row.match.dir) {
+    return FILE_WITH_PATH_ROW_HEIGHT
   }
   return row.type === 'match' ? MATCH_ROW_HEIGHT : ROW_HEIGHT
 }

@@ -1,3 +1,4 @@
+import type { NativeChatQueuedMessageListProps } from '../../queue/NativeChatQueuedMessageList'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { subagentMessageText } from '../../../../../../shared/native-chat/transcript/subagents/native-chat-subagent-entry-detail'
 import { workerDockAgentFacts } from './dock/worker-dock-agent-facts'
@@ -185,6 +186,7 @@ export function NativeChatBackgroundTasksStatus(liveProps: {
   /** Work running in chats this chat handed work to (read-only rows). */
   elsewhere?: readonly WorkerDockElsewhereEntry[]
   onOpenElsewhere?: (entry: WorkerDockElsewhereEntry, opener: HTMLElement) => void
+  composerQueue?: NativeChatQueuedMessageListProps
 }): React.JSX.Element {
   const t = useTranslate()
   const props = useWorkerDockStructuralValue(liveProps)
@@ -363,6 +365,7 @@ export function NativeChatBackgroundTasksStatus(liveProps: {
       expanded={liveProps.expanded}
       onExpandedChange={liveProps.onExpandedChange}
       expandedDetail={liveProps.expandedWorkerDetail}
+      composerQueue={liveProps.composerQueue}
       pending={
         new Set([
           ...props.stoppingTaskIds,

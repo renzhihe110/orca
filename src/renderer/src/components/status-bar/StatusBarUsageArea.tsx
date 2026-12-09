@@ -1,6 +1,11 @@
+import { selectActiveTabForWorktree } from '@/store/slices/tabs/active-tab-selection'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
+import { selectFocusedTab } from '@/lib/focused-chat-workers'
+import { getFocusedAgentPaneKeyForWorktree } from '@/components/sidebar/workspace-card/activity/focused-agent-row-highlight'
+import { hasUsageData } from '../../../../shared/agent-usage/display/usage-provider-windows'
 import React, { useId, useMemo, useRef, useState } from 'react'
 import { lazyWithPreload } from '@/app-shell/startup/lazy-with-retry'
-import { RefreshCw } from 'lucide-react'
+import { ChevronDown, RefreshCw } from 'lucide-react'
 import { RecoverableRenderErrorBoundary } from '@/components/error-boundaries/RecoverableRenderErrorBoundary'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import {
@@ -136,6 +141,34 @@ export function StatusBarUsageArea(props: UsageAreaProps): React.JSX.Element {
 function UsageArea({ view, menu }: UsageAreaProps): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
+  const activeProvider = useAppStoreFields(
+    [
+      'activeWorktreeId',
+      'groupsByWorktree',
+      'activeGroupIdByWorktree',
+      'unifiedTabsByWorktree',
+      'activeTabType',
+      'activeTabId',
+      'tabsByWorktree',
+      'terminalLayoutsByTabId',
+      'agentStatusByPaneKey',
+      'migrationUnsupportedByPtyId'
+    ],
+    (state) => {
+      const worktreeId = state.activeWorktreeId
+      const tab = selectFocusedTab(state, worktreeId)
+      if (tab?.contentType === 'agent-session') {
+        return tab.agentSessionAgent
+      }
+      const pane = worktreeId
+        ? getFocusedAgentPaneKeyForWorktree(
+            { ...state, getActiveTab: (id) => selectActiveTabForWorktree(state, id) },
+            worktreeId
+          )
+        : null
+      return pane ? state.agentStatusByPaneKey.get(pane)?.agentType : undefined
+    }
+  )
   const [usageAreaRef, measuredWidths] = useUsageRowWidths()
   const {
     answeredUsageProviders: readings,
@@ -200,12 +233,16 @@ function UsageArea({ view, menu }: UsageAreaProps): React.JSX.Element {
   const compactBar = statusBarUsageMode === 'compact'
   const usageTriggerRef = useRef<HTMLButtonElement>(null)
   const lastMenuInputWasPointerRef = useRef(false)
-
+  const headlineProvider = compactBar
+    ? (rosterProviders.find((p) => p.provider === activeProvider) ??
+      rosterProviders.find((p) => p.status !== 'unavailable' && hasUsageData(p)) ??
+      rosterProviders[0])
+    : undefined
   // Why: usage gives way first, but keeps enough width to stay clickable; its popover holds
   // every provider. Its form is chosen from widths measured off-layout (see useUsageRowWidths).
   return (
     <div
-      ref={usageAreaRef}
+      ref={compactBar ? undefined : usageAreaRef}
       data-usage-area=""
       className={cn(
         'relative flex flex-1 items-center overflow-clip [overflow-clip-margin:3px] text-[11px]',
@@ -256,45 +293,61 @@ function UsageArea({ view, menu }: UsageAreaProps): React.JSX.Element {
                     .filter(Boolean)
                     .join('. ')}
                 </span>
-                {showUnitLabel ? (
-                  <span className="inline-flex" title={remoteOwner?.label}>
-                    <UsageUnitLabel display={usagePercentageDisplay} />
-                  </span>
-                ) : null}
-                {/* A picked machine with no usage still needs something to click. */}
-                {allChips.length === 0 ? (
-                  <span className="text-muted-foreground" title={remoteOwner?.label}>
-                    {t('auto.components.status.bar.UsageRosterPanel.title', 'Usage')}
-                  </span>
-                ) : null}
-                {shownProviders.map((p) => (
-                  <ClippedRowProviderSegment
-                    key={p.provider}
-                    p={p}
-                    compact={usageCompact}
-                    display={usagePercentageDisplay}
-                    mode={usageMode}
-                    barMode={statusBarUsageMode}
-                    hostLabel={remoteOwner?.label}
-                  />
-                ))}
-                {shownWaiting.map((row) => (
-                  <UsageWaitingChip
-                    key={row.provider}
-                    shape={row}
-                    width={usageWidths?.chips[row.provider]?.[usageLayout.level]}
-                    compactBar={compactBar}
-                  />
-                ))}
-                {usageLayout.collapsed.length > 0 ? (
-                  <UsageOverflowChip
-                    hidden={hiddenProviders}
-                    waitingNames={hiddenWaiting.map((row) => row.name)}
-                    providerCount={allChips.length}
-                    display={usagePercentageDisplay}
-                    hostLabel={remoteOwner?.label}
-                  />
-                ) : null}
+                {headlineProvider ? (
+                  <>
+                    <ChevronDown aria-hidden className="size-3 shrink-0" />
+                    <ClippedRowProviderSegment
+                      p={headlineProvider}
+                      compact
+                      namedHeadline
+                      display={usagePercentageDisplay}
+                      mode="compact"
+                      hostLabel={remoteOwner?.label}
+                    />
+                  </>
+                ) : (
+                  <>
+                    {showUnitLabel ? (
+                      <span className="inline-flex" title={remoteOwner?.label}>
+                        <UsageUnitLabel display={usagePercentageDisplay} />
+                      </span>
+                    ) : null}
+                    {/* A picked machine with no usage still needs something to click. */}
+                    {allChips.length === 0 ? (
+                      <span className="text-muted-foreground" title={remoteOwner?.label}>
+                        {t('auto.components.status.bar.UsageRosterPanel.title', 'Usage')}
+                      </span>
+                    ) : null}
+                    {shownProviders.map((p) => (
+                      <ClippedRowProviderSegment
+                        key={p.provider}
+                        p={p}
+                        compact={usageCompact}
+                        display={usagePercentageDisplay}
+                        mode={usageMode}
+                        barMode={statusBarUsageMode}
+                        hostLabel={remoteOwner?.label}
+                      />
+                    ))}
+                    {shownWaiting.map((row) => (
+                      <UsageWaitingChip
+                        key={row.provider}
+                        shape={row}
+                        width={usageWidths?.chips[row.provider]?.[usageLayout.level]}
+                        compactBar={compactBar}
+                      />
+                    ))}
+                    {usageLayout.collapsed.length > 0 ? (
+                      <UsageOverflowChip
+                        hidden={hiddenProviders}
+                        waitingNames={hiddenWaiting.map((row) => row.name)}
+                        providerCount={allChips.length}
+                        display={usagePercentageDisplay}
+                        hostLabel={remoteOwner?.label}
+                      />
+                    ) : null}
+                  </>
+                )}
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent

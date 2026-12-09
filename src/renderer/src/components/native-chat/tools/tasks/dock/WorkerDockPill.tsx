@@ -41,6 +41,7 @@ function WorkerDockChipLabel({ label }: { label: string }) {
 /** The worker chip ("3 running"). It stays put while the panel opens above it. */
 export function WorkerDockPill({
   pill,
+  inComposer = false,
   glyph,
   label,
   spokenLabel = label,
@@ -54,6 +55,7 @@ export function WorkerDockPill({
   onEnterList
 }: {
   pill: RefObject<HTMLButtonElement | null>
+  inComposer?: boolean
   glyph: Glyph | false
   /** The chip's text: how many run or need you, or what is known. */
   label: string
@@ -93,6 +95,7 @@ export function WorkerDockPill({
       }
       className={cn(
         'flex h-6 w-full min-w-0 items-center justify-start gap-2 rounded-[inherit] pr-2.5 pl-3 text-xs whitespace-nowrap hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+        inComposer && 'h-7',
         expanded && 'bg-accent'
       )}
       onClick={(event) => onToggle(event.detail === 0 ? 'key' : 'pointer')}

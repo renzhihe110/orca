@@ -1,4 +1,5 @@
 import { useContext } from 'react'
+import { TriangleAlert } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { recomputeOn } from '@/lib/recompute-on'
@@ -86,13 +87,16 @@ export function NativeChatBackgroundTaskRun({
               block={block}
               label={row.label}
               output={commandOutput}
-              sentence={settledOutcome}
+              sentence={failed ? row.sentence : settledOutcome}
               outputFile={row.output}
               failed={failed}
             />
           ) : null
         }
       >
+        {failed && opens ? (
+          <TriangleAlert aria-hidden className="size-3.5 text-destructive" />
+        ) : null}
         <span
           // An opening row's button carries the whole name instead.
           title={opens ? undefined : row.label}
@@ -127,7 +131,10 @@ export function NativeChatBackgroundTaskRun({
         ) : null}
       </NativeChatEventRow>
       {/* A sentence that only says how the command exited repeats the exit code beside it. */}
-      {row.sentence === null || exitCode !== null || settledOutcome !== null ? null : (
+      {(failed && opens) ||
+      row.sentence === null ||
+      exitCode !== null ||
+      settledOutcome !== null ? null : (
         <p className={cn('text-xs [overflow-wrap:anywhere]', failed && 'text-destructive')}>
           {row.sentence}
         </p>

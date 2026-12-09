@@ -1,3 +1,4 @@
+import { getProviderDisplayName } from '../../../../../shared/agent-usage/display/usage-provider-windows'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { resolveStatusBarUsageTemplate } from '../../../../../shared/status-bar/status-bar-usage-format'
 import {
@@ -210,6 +211,8 @@ type ProviderSegmentProps = {
   p: ProviderRateLimits | null
   /** Narrow bar: one percentage per window, no mini bar or status text. */
   compact?: boolean
+  /** The compact bar leads with its selected provider's name. */
+  namedHeadline?: boolean
   display: UsagePercentageDisplay
   mode?: StatusBarUsageMode
   /** The user's usage setting; the compact look follows it, not the width-driven `mode`. */
@@ -247,6 +250,7 @@ export function ClippedRowProviderSegment({
 export function ProviderSegment({
   p,
   compact = false,
+  namedHeadline = false,
   display,
   mode = 'verbose',
   barMode = mode,
@@ -258,6 +262,12 @@ export function ProviderSegment({
   const provider = p?.provider ?? 'claude'
   const usageFormat = useAppStoreKey('statusBarUsageFormat')
   const template = resolveStatusBarUsageTemplate(usageFormat, provider)
+  const identity =
+    namedHeadline && !template ? (
+      <span className="truncate font-medium">{getProviderDisplayName(provider)}</span>
+    ) : (
+      <ProviderIcon provider={provider} size={12} />
+    )
   const statusLabel = p ? getProviderUsageStatusLabel(p, t) : ''
   // Why: not a problem; the CLI updates its own login the next time it runs.
   const calm = p ? isUsageWaitingForCli(p) : false
@@ -267,7 +277,7 @@ export function ProviderSegment({
       ? getUsageHeadlineSection(p, t, 'all')
       : getTightestUsageSection(p, t, 'all')
     : null
-  const showLabels = mode === 'verbose' || !compact
+  const showLabels = !namedHeadline && (mode === 'verbose' || !compact)
   // Why: gate only the clock, never the label, so visibility can't change width and re-trigger itself.
   const now = useResetCountdownClock(
     !p
@@ -292,7 +302,7 @@ export function ProviderSegment({
   if (!p || p.status === 'idle' || (p.status === 'fetching' && !hasData)) {
     return (
       <span className={`${chipClass} text-muted-foreground`}>
-        <ProviderIcon provider={provider} size={12} />
+        {identity}
         <span>{provider === 'antigravity' ? '--' : '···'}</span>
       </span>
     )
@@ -326,7 +336,7 @@ export function ProviderSegment({
   if (p.status === 'unavailable') {
     return (
       <span className={`${chipClass} text-muted-foreground`}>
-        <ProviderIcon provider={provider} size={12} />
+        {identity}
         <span>--</span>
       </span>
     )
@@ -337,14 +347,14 @@ export function ProviderSegment({
     if (isUsageStatusNotice(p)) {
       return (
         <span className={`${chipClass} text-muted-foreground`}>
-          <ProviderIcon provider={provider} size={12} />
+          {identity}
           <span>--</span>
         </span>
       )
     }
     return (
       <span className={`${chipClass} text-muted-foreground`}>
-        <ProviderIcon provider={provider} size={12} />
+        {identity}
         <UsageErrorAlert label={description} />
       </span>
     )
@@ -354,7 +364,7 @@ export function ProviderSegment({
   if (p.status === 'error' && !hasData) {
     return (
       <span className={`${chipClass} text-muted-foreground`}>
-        <ProviderIcon provider={provider} size={12} />
+        {identity}
         {!compact && <span className="text-[11px] font-medium">{statusLabel}</span>}
       </span>
     )
@@ -369,7 +379,8 @@ export function ProviderSegment({
       !isUsageStatusNotice(p) &&
       (!calm || calmClock - p.updatedAt > CALM_STALE_USAGE_MAX_AGE_MS))
   const showBalance =
-    isExtraUsageActive(p) || (sections.length > 0 && isSpendWithoutLimit(p.extraUsage))
+    (!namedHeadline || sections.length === 0) &&
+    (isExtraUsageActive(p) || (sections.length > 0 && isSpendWithoutLimit(p.extraUsage)))
   const showGroupedPools =
     mode === 'verbose' && groupedBuckets.length > 0 && groupedBuckets.length === sections.length
   const sectionPoolLabels =
@@ -381,7 +392,7 @@ export function ProviderSegment({
 
   return (
     <span className={chipClass}>
-      <ProviderIcon provider={provider} size={12} />
+      {identity}
       {!template && mode === 'verbose' && tightest && !compact ? (
         // Why plain: usage is colored only inside a provider's details card, never in the status bar.
         <UsageBar
