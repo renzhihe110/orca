@@ -157,7 +157,7 @@ export const CombinedSearchRowView = React.memo(function CombinedSearchRowView({
         <div
           {...optionProps}
           title={row.match.relativePath}
-          className={cn(optionClassName(active), 'h-6 gap-1.5')}
+          className={cn(optionClassName(active), 'min-h-6 gap-1.5 py-0.5')}
           draggable={node !== null}
           onDragStart={node ? (event) => rowActions.dragStart(event, node, workspaceId) : undefined}
           onDoubleClick={() => onActivate(index, true)}
@@ -166,19 +166,19 @@ export const CombinedSearchRowView = React.memo(function CombinedSearchRowView({
             filePath={row.match.relativePath}
             className="size-3.5 shrink-0 text-muted-foreground"
           />
-          <span
-            className={cn(
-              'min-w-0 shrink truncate',
-              row.match.ignored ? 'pr-0.5 italic text-muted-foreground' : 'text-foreground'
-            )}
-          >
-            <HighlightedName match={row.match} />
-          </span>
-          {row.match.dir ? (
-            <span className="min-w-0 flex-1 basis-0 truncate text-2xs text-muted-foreground">
-              {row.match.dir}
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span
+              className={cn(
+                'truncate',
+                row.match.ignored ? 'italic text-muted-foreground' : 'font-medium text-foreground'
+              )}
+            >
+              <HighlightedName match={row.match} />
             </span>
-          ) : null}
+            {row.match.dir ? (
+              <span className="truncate text-2xs text-muted-foreground">{row.match.dir}</span>
+            ) : null}
+          </span>
         </div>
       )
       if (!node) {
@@ -333,19 +333,22 @@ export const CombinedSearchRowView = React.memo(function CombinedSearchRowView({
               {...optionProps}
               aria-label={fileAriaLabel}
               title={row.fileResult.relativePath}
-              className={cn(optionClassName(active), 'h-6 gap-1.5')}
+              className={cn(
+                optionClassName(active),
+                'grid min-h-6 grid-cols-[auto_minmax(0,1fr)_auto] gap-x-1.5 py-0.5'
+              )}
             >
               <FileTypeIcon
                 filePath={row.fileResult.relativePath}
-                className="size-3.5 shrink-0 text-muted-foreground"
+                className="size-3.5 text-muted-foreground"
               />
-              <span className="min-w-0 shrink truncate text-foreground">{fileName}</span>
-              <span className="min-w-0 flex-1 basis-0 truncate text-2xs text-muted-foreground">
-                {folder}
-              </span>
-              <span className="shrink-0 pl-1.5 text-2xs tabular-nums text-muted-foreground">
-                {matchCount}
-              </span>
+              <span className="truncate font-medium text-foreground">{fileName}</span>
+              <span className="text-2xs tabular-nums text-muted-foreground">{matchCount}</span>
+              {folder ? (
+                <span className="col-span-2 col-start-2 truncate text-2xs text-muted-foreground">
+                  {folder}
+                </span>
+              ) : null}
             </div>
           </CopyPathMenu>
         </div>
@@ -381,14 +384,22 @@ export const CombinedSearchRowView = React.memo(function CombinedSearchRowView({
               {row.match.line}
             </span>
             <span className="flex min-w-0 flex-1 items-baseline overflow-hidden whitespace-pre">
-              <span className="shrink-0 whitespace-pre text-muted-foreground">{parts.before}</span>
               {parts.match ? (
-                <span className="max-w-full shrink-0 truncate rounded-[2px] bg-annotation-highlight/30 px-0 text-foreground">
-                  {parts.match}
-                </span>
+                <>
+                  {/* Keep the context nearest the match if a narrow pane clips the prefix. */}
+                  <span
+                    dir="rtl"
+                    className="max-w-1/3 shrink-0 overflow-hidden text-ellipsis text-muted-foreground"
+                  >
+                    <bdi>{parts.before}</bdi>
+                  </span>
+                  <mark className="min-w-0 truncate rounded-[2px] bg-annotation-highlight/30 text-foreground">
+                    {parts.match}
+                  </mark>
+                </>
               ) : null}
-              <span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-pre text-muted-foreground">
-                {parts.after}
+              <span className="min-w-0 flex-1 overflow-hidden text-ellipsis text-muted-foreground">
+                {parts.match ? parts.after : parts.before + parts.after}
               </span>
             </span>
           </div>

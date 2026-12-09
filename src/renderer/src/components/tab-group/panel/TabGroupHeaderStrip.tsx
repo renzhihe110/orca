@@ -85,6 +85,7 @@ export function TabGroupHeaderStrip({
     <div
       className={`flex shrink-0 items-stretch border-b border-sidebar-border ${isTopEdge ? 'h-(--app-header-height)' : 'h-(--split-tab-strip-height)'}`}
       data-tab-group-strip-id={groupId}
+      data-focused-split-header={hasSplitGroups && isFocused ? '' : undefined}
       data-worktree-id={worktreeId}
       onPointerDownCapture={holdTabStripPointerGesture}
     >

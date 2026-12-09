@@ -1,5 +1,5 @@
-import { useContext } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { useContext, useId } from 'react'
+import { ChevronRight, TriangleAlert } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { recomputeOn } from '@/lib/recompute-on'
@@ -10,6 +10,10 @@ import { NativeChatExpandable } from '../../messages/disclosure/NativeChatExpand
 import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-disclosure-store'
 import { NativeChatTranscriptScrollContext } from '../../viewport/scroll/native-chat-transcript-scroll-context'
 import { sayBackgroundTaskTranslated } from './background-task-words-text'
+
+// Older task records store the provider's exit code in the outcome text.
+const REPORTED_EXIT_CODE =
+  /(?:\(exit code:?\s+(-?\d+)\)|(?:failed with exit code|process exited with code):?\s+(-?\d+))\.?$/i
 
 /** Mounted only while open, so collapsed rows never lay out captured output. */
 function CommandOutputPanel({
@@ -61,26 +65,82 @@ export function NativeChatBackgroundTaskRun({
     nativeChatBackgroundTaskRun(block, sayBackgroundTaskTranslated)
   )
   const failed = row.dotState === 'failed'
+  const summarizeFailure = failed && row.kind === 'command' && showsCommand
   const disclosure = useNativeChatDisclosure(`background-task:${block.taskId}`, false)
+  const detailsId = useId()
   const transcriptScroll = useContext(NativeChatTranscriptScrollContext)
   const commandOutput = row.commandOutput
-  const discloses = commandOutput !== null && showsCommand
+  const error = summarizeFailure ? block.error?.trim() : null
+  const discloses = showsCommand && (commandOutput !== null || summarizeFailure)
   const open = !showsCommand || disclosure.open
-  const failedLastLine = failed && !open ? row.commandOutputLastLine : null
-  // Detail lines sit 4px under the title, 2px apart.
-  const detailGap = (above: boolean) => (above ? 'mt-0.5' : 'mt-1')
+  const reportedExitCode = summarizeFailure
+    ? (REPORTED_EXIT_CODE.exec(block.error?.trim() ?? '') ??
+      REPORTED_EXIT_CODE.exec(block.summary?.trim() ?? ''))
+    : null
+  const exitCode = reportedExitCode?.[1] ?? reportedExitCode?.[2]
+  const label = summarizeFailure
+    ? [
+        t('components.native-chat.backgroundTasks.commandFailed', 'Command failed'),
+        exitCode === undefined
+          ? null
+          : t('components.native-chat.tool.exitCode', 'exit {{value0}}', { value0: exitCode })
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : row.label
   const header = (
     <>
       {/* The status dot holds the transcript's 14px icon column, so the title meets the text column. */}
       <span className="flex w-3.5 shrink-0 justify-center">
-        <AgentStateDot state={row.dotState} size="sm" title={null} />
+        {summarizeFailure ? (
+          <TriangleAlert aria-hidden className="size-3.5 text-destructive" />
+        ) : (
+          <AgentStateDot state={row.dotState} size="sm" title={null} />
+        )}
       </span>
-      <span className="min-w-0 truncate text-chat-foreground" title={row.label}>
-        {row.label}
+      <span
+        className={cn('min-w-0 truncate text-chat-foreground', summarizeFailure && 'font-medium')}
+        title={label}
+      >
+        {label}
       </span>
-      <span className="ml-auto shrink-0 font-sans text-xs tabular-nums text-chat-foreground-faint">
-        {row.status}
-      </span>
+      {summarizeFailure ? null : (
+        <span className="ml-auto shrink-0 font-sans text-xs tabular-nums text-chat-foreground-faint">
+          {row.status}
+        </span>
+      )}
+    </>
+  )
+  const outputFile =
+    row.output === null ? null : (
+      <p
+        className="mt-0.5 truncate font-mono text-xs text-chat-foreground-faint"
+        title={row.output}
+      >
+        {row.output}
+      </p>
+    )
+  const details = (
+    <>
+      {summarizeFailure && commandOutput === null ? (
+        <p className="mt-1 break-words text-xs text-chat-foreground">{row.label}</p>
+      ) : null}
+      {row.sentence === null ? null : (
+        <p className={cn('mt-1 text-xs [overflow-wrap:anywhere]', failed && 'text-destructive')}>
+          {row.sentence}
+        </p>
+      )}
+      {error && error !== (row.sentence ?? commandOutput) ? (
+        <p className="mt-1 text-xs text-destructive [overflow-wrap:anywhere]">{error}</p>
+      ) : null}
+      {commandOutput === null ? null : (
+        <CommandOutputPanel
+          command={showsCommand ? row.label : null}
+          output={commandOutput}
+          failed={failed}
+        />
+      )}
+      {summarizeFailure ? outputFile : null}
     </>
   )
   return (
@@ -91,6 +151,7 @@ export function NativeChatBackgroundTaskRun({
         <button
           type="button"
           aria-expanded={open}
+          aria-controls={detailsId}
           onClick={() => {
             // Opening a tall panel while following the end would push the clicked row away.
             if (!open) {
@@ -98,59 +159,27 @@ export function NativeChatBackgroundTaskRun({
             }
             disclosure.setOpen(!open)
           }}
-          className="flex min-h-6 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          className={cn(
+            'flex min-h-6 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+            summarizeFailure &&
+              'min-h-7 rounded-lg border border-border bg-muted/50 px-2 hover:bg-accent'
+          )}
         >
           {header}
           <ChevronRight
             aria-hidden="true"
             className={cn(
               'size-3.5 shrink-0 text-chat-foreground-faint transition-transform motion-reduce:transition-none',
-              open && 'rotate-90'
+              open && 'rotate-90',
+              summarizeFailure && 'ml-auto'
             )}
           />
         </button>
       )}
-      {row.sentence === null ? null : (
-        <p
-          className={cn('mt-1 pl-5 text-xs [overflow-wrap:anywhere]', failed && 'text-destructive')}
-        >
-          {row.sentence}
-        </p>
-      )}
-      {failedLastLine ? (
-        // A collapsed failure keeps one line of why; the dot alone would hide the error.
-        <p
-          className={cn(
-            'truncate pl-5 font-mono text-xs text-destructive',
-            detailGap(row.sentence !== null)
-          )}
-        >
-          {failedLastLine}
-        </p>
-      ) : null}
-      {commandOutput === null ? null : (
-        <div className="pl-5">
-          <NativeChatExpandable open={open}>
-            <CommandOutputPanel
-              command={showsCommand ? row.label : null}
-              output={commandOutput}
-              failed={failed}
-            />
-          </NativeChatExpandable>
-        </div>
-      )}
-      {row.output === null ? null : (
-        <p
-          className={cn(
-            'truncate pl-5 font-mono text-xs text-chat-foreground-faint',
-            detailGap(
-              row.sentence !== null || failedLastLine !== null || (commandOutput !== null && open)
-            )
-          )}
-        >
-          {row.output}
-        </p>
-      )}
+      <div id={detailsId} className="pl-5">
+        {discloses ? <NativeChatExpandable open={open}>{details}</NativeChatExpandable> : details}
+        {summarizeFailure ? null : outputFile}
+      </div>
     </div>
   )
 }

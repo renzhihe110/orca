@@ -199,9 +199,22 @@
     var(--tab-inactive, transparent)
   );
   --color-pill-active-bg: var(--tab-active);
+  /* Workspace pills use a soft fill and a cool hairline within the existing tab geometry. */
   --color-workspace-tab-active-bg: var(
     --workspace-tab-active-bg,
-    color-mix(in srgb, var(--ring) 10%, var(--tab-active))
+    color-mix(in srgb, var(--ring) var(--tab-contrast-mix), var(--background))
+  );
+  --color-workspace-tab-active-border: color-mix(in srgb, var(--ring) 20%, var(--border));
+  --color-workspace-tab-inactive-bg: var(--tab-inactive, var(--muted));
+  --color-workspace-tab-inactive-border: color-mix(
+    in srgb,
+    var(--tab-inactive-foreground, var(--muted-foreground)) 20%,
+    var(--border)
+  );
+  --color-workspace-tab-hover-bg: color-mix(
+    in srgb,
+    var(--foreground) var(--pill-hover-mix),
+    var(--tab-inactive, var(--muted))
   );
   --color-pill-active-bg-unfocused-group: color-mix(
     in srgb,
@@ -1861,6 +1874,14 @@ body[data-modal-overlay-open]
   position: relative;
 }
 
+[data-tab-group-strip-id][data-focused-split-header] {
+  border-bottom-color: color-mix(
+    in srgb,
+    var(--s4-blue, var(--callout-note)) 65%,
+    var(--sidebar-border)
+  );
+}
+
 /* Like .tab-group-canvas: the creation stand-in sits on the pane surface so the swap to the created workspace does not flash. */
 [data-shell-card] [data-creation-surface] {
   background-color: var(--tab-active-base);
@@ -3396,8 +3417,20 @@ html.native-shell .app-layout {
 }
 
 [data-compact-agent-list='true'] {
+  container: compact-agent-list / inline-size;
   margin-inline-start: -0.5rem;
   width: calc(100% + 0.5rem);
+}
+
+/* Hide row metadata before it crowds out the title or the attention label. */
+@container compact-agent-list (width < 27rem) {
+  .compact-agent-row [data-compact-agent-meta] {
+    display: none;
+  }
+
+  .compact-agent-row .compact-agent-title {
+    min-width: 0;
+  }
 }
 
 /* Indent compact agents inside the existing workspace frame instead of adding nested cards. */
@@ -3421,9 +3454,15 @@ html.native-shell .app-layout {
 [data-worktree-sidebar]
   [data-worktree-card-conversations]
   .worktree-agent-row-hover[data-workspace-agent-row][data-focused-agent-pane='true'] {
-  background-color: color-mix(in srgb, var(--worktree-sidebar-ring) 20%, var(--worktree-sidebar));
-  box-shadow: inset 3px 0 var(--worktree-sidebar-ring);
-  outline: 1px solid color-mix(in srgb, var(--worktree-sidebar-ring) 50%, transparent);
+  /* The sidebar tint recomputes its focus ring. Keep the active conversation on the app's blue. */
+  --worktree-agent-selection: var(--s4-blue, var(--callout-note));
+  background-color: color-mix(
+    in srgb,
+    var(--worktree-agent-selection) 20%,
+    var(--worktree-sidebar)
+  );
+  box-shadow: inset 3px 0 var(--worktree-agent-selection);
+  outline: 1px solid color-mix(in srgb, var(--worktree-agent-selection) 50%, transparent);
   outline-offset: -1px;
 }
 

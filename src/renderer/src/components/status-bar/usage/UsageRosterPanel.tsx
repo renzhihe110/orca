@@ -232,7 +232,7 @@ export function UsageRosterPanel({
               label: t('auto.components.status.bar.UsageRosterPanel.compact', 'Compact'),
               tooltip: t(
                 'auto.components.status.bar.UsageRosterPanel.compactTooltip',
-                'Condensed usage: one summary per provider'
+                'Show a usage summary for the focused provider'
               )
             }
           ]}
