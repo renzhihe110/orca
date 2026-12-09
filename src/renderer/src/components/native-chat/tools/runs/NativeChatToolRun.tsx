@@ -129,11 +129,8 @@ export function NativeChatToolRun({
     () => nativeChatToolRunHeader(blocks, { activeTurnIsWorking, trailing }),
     [activeTurnIsWorking, blocks, trailing]
   )
-  // Failures bring their details into view until the reader makes a disclosure choice.
-  const { open, setOpen } = useNativeChatDisclosure(
-    runKey,
-    Boolean(revealedDiff) || expandSignal || failedCallCount > 0
-  )
+  // The failure badge keeps failed calls visible in the folded summary.
+  const { open, setOpen } = useNativeChatDisclosure(runKey, Boolean(revealedDiff) || expandSignal)
   const viewedImages = useMemo(() => nativeChatToolRunViewedImages(headerBlocks), [headerBlocks])
   const hasAskCall = asks.length > 0
   const askSubject = hasAskCall ? nativeChatAskRunSubject(asks) : null
