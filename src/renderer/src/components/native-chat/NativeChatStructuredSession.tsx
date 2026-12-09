@@ -42,7 +42,6 @@ import { useNativeChatInstallSlot } from './host-access/NativeChatInstallSlot'
 import { useNativeChatComposerError } from './composer/controls/use-native-chat-composer-notice'
 import { useNativeChatProvisionalLaunch } from './host-access/use-native-chat-provisional-launch'
 import { NativeChatRowActionsProvider } from './messages/actions/NativeChatRowActionsProvider'
-import { NativeChatQueuedMessageList } from './queue/NativeChatQueuedMessageList'
 import { cancelStructuredPrompt } from './session/structured/writes/native-chat-structured-stop-controls'
 import { useNativeChatBotHome } from './NativeChatBotHomeScope'
 import { useNativeChatPaneFork } from '@/components/native-chat/messages/actions/use-native-chat-fork'
@@ -64,10 +63,6 @@ import { useNativeChatHostSendGate } from '@/components/native-chat/host-access/
 import { useStructuredAgentSessionStartFailureFacts } from '@/components/native-chat/messages/notices/use-structured-agent-session-start-failure-facts'
 import { pendingPromptsAllUnanswerableHere } from '../../../../shared/agent-session/requests/prompts/agent-session-approval-subject'
 import { NativeChatHostSetupContext } from '@/components/native-chat/host-access/native-chat-host-setup'
-import {
-  NativeChatWorkerChipHost,
-  NativeChatWorkerChipSlot
-} from './tools/tasks/dock/worker-chip-slot'
 import {
   NativeChatWorkerApprovalTimeline,
   nativeChatWorkerApprovalParty
@@ -150,7 +145,6 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   // A bot's page whose server is down keeps its last read; the recovery card stands in for the composer.
   const pageBot = useBotForWorkspace(ownerWorktreeId ?? null)
   const botServerDown = pageBot !== null && hostOutage !== null && hostOutage.kind !== 'stopped'
-  const subagents = useStructuredNativeChatSubagents({ ...activeProps, paneKey, controller })
   const composerShown =
     (prompt === null || promptsUnanswerable) && readFailure?.final !== true && !botServerDown
   // An owned prompt keeps its card; otherwise a missing program leaves the composer disabled.
@@ -216,6 +210,20 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
 
   const home = ownerWorktreeId ? { worktreeId: ownerWorktreeId, target: props.target } : null
   const bot = useNativeChatBotHome(session, controller, transport, home, hostExecution)
+  const subagents = useStructuredNativeChatSubagents({
+    ...activeProps,
+    paneKey,
+    controller,
+    composerQueue: {
+      controller: submits.queuedMessages,
+      chatWorktreeId: ownerWorktreeId ?? null,
+      agentName: agentLabel,
+      statedFailures: startFailures,
+      steerHeld: bot.stopControls.stopping || hostHeld || hostExecution.pendingSwitch !== null,
+      focusComposer,
+      editAttachTo: { terminalTabId: props.tabId, agent: activeAgent, transport }
+    }
+  })
 
   const { setup, notices } = useNativeChatStructuredPaneNotices({
     props: activeProps,
@@ -264,7 +272,6 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
             )}
             <NativeChatWorkerAutoCloseBanner pane={activeProps} />
             <NativeChatDockTranscript>
-              <NativeChatWorkerChipHost chip={subagents.chip}>
                 <NativeChatContextClearFade
                   clearing={controller.contextClear.clearing && viewState.kind !== 'error'}
                   overlay={
@@ -318,7 +325,6 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                                 runtimeContext={imageRuntimeContext}
                                 deliveryNotices={deliveryNotices}
                                 {...{ turnBot, botHome: bot.kickoff, timedRows, transport }}
-                                workerChip={<NativeChatWorkerChipSlot />}
                               />
                             )}
                           </NativeChatWorkerApprovalTimeline>
@@ -327,7 +333,6 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                     </NativeChatRowActionsProvider>
                   )}
                 </NativeChatContextClearFade>
-              </NativeChatWorkerChipHost>
             </NativeChatDockTranscript>
             <NativeChatUsageLimitActionsProvider {...usageProviderProps}>
               {subagents.dock}
@@ -372,15 +377,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                 transport,
                 submits
               )}
-              <NativeChatQueuedMessageList
-                controller={submits.queuedMessages}
-                chatWorktreeId={ownerWorktreeId ?? null}
-                agentName={agentLabel}
-                statedFailures={startFailures}
-                steerHeld={bot.stopControls.stopping || hostHeld}
-                focusComposer={focusComposer}
-                editAttachTo={{ terminalTabId: props.tabId, agent: activeAgent, transport }}
-              />
+              {subagents.chip}
               <NativeChatStructuredDockFooter
                 pane={activeProps}
                 paneKey={paneKey}

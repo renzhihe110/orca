@@ -19,6 +19,7 @@ export function NativeChatQueueHeader({
   clearCapable,
   expanded,
   listId,
+  inComposer = false,
   onToggle,
   onClearAll,
   onResume,
@@ -32,6 +33,7 @@ export function NativeChatQueueHeader({
   clearCapable: boolean
   expanded: boolean
   listId: string
+  inComposer?: boolean
   onToggle: () => void
   onClearAll: () => void
   onResume: () => void
@@ -51,12 +53,28 @@ export function NativeChatQueueHeader({
     count,
     defaultValue_one: '{{count}} queued'
   })
+  if (inComposer && !pause && !sendAll && !attentionCaption) {
+    return <div aria-hidden className="h-1" />
+  }
+  const attention = attentionCaption ? (
+    <span className="flex min-w-0 items-center gap-1 text-destructive">
+      <AlertCircle className="size-3.5 shrink-0" aria-hidden />
+      <span className="truncate" title={attentionCaption}>
+        {attentionCaption}
+      </span>
+    </span>
+  ) : null
   return (
     <div
       data-native-chat-dock-pinned
       className={cn('flex items-center gap-1 px-1.5', sendAll ? 'min-h-8 flex-wrap' : 'h-8')}
     >
-      {count === 0 ? (
+      {inComposer ? (
+        <span className="flex min-w-0 flex-1 items-center gap-1 px-1.5">
+          {pause ? <span className="shrink-0 font-medium text-foreground">{state}</span> : null}
+          {attention}
+        </span>
+      ) : count === 0 ? (
         // Only agent mail is waiting, drawn in the transcript: nothing to fold here.
         <span className="flex h-6 min-w-0 flex-1 items-center px-1.5 font-medium text-foreground">
           <span className="truncate">{state}</span>
@@ -84,12 +102,7 @@ export function NativeChatQueueHeader({
           ) : (
             <ChevronDown className="size-3 shrink-0" aria-hidden />
           )}
-          {attentionCaption ? (
-            <span className="flex min-w-0 items-center gap-1 text-destructive">
-              <AlertCircle className="size-3.5 shrink-0" aria-hidden />
-              <span className="truncate">{attentionCaption}</span>
-            </span>
-          ) : null}
+          {attention}
         </button>
       )}
       {sendAll ? (

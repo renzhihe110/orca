@@ -17,6 +17,7 @@ import { backgroundTaskRowStopId } from '../../../../../../shared/agent-status/p
 import { structuredSessionBackgroundTaskGroups } from './background-task-roster'
 import { useWorkerDockStructuralValue } from './dock/NativeChatWorkerDockFrame'
 import { WorkerDockRoster } from './dock/WorkerDockRoster'
+import type { NativeChatQueuedMessageListProps } from '../../queue/NativeChatQueuedMessageList'
 import type { WorkerDockElsewhereEntry } from '../../../../../../shared/orchestration/dock/worker-dock'
 import type { WorkerDockRowView } from './dock/WorkerDockRow'
 import type { WorkerDockExpandedDetail } from './dock/worker-dock-open'
@@ -93,6 +94,7 @@ export function NativeChatBackgroundTasksStatus(liveProps: {
   /** Work running in chats this chat handed work to (read-only rows). */
   elsewhere?: readonly WorkerDockElsewhereEntry[]
   onOpenElsewhere?: (entry: WorkerDockElsewhereEntry, opener: HTMLElement) => void
+  composerQueue?: NativeChatQueuedMessageListProps
 }): React.JSX.Element {
   const t = useTranslate()
   const props = useWorkerDockStructuralValue(liveProps)
@@ -167,7 +169,7 @@ export function NativeChatBackgroundTasksStatus(liveProps: {
               agentChildRowDetailText(row, Date.now()),
             model: row.model ?? null,
             state,
-            changedAt: view?.settledAt ?? row.firstObservedAt ?? null,
+            changedAt: view?.settledAt ?? (row.firstObservedAt || null),
             startedAt: row.firstObservedAt || null,
             reason:
               state === 'failed' || state === 'unexpected' ? (view?.lastMessage ?? null) : null,
@@ -212,6 +214,7 @@ export function NativeChatBackgroundTasksStatus(liveProps: {
       expanded={liveProps.expanded}
       onExpandedChange={liveProps.onExpandedChange}
       expandedDetail={liveProps.expandedWorkerDetail}
+      composerQueue={liveProps.composerQueue}
       pending={
         new Set([
           ...props.stoppingTaskIds,

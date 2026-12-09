@@ -12,9 +12,12 @@ export function useWorkerDockGestureHeld(): boolean {
  *  it (the crew strip, a failed Stop's alert) takes its ordinary room. */
 export function NativeChatWorkerDockFrame({
   overlay = false,
+  keepMounted = false,
   children
 }: {
   overlay?: boolean
+  /** Preserve the composer's queue live region while the dock has no visible work. */
+  keepMounted?: boolean
   children: ReactNode
 }) {
   const [held, setHeld] = useState(false)
@@ -51,7 +54,10 @@ export function NativeChatWorkerDockFrame({
         data-native-chat-worker-dock=""
         // Capped like the message box: its content, not its padding, is the chat's column width.
         className={cn(
-          'relative mx-auto w-full max-w-[calc(var(--chat-content-max-width)+var(--spacing)*6)] shrink-0 px-3 sm:max-w-[calc(var(--chat-content-max-width)+var(--spacing)*8)] sm:px-4 [&:not(:has([data-native-chat-background-tasks],[data-native-chat-worker-approvals]))]:hidden',
+          'relative mx-auto w-full max-w-[calc(var(--chat-content-max-width)+var(--spacing)*6)] shrink-0 px-3 sm:max-w-[calc(var(--chat-content-max-width)+var(--spacing)*8)] sm:px-4',
+          keepMounted
+            ? '[&:not(:has([data-native-chat-background-tasks],[data-worker-dock-action-failure]))]:pt-0'
+            : '[&:not(:has([data-native-chat-background-tasks],[data-native-chat-worker-approvals],[data-worker-dock-action-failure]))]:hidden',
           overlay ? 'z-20' : 'pt-2'
         )}
         onPointerDownCapture={(event) => {

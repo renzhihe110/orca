@@ -122,7 +122,12 @@ export function WorkerDockFailureStrip({
     }
   }, [focusHandoff])
   return (
-    <div ref={root} role="alert" className="px-4 py-1 text-xs text-muted-foreground">
+    <div
+      ref={root}
+      data-worker-dock-action-failure=""
+      role="alert"
+      className="px-4 py-1 text-xs text-muted-foreground"
+    >
       {/* Space before the buttons, so a focused button's ring clears the message. */}
       <span className="mr-1.5">{failure.message}</span>
       {failure.retry ? (

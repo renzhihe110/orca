@@ -1,5 +1,5 @@
 import React, { useId } from 'react'
-import { RefreshCw } from 'lucide-react'
+import { ChevronDown, RefreshCw } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import {
   DropdownMenu,
@@ -8,6 +8,10 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { useAppStore } from '@/store'
+import { selectFocusedTab } from '@/lib/focused-chat-workers'
+import { getFocusedAgentPaneKeyForWorktree } from '@/components/sidebar/workspace-card/activity/focused-agent-row-highlight'
+import { hasUsageData } from '../../../../shared/agent-usage/display/usage-provider-windows'
 import { UsageRosterPanel } from './usage/UsageRosterPanel'
 import { STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS } from './composition/status-bar-context-menu-policy'
 import { StatusBarUsageEmptyCta } from './usage/StatusBarUsageEmptyCta'
@@ -34,6 +38,8 @@ import { useUsageRowWidths } from './composition/use-usage-row-widths'
 import { UsageUnitLabel, usageChipShowsPercentage } from './usage/usage-unit-label'
 import type { useStatusBarController } from './composition/use-status-bar-controller'
 import { isOwnerNotSetUpPlaceholder } from './usage/owner-usage-rate-limits'
+import { formatUsageChipTitle } from './usage/usage-chip-title'
+import { getStatusBarUsageSections } from './composition/status-bar-usage-sections'
 
 type StatusBarController = NonNullable<ReturnType<typeof useStatusBarController>>
 
@@ -45,6 +51,15 @@ export function StatusBarUsageArea({
 }): React.JSX.Element {
   const t = useTranslate()
   const [usageAreaRef, usageWidths] = useUsageRowWidths()
+  const activeProvider = useAppStore((state) => {
+    const worktreeId = state.activeWorktreeId
+    const tab = selectFocusedTab(state, worktreeId)
+    if (tab?.contentType === 'agent-session') {
+      return tab.agentSessionAgent
+    }
+    const pane = worktreeId ? getFocusedAgentPaneKeyForWorktree(state, worktreeId) : null
+    return pane ? state.agentStatusByPaneKey.get(pane)?.agentType : undefined
+  })
   const {
     anyFetching,
     anyVisible,
@@ -97,12 +112,26 @@ export function StatusBarUsageArea({
     .join('. ')
   // Why the setting, not usageMode: the measured gap and label must not depend on the layout choice.
   const compactBar = statusBarUsageMode === 'compact'
+  const headlineProvider = compactBar
+    ? (rosterProviders.find((p) => p.provider === activeProvider) ??
+      rosterProviders.find((p) => p.status !== 'unavailable' && hasUsageData(p)) ??
+      rosterProviders[0])
+    : undefined
+  const headlineDescription = headlineProvider
+    ? getUsageChipDescription(headlineProvider, t) ||
+      formatUsageChipTitle(
+        headlineProvider,
+        getStatusBarUsageSections(headlineProvider, 'compact', t)[0],
+        usagePercentageDisplay,
+        t
+      )
+    : undefined
 
   // Why: usage gives way first, but keeps enough width to stay clickable; its popover holds
   // every provider. Its form is chosen from widths measured off-layout (see useUsageRowWidths).
   return (
     <div
-      ref={usageAreaRef}
+      ref={compactBar ? undefined : usageAreaRef}
       data-usage-area=""
       className={cn(
         'relative flex flex-1 items-center overflow-clip [overflow-clip-margin:3px] text-[11px]',
@@ -127,18 +156,37 @@ export function StatusBarUsageArea({
                   data-usage-trigger=""
                   className={cn(
                     'inline-flex items-center rounded px-1 py-0.5',
-                    compactBar ? 'gap-3.5' : 'gap-3'
+                    compactBar ? 'gap-1' : 'gap-3'
                   )}
                   aria-label={t('auto.components.status.bar.UsageRosterPanel.title', 'Usage')}
-                  aria-describedby={alertDescription ? alertDescriptionId : undefined}
-                  title={remoteOwner?.label}
+                  aria-describedby={
+                    headlineDescription || alertDescription ? alertDescriptionId : undefined
+                  }
+                  title={
+                    [headlineDescription, remoteOwner?.label].filter(Boolean).join('\n') ||
+                    undefined
+                  }
                 >
-                  {alertDescription ? (
+                  {headlineDescription || alertDescription ? (
                     <span id={alertDescriptionId} className="sr-only">
-                      {alertDescription}
+                      {compactBar ? headlineDescription : alertDescription}
                     </span>
                   ) : null}
-                  {showUnitLabel ? <UsageUnitLabel display={usagePercentageDisplay} /> : null}
+                  {headlineProvider ? (
+                    <>
+                      <ChevronDown aria-hidden className="size-3 shrink-0" />
+                      <ClippedRowProviderSegment
+                        p={headlineProvider}
+                        compact
+                        namedHeadline
+                        display={usagePercentageDisplay}
+                        mode="compact"
+                        hostLabel={remoteOwner?.label}
+                      />
+                    </>
+                  ) : (
+                    <>
+                                        {showUnitLabel ? <UsageUnitLabel display={usagePercentageDisplay} /> : null}
                   {/* A picked machine with no usage still needs something to click. */}
                   {rosterProviders.length === 0 ? (
                     <span className="text-muted-foreground">
@@ -164,6 +212,8 @@ export function StatusBarUsageArea({
                       hostLabel={remoteOwner?.label}
                     />
                   ) : null}
+</>
+                  )}
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent
@@ -289,7 +339,7 @@ export function StatusBarUsageArea({
           </Tooltip>
         )}
       </div>
-      {hasVisibleUsageMeters ? (
+      {hasVisibleUsageMeters && !compactBar ? (
         // Why: every chip in every form, never shown and never changed by the layout choice.
         <div
           aria-hidden="true"
