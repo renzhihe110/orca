@@ -393,13 +393,6 @@ html.dark
   border-inline-start: 1px solid var(--worktree-sidebar-border);
 }
 
-[data-worktree-sidebar]
-  [data-worktree-card-conversations]
-  .worktree-agent-row-hover[data-workspace-agent-row][data-focused-agent-pane='true'] {
-  background-color: color-mix(in srgb, var(--primary) 12%, var(--worktree-sidebar));
-  box-shadow: inset 2px 0 var(--s4-blue);
-}
-
 :where(
   [data-file-explorer-row][data-selected='true'],
   [data-workspace-agent-row][data-current='true']

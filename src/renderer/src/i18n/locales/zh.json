@@ -24454,6 +24454,10 @@
         "installLockWaitHolderGone": "此发行版中的另一个 Orca 安装已停止。Orca 将在几秒内接管"
       }
     },
+    "agentRow": {
+      "needsInput": "待输入",
+      "unread": "未读"
+    },
     "agentSummary": {
       "state": {
         "waiting": "等待中",

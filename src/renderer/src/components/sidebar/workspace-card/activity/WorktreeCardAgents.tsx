@@ -330,6 +330,7 @@ const AgentBranch = React.memo(function AgentBranch({
           {...common}
           onDismiss={context.onDismiss}
           stateDotSize="sm"
+          showAttentionHighlight
           hideExpand
           hideLineageConnectors
         />
