@@ -409,6 +409,7 @@ const AgentBranch = React.memo(function AgentBranch({
               : archive.dismissAs
           }
           stateDotSize="sm"
+          showAttentionHighlight
           hideExpand
           hideLineageConnectors
         />

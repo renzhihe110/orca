@@ -27499,6 +27499,10 @@
         "action": "移到一旁并连接"
       }
     },
+    "agentRow": {
+      "needsInput": "待输入",
+      "unread": "未读"
+    },
     "agentSummary": {
       "state": {
         "waiting": "等待中",

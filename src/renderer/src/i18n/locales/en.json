@@ -242,6 +242,10 @@
         "action": "Set aside and connect"
       }
     },
+    "agentRow": {
+      "needsInput": "Needs input",
+      "unread": "Unread"
+    },
     "agentSummary": {
       "state": {
         "waiting": "waiting",
