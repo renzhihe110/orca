@@ -2086,6 +2086,7 @@ body[data-modal-overlay-open]
 /* A personal wallpaper spans the shell. Tint only surface fills, so text, badges and active rows keep their contrast. */
 :root[data-app-wallpaper] {
   --orca-chat-backdrop-min-opacity: 0.25;
+  --orca-wallpaper-input-opacity: 75%;
 }
 
 :root[data-app-wallpaper] .app-shell-frame[data-shell-card] {
@@ -2116,6 +2117,23 @@ body[data-modal-overlay-open]
 
 :root[data-app-wallpaper] :is([data-right-sidebar-panel-card], [data-settings-card]) {
   background-color: color-mix(in srgb, var(--background) 25%, transparent);
+}
+
+/* Keep the typing surfaces more opaque than the wallpaper-backed panes. */
+:root[data-app-wallpaper] [data-s4-control='chat-composer'] {
+  background-color: color-mix(
+    in srgb,
+    var(--chat-canvas, var(--background)) var(--orca-wallpaper-input-opacity),
+    transparent
+  );
+}
+
+:root[data-app-wallpaper] [data-source-control-commit-message] {
+  background-color: color-mix(
+    in srgb,
+    var(--background) var(--orca-wallpaper-input-opacity),
+    transparent
+  );
 }
 
 :where([data-shell-card] [data-tab-group-strip-id]) [data-tab-strip-slot] {
