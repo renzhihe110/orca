@@ -11,7 +11,6 @@ import {
   NATIVE_CHAT_USER_MESSAGE_FOLDED_PX,
   nativeChatUserMessageFolds
 } from '../../../../../../shared/native-chat/transcript/folding/native-chat-user-message-fold'
-import { shownRowCount } from '../../../../../../shared/list-overflow'
 import { NATIVE_CHAT_PROSE_COLUMNS } from '../../../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import {
   createMarkdownFenceTracker,
@@ -298,7 +297,7 @@ export function estimateNativeChatRowHeight(
   }
   if (chrome.hasTurnDiff) {
     const files = chrome.turnDiffFileCount ?? 0
-    const shownFiles = shownRowCount(files, NATIVE_CHAT_TURN_DIFF_FILE_LIMIT)
+    const shownFiles = Math.min(files, NATIVE_CHAT_TURN_DIFF_FILE_LIMIT)
     height += TURN_DIFF_PX * scale * (1 + shownFiles + (shownFiles < files ? 1 : 0))
     partCount += 1
   }

@@ -127,7 +127,8 @@ export function nativeChatTurnDiffs(
   )
 }
 
-export const NATIVE_CHAT_TURN_DIFF_FILE_LIMIT = 20
+/** Default visible rows in the turn diff card and its transcript height estimate. */
+export const NATIVE_CHAT_TURN_DIFF_FILE_LIMIT = 5
 
 /** Compare recorded inputs so unrelated streaming turns do not repaint existing outcome cards. */
 export function sameNativeChatTurnDiff(

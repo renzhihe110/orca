@@ -9,12 +9,12 @@ import {
   RailItem
 } from './AppRailButton'
 
-/** The list footer's Reveal current, on the rail above the account button while the Workspaces list is in front. */
+/** The list footer's Reveal current, on the rail above the account button. */
 export function RevealCurrentRailButton({ tabStop }: { tabStop: boolean }): React.JSX.Element {
   const control = useRevealCurrentControl()
   const unavailable = control.reasonText !== null
   const buttonRef = React.useRef<HTMLButtonElement | null>(null)
-  // Leaving the Workspaces page (or closing the list) from the keyboard removes this button while it has focus;
+  // Leaving the list from the keyboard can remove this button while it has focus;
   // hand focus to the account button below it. Layout cleanup runs before the node leaves the DOM.
   React.useLayoutEffect(() => {
     const button = buttonRef.current

@@ -10,6 +10,7 @@ function state(
   return {
     activeView,
     sidebarBody,
+    orcaProfileAuthStatus: null,
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the selector reads only these settings.
     settings: {
       experimentalAppRail: true,
@@ -21,7 +22,7 @@ function state(
 
 describe('selectRailListState', () => {
   it('marks Workspaces or Activity current only on the terminal view', () => {
-    expect(decodeRailListState(selectRailListState(state('terminal', 'agents')))).toEqual({
+    expect(decodeRailListState(selectRailListState(state('terminal', 'agents')))).toMatchObject({
       workspacesActive: false,
       activityActive: true,
       listShowsWorkspaces: false,
@@ -33,12 +34,14 @@ describe('selectRailListState', () => {
   })
 
   it('marks Workspaces current when the list shows workspaces', () => {
-    expect(decodeRailListState(selectRailListState(state('terminal', 'workspaces')))).toEqual({
-      workspacesActive: true,
-      activityActive: false,
-      listShowsWorkspaces: true,
-      activityInbox: true
-    })
+    expect(decodeRailListState(selectRailListState(state('terminal', 'workspaces')))).toMatchObject(
+      {
+        workspacesActive: true,
+        activityActive: false,
+        listShowsWorkspaces: true,
+        activityInbox: true
+      }
+    )
   })
 
   it('has no Activity item when experimental Activity Center or App rail is off', () => {

@@ -1,4 +1,4 @@
-import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { callBotRpc } from '@/lib/bot-hosts'
 import { useFloatingProjectGroupHeaderDrag } from '@/components/sidebar/worktree-list/drag/use-floating-project-group-header-drag'
 import {
@@ -58,9 +58,11 @@ import { botSidebarVirtualScrollers } from './bot-sidebar-virtual-scroll'
 /** Lists bots from this computer and paired servers in the sidebar. */
 export function SidebarBotsSection({
   onOpenBot,
+  onRevealReady,
   reorderable = false
 }: {
   onOpenBot: () => void
+  onRevealReady?: () => void
   reorderable?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
@@ -214,6 +216,7 @@ export function SidebarBotsSection({
   })
   const listShown = !collapsed && entries.length > 0
   const reveal = useBotsSidebarReveal(listRef, listShown, savedEntries, search.endForReveal)
+  useEffect(() => onRevealReady?.(), [onRevealReady])
   const handleRenameFromPreview = useCallback(
     (entryKey: string) => {
       setPendingRenameKey(entryKey)

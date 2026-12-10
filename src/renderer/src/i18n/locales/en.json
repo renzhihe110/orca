@@ -22538,6 +22538,7 @@
         "changedFiles_one": "{{count}} changed file",
         "changedFiles_other": "{{count}} changed files",
         "showMoreFiles": "Show {{count}} more",
+        "showLess": "Show less",
         "hide": "Hide",
         "hidden": "Orca won't show turn diffs anymore",
         "showDiff": "Show diff: {{path}}",
