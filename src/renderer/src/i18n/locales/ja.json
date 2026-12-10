@@ -2719,7 +2719,6 @@
     "activityWaitingSuffix": "未読のアクティビティあり"
   },
   "worktreeJumpPalette": {
-    "noMatches": "一致なし",
     "matchLabel": {
       "comment": "コメント",
       "issue": "Issue",

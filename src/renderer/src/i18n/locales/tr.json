@@ -4021,7 +4021,6 @@
     "activityWaitingSuffix": "bekleyen etkinlik var"
   },
   "worktreeJumpPalette": {
-    "noMatches": "Eşleşme yok",
     "goToWebsite": "{{value0}} adresine git",
     "openWebsiteInNewTab": "Yeni tarayıcı sekmesinde aç",
     "websiteBadge": "Web sitesi",

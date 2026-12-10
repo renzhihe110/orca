@@ -239,7 +239,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
       chatWorktreeId: ownerWorktreeId ?? null,
       agentName: agentLabel,
       statedFailures: startFailures,
-      steerHeld: bot.stopControls.stopping || hostHeld,
+      steerHeld: bot.stopControls.stopping || hostHeld || Boolean(harnessSwitch?.pendingSwitch),
       hideSwitchBadge: hidePreWorkSwitchUi,
       retrySwitches: staged ? staged.agent !== activeAgent : undefined,
       focusComposer,
