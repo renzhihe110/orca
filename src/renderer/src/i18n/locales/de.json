@@ -3516,7 +3516,6 @@
     "activityWaitingSuffix": "ausstehende Aktivität"
   },
   "worktreeJumpPalette": {
-    "noMatches": "Keine Treffer",
     "goToWebsite": "{{value0}} aufrufen",
     "openWebsiteInNewTab": "In neuem Browser-Tab öffnen",
     "websiteBadge": "Website",
