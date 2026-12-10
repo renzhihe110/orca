@@ -1,4 +1,5 @@
-import { ChevronRight, FileDiff } from 'lucide-react'
+import { useId } from 'react'
+import { ChevronDown, ChevronRight, FileDiff } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
@@ -19,13 +20,13 @@ import {
 import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-disclosure-store'
 import { nativeChatTimelineChevronStateClass } from '../../messages/events/native-chat-timeline-row'
 import { nativeChatEditFileBaseName } from '../../../../../../shared/native-chat/tools/native-chat-edit-model'
-import { NATIVE_CHAT_TURN_DIFF_SHOWN_FILES } from '../../viewport/virtualization/native-chat-row-height-estimate'
+
 import {
+  NATIVE_CHAT_TURN_DIFF_FILE_LIMIT,
   nativeChatTurnDiffEditFile,
   type NativeChatTurnDiff,
   type NativeChatTurnDiffFile
 } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
-import { visibleWithOverflow } from '../../../../../../shared/list-overflow'
 
 function TurnDiffFilePatches({ file }: { file: NativeChatTurnDiffFile }): React.JSX.Element {
   return (
@@ -65,7 +66,7 @@ function TurnDiffFileRow({
     path: file.path
   })
   return (
-    <div>
+    <li>
       <div
         data-native-chat-changed-file={file.path}
         className="group/timeline-row flex min-w-0 items-center gap-1"
@@ -110,7 +111,7 @@ function TurnDiffFileRow({
       <NativeChatExpandable open={open}>
         <TurnDiffFilePatches file={file} />
       </NativeChatExpandable>
-    </div>
+    </li>
   )
 }
 
@@ -120,14 +121,14 @@ export function NativeChatTurnDiffRollup({
   diff: NativeChatTurnDiff
 }): React.JSX.Element {
   const t = useTranslate()
+  const listId = useId()
   const { open: showAll, setOpen: setShowAll } = useNativeChatDisclosure(
     `turn-diff-files:${diff.files[0]?.edits[0]?.target.messageId}`,
     false
   )
-  const { visible: files, hiddenCount: remaining } = visibleWithOverflow(
-    diff.files,
-    showAll ? diff.files.length : NATIVE_CHAT_TURN_DIFF_SHOWN_FILES
-  )
+  // The collapsed card shows five rows even when only one file remains.
+  const remaining = diff.files.length - NATIVE_CHAT_TURN_DIFF_FILE_LIMIT
+  const files = showAll ? diff.files : diff.files.slice(0, NATIVE_CHAT_TURN_DIFF_FILE_LIMIT)
   const hideButton = (
     <NativeChatCardHideButton
       updates={{ nativeChatTurnDiffSummary: false }}
@@ -163,7 +164,7 @@ export function NativeChatTurnDiffRollup({
           {hideButton}
         </div>
       )}
-      <div className="space-y-0.5">
+      <ul id={listId} className="space-y-0.5">
         {files.map((file) => (
           <TurnDiffFileRow
             key={file.path}
@@ -171,14 +172,27 @@ export function NativeChatTurnDiffRollup({
             hideButton={single ? hideButton : undefined}
           />
         ))}
-        {remaining > 0 ? (
-          <Button variant="ghost" size="xs" onClick={() => setShowAll(true)}>
-            {t('components.native-chat.turnDiff.showMoreFiles', 'Show {{count}} more', {
-              count: remaining
-            })}
+      </ul>
+      {remaining > 0 ? (
+        <div className="mt-1 text-chat-foreground">
+          <Button
+            type="button"
+            variant="disclosure"
+            size="xs"
+            className="w-full"
+            aria-controls={listId}
+            aria-expanded={showAll}
+            onClick={() => setShowAll(!showAll)}
+          >
+            <ChevronDown aria-hidden className={showAll ? 'size-3.5 rotate-180' : 'size-3.5'} />
+            {showAll
+              ? t('components.native-chat.turnDiff.showLess', 'Show less')
+              : t('components.native-chat.turnDiff.showMoreFiles', 'Show {{count}} more', {
+                  count: remaining
+                })}
           </Button>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
     </div>
   )
 }

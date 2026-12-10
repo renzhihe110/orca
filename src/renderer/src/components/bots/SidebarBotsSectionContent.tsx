@@ -64,6 +64,7 @@ export function SidebarBotsSectionContent({
   startWithFolder = false,
   sidebarOpen = true,
   onOpenBot,
+  onRevealReady,
   reorderable = false,
   standalone = false,
   windowScoped = false,
@@ -178,6 +179,7 @@ export function SidebarBotsSectionContent({
     focusRequest?.entryId,
     cancelRename
   )
+  React.useEffect(() => onRevealReady?.(), [onRevealReady])
   const toggleBots = (): void => {
     if (!collapsed) {
       pending.cancelBotsReveal()

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo } from 'react'
 import { useAppStore } from '@/store/index'
-import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import SidebarHeader from './chrome/SidebarHeader'
 import SidebarNav from './chrome/SidebarNav'
@@ -46,11 +46,12 @@ import { SidebarContentViewport } from './SidebarContentViewport'
 import { SidebarSectionDragArea } from './SidebarSectionDragOverlay'
 import { PROJECTS_SECTION_GROUP_KEY } from '../../../../shared/sidebar-list/sections/group-keys'
 import { sidebarSectionVisibility } from './sidebar-section-visibility'
-import { selectBotsEnabled } from '@/lib/bots-enabled'
 import { selectActivityInboxEnabled } from '@/lib/activity-center-enabled'
 import { WorktreeCardsIntroNotice } from './workspace-card/template/WorktreeCardsIntroNotice'
 import {
   selectRailPageHidesWorkspaceList,
+  selectSidebarListBody,
+  selectSidebarShowsBots,
   selectWorkspaceListOpen,
   WORKSPACE_LIST_REGION_ID
 } from '@/components/app-rail/app-rail-layout'
@@ -87,10 +88,10 @@ function Sidebar({
   const tabWindow = isTabWindow()
   const workspaceScoped = isSingleWorkspaceWindow()
   const setScoped = projectScoped || botScoped || workspaceScoped
-  const sidebarBody = useAppStoreKey('sidebarBody', (s) =>
-    setScoped ? 'workspaces' : (s ?? 'workspaces')
-  )
+  const sidebarBody = useAppStore((s) => (setScoped ? 'workspaces' : selectSidebarListBody(s)))
   const showAgentDashboard = !setScoped && settings?.experimentalAgentDashboardPopout === true
+  const botsVisible = useAppStore((s) => !setScoped && selectSidebarShowsBots(s))
+  const separateBots = sidebarBody === 'bots'
   // Frozen per profile at first load: new profiles get no Workspace board entry point at all.
   const workspaceBoardAvailable = isWorkspaceBoardAvailable(settings)
   // With the experimental Activity Center and app rail on, Activity is an inbox opened from the rail; it mounts only while open.
@@ -135,10 +136,10 @@ function Sidebar({
   }, [repoCount, startupWorktreeRefreshCompleted, fetchAllWorktrees])
 
   useEffect(() => {
-    if (!sidebarOpen && workspaceBoardRenderedOpen) {
+    if ((!sidebarOpen && workspaceBoardRenderedOpen) || separateBots) {
       closeWorkspaceBoard()
     }
-  }, [closeWorkspaceBoard, sidebarOpen, workspaceBoardRenderedOpen])
+  }, [closeWorkspaceBoard, sidebarOpen, workspaceBoardRenderedOpen, separateBots])
 
   useEffect(() => {
     if (!showAgentDashboard && agentDashboardDrawerOpen) {
@@ -151,17 +152,16 @@ function Sidebar({
   const drawerCoversSeam =
     workspaceBoardRenderedOpen || (showAgentDashboard && agentDashboardDrawerOpen)
 
-  useWorkspaceRevealBodyRedirect(sidebarOpen && sidebarBody === 'agents')
+  const replayBotsReveal = useWorkspaceRevealBodyRedirect(sidebarOpen ? sidebarBody : null)
   const sidebarProjectsFirst = useAppStoreKey('sidebarProjectsFirst')
   const sidebarThreadsPosition = useAppStoreKey('sidebarThreadsPosition')
   const sectionOrder = sidebarSectionOrder({ sidebarProjectsFirst, sidebarThreadsPosition })
-  const botsEnabled = useAppStoreFields(['settings', 'orcaProfileAuthStatus'], selectBotsEnabled)
-  const sectionsVisible = sidebarSectionVisibility(settings, botsEnabled)
+  const sectionsVisible = sidebarSectionVisibility(settings, botsVisible)
   const mainList = !setScoped && sidebarBody !== 'agents'
   const botsShown = mainList && sectionsVisible.bots
   const threadsEnabled = !setScoped && sectionsVisible.threads
-  const threadsShown = mainList && sectionsVisible.threads
-  const projectsHidden = mainList && !sectionsVisible.projects
+  const threadsShown = mainList && !separateBots && sectionsVisible.threads
+  const projectsHidden = separateBots || (mainList && !sectionsVisible.projects)
   const projectsCollapsed = useAppStoreKey(
     'collapsedGroups',
     (groups) => projectsHidden || (botsShown && groups.has(PROJECTS_SECTION_GROUP_KEY))
@@ -191,6 +191,7 @@ function Sidebar({
             sidebarOpen={sidebarOpen}
             fallback={<LoadingMarker active={sidebarOpen} />}
             onOpenBot={closeWorkspaceBoard}
+            onRevealReady={replayBotsReveal}
             reorderable={!botsOnly}
             standalone={botsOnly}
           />
@@ -356,9 +357,11 @@ function Sidebar({
                           }
                         />
                       )}
-                      {sectionOrder.map((section) =>
-                        rowsMounted || section === 'threads' ? sections[section] : null
-                      )}
+                      {separateBots
+                        ? botsSection
+                        : sectionOrder.map((section) =>
+                            rowsMounted || section === 'threads' ? sections[section] : null
+                          )}
                     </>
                   )}
                 </SidebarContentViewport>

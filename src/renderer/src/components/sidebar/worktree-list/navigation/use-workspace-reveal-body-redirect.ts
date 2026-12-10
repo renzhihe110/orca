@@ -1,3 +1,5 @@
+import { selectBotsRailVisible, selectSidebarListBody } from '@/components/app-rail/app-rail-layout'
+import type { UISlice } from '@/store/slices/ui/ui-slice-contract'
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { readSidebarRevealTarget } from '@/components/sidebar/sidebar-reveal-target-state'
 import {
@@ -31,9 +33,9 @@ type HeldRequest = {
   targetKey: string | null
 }
 
-/** Projects waits for its listener. Agents redirects both sections to the workspaces body. */
+/** Projects waits for its listener. Redirects wait for the selected body to mount. */
 export function useHeldWorkspaceRevealRequest(
-  owner: 'projects' | 'agents' | null,
+  owner: 'projects' | 'redirect' | null,
   readTarget = readSidebarRevealTarget
 ): () => void {
   const pending = useRef<HeldRequest | null>(null)
@@ -79,11 +81,17 @@ export function useHeldWorkspaceRevealRequest(
       if (owner === 'projects' && target && target.section !== 'projects') {
         return
       }
+      if (owner === 'redirect') {
+        const state = useAppStore.getState()
+        const body =
+          target?.section === 'bots' && selectBotsRailVisible(state) ? 'bots' : 'workspaces'
+        if (body === selectSidebarListBody(state) || detail?.highlight === false) {
+          return
+        }
+        appStoreActions.setSidebarBody(body)
+      }
       captured = readRequests()
       pending.current = { detail, targetKey: target && sidebarRevealTargetKey(target) }
-      if (owner === 'agents') {
-        appStoreActions.setSidebarBody('workspaces')
-      }
       if (detail && 'beginRename' in detail && detail.beginRename) {
         stopRename = watchHeldRename(cancel)
       }
@@ -115,14 +123,14 @@ export function useHeldWorkspaceRevealRequest(
       unsubscribe()
       stopRename?.()
       window.removeEventListener(SCROLL_TO_CURRENT_WORKSPACE_REVEAL_REQUEST_EVENT, onRequest)
-      if (owner === 'projects') {
-        pending.current = null
-      }
+      pending.current = null
     }
   }, [owner, readTarget])
 
   return useCallback(() => {
-    listening.current = false
+    if (owner === 'projects') {
+      listening.current = false
+    }
     const request = pending.current
     pending.current = null
     if (
@@ -134,14 +142,15 @@ export function useHeldWorkspaceRevealRequest(
     window.dispatchEvent(
       new CustomEvent(SCROLL_TO_CURRENT_WORKSPACE_REVEAL_REQUEST_EVENT, { detail: request.detail })
     )
-  }, [readTarget])
+  }, [owner, readTarget])
 }
 
-export function useWorkspaceRevealBodyRedirect(agentsBodyShowing: boolean): void {
-  const release = useHeldWorkspaceRevealRequest(agentsBodyShowing ? 'agents' : null)
+export function useWorkspaceRevealBodyRedirect(body: UISlice['sidebarBody'] | null): () => void {
+  const release = useHeldWorkspaceRevealRequest(body ? 'redirect' : null)
   useEffect(() => {
-    if (!agentsBodyShowing) {
+    if (body === 'workspaces') {
       release()
     }
-  }, [agentsBodyShowing, release])
+  }, [body, release])
+  return release
 }

@@ -5,6 +5,10 @@ import {
   selectBotsListed,
   sidebarSectionVisibility
 } from '@/components/sidebar/sidebar-section-visibility'
+import {
+  selectSidebarShowsBots,
+  selectWorkspaceListOpen
+} from '@/components/app-rail/app-rail-layout'
 import { botSidebarVirtualScrollers } from './bot-sidebar-virtual-scroll'
 import { botSidebarHostShown } from '../../../../shared/bots/bot-sidebar-host-filter'
 import { isSharedBotHost } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
@@ -124,7 +128,7 @@ export function revealBotSidebarRow({
 }
 
 function botsFolded(state: ReturnType<typeof useAppStore.getState>): boolean {
-  if (!state.collapsedGroups.has(BOTS_GROUP_KEY)) {
+  if (state.sidebarBody === 'bots' || !state.collapsedGroups.has(BOTS_GROUP_KEY)) {
     return false
   }
   const { projects, threads } = sidebarSectionVisibility(state.settings, selectBotsListed(state))
@@ -145,10 +149,9 @@ export function setBotSidebarSearchHasQuery(hasQuery: boolean): void {
 export function canRevealBotSidebarEntry(entry: RevealableEntry): boolean {
   const state = useAppStore.getState()
   return (
-    state.sidebarOpen &&
+    selectWorkspaceListOpen(state) &&
     !botsFolded(state) &&
-    (state.sidebarBody ?? 'workspaces') !== 'agents' &&
-    selectBotsListed(state) &&
+    selectSidebarShowsBots(state) &&
     !(entry.kind === 'bot' && entry.paused && state.botSidebarView.hidePausedBots) &&
     !(
       entry.kind === 'bot' &&
