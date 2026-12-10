@@ -211,6 +211,8 @@ export default function TabGroupPanel({
   )
   const attachEditorFileDropOwner = useEditorGroupFileDropOwner({ worktreeId, groupId })
   const backdropActive = useWindowBackdropActive()
+  const activeTabIsEditor =
+    activeTabContentType && toVisibleTabType(activeTabContentType) === 'editor'
   // Why: per-group anchor-name lets the worktree-level overlay position panes without remounting live surfaces.
   const bodyAnchorName = tabGroupBodyAnchorName(groupId)
   // Why: memoize so a fresh style object each render doesn't break downstream memoization keyed on referential equality.
@@ -285,14 +287,14 @@ export default function TabGroupPanel({
             ? ''
             : undefined
         }
+        data-editor-tab-body={activeTabIsEditor ? '' : undefined}
         data-worktree-id={worktreeId}
         className="relative isolate flex-1 min-h-0 overflow-hidden"
         style={bodyAnchorStyle}
       >
         {activeTabId &&
           activeTabEntityId &&
-          activeTabContentType &&
-          toVisibleTabType(activeTabContentType) === 'editor' && (
+          activeTabIsEditor && (
             <TabGroupEditorSlot
               worktreeId={worktreeId}
               activeFileId={activeTabEntityId}
