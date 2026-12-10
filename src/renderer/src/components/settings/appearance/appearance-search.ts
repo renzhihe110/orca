@@ -19,6 +19,7 @@ import {
   getThemeEntries,
   getThemeSlotSearchEntries
 } from './appearance-theme-slot-search'
+import { getWallpaperEntry } from './appearance-wallpaper-search'
 
 export { getThemeEntries }
 
@@ -291,6 +292,7 @@ export function getAppearancePaneSearchEntries(
     ...getThemeEntries(),
     ...Object.values(getThemeSlotSearchEntries()),
     ...(options.showPluginIconTheme ? [getPluginIconThemeSearchEntry()] : []),
+    getWallpaperEntry(),
     ...getCodeEditorThemeEntries(),
     ...(SHOW_UI_LANGUAGE_SETTING ? getLanguageEntries() : []),
     ...getTypographyEntries(),

@@ -5,7 +5,7 @@ import { applyCodeFontSmoothing } from '@/lib/editor/appearance/code-font-smooth
 import { applyMarkdownCodeFontFamily } from '@/lib/editor/appearance/markdown-code-font'
 import { useSplitDividerSetting } from '@/hooks/theme/use-split-divider-setting'
 import { rebuildAllTerminalWebglRenderers } from '@/lib/pane-manager/pane-manager-registry'
-import { applyThemeBackground } from './theme-background'
+import { applyThemeBackground, setThemeBackgroundOpacity } from './theme-background'
 import { syncRootCssNumber } from './root-css-number'
 import { syncThemeBackgroundVideo } from './theme-background-video'
 import { usePrefersReducedMotion } from '../../hooks/theme/usePrefersReducedMotion'
@@ -32,6 +32,8 @@ import { usePluginFontRegistration } from '../../store/plugins/appearance/plugin
 import { scheduleRuntimeGraphSync } from '../../runtime/sync-runtime-graph/graph-sync-scheduler'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { useReduceVisualEffects } from '@/hooks/theme/use-reduce-visual-effects'
+import { useMediaQuery } from '@/hooks/use-media-query'
+import { loadAppWallpaper, useAppWallpaper } from '../../store/appearance/app-wallpaper'
 
 export function useDocumentAppearance(): void {
   const {
@@ -66,6 +68,11 @@ export function useDocumentAppearance(): void {
     'settings',
     (settings) => settings?.terminalBackgroundOpacity ?? 1
   )
+  const forcedColors = useMediaQuery('(forced-colors: active)')
+  const wallpaper = useAppWallpaper((s) => (reduceEffects || forcedColors ? null : s.image))
+  useEffect(() => {
+    void loadAppWallpaper()
+  }, [])
   useEffect(() => {
     syncRootCssNumber('--orca-window-surface-opacity', surfaceOpacity, 1)
   }, [surfaceOpacity])
@@ -126,12 +133,39 @@ export function useDocumentAppearance(): void {
 
   // Why gated: the image only shows through translucent terminals and chats, so otherwise it would
   // cost decode and switch terminals to transparent rendering for nothing.
-  const paintsBackground = surfaceOpacity < 1 && !reduceEffects
+  const paintsBackground = !wallpaper && surfaceOpacity < 1 && !reduceEffects
   useEffect(() => {
-    if (pluginThemesLoaded) {
-      applyThemeBackground(paintsBackground ? themeBackground : null, surfaceOpacity)
+    const root = document.documentElement
+    const hadWallpaper = root.hasAttribute('data-app-wallpaper')
+    root.toggleAttribute('data-app-wallpaper', wallpaper !== null)
+    if (wallpaper) {
+      // The static wallpaper takes precedence over the active theme's image or video.
+      const { shadeOpacity, previewShadeOpacity } = useAppWallpaper.getState()
+      applyThemeBackground(
+        { url: wallpaper.url, opacity: 1 - (previewShadeOpacity ?? shadeOpacity) / 100 },
+        0.25,
+        root
+      )
+      // Slider drags only update the paint token, without rendering the workspace again.
+      return useAppWallpaper.subscribe((state, previous) => {
+        const shade = state.previewShadeOpacity ?? state.shadeOpacity
+        if (
+          state.image === wallpaper &&
+          shade !== (previous.previewShadeOpacity ?? previous.shadeOpacity)
+        ) {
+          setThemeBackgroundOpacity(root, 1 - shade / 100)
+        }
+      })
     }
-  }, [pluginThemesLoaded, paintsBackground, surfaceOpacity, themeBackground])
+    if (pluginThemesLoaded || hadWallpaper) {
+      applyThemeBackground(
+        pluginThemesLoaded && paintsBackground ? themeBackground : null,
+        surfaceOpacity,
+        root
+      )
+    }
+    return undefined
+  }, [pluginThemesLoaded, paintsBackground, surfaceOpacity, themeBackground, wallpaper])
 
   const reduceMotion = usePrefersReducedMotion()
   const video =
