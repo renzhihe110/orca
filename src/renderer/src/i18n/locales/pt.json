@@ -1136,7 +1136,6 @@
     }
   },
   "worktreeJumpPalette": {
-    "noMatches": "Nenhum resultado",
     "matchLabel": {
       "comment": "Comentário",
       "issue": "Issue",

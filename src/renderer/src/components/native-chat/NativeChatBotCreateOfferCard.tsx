@@ -148,10 +148,9 @@ function OfferCard({
   }
   const shown = { ...offer, proposal: { ...proposal, worktrees: card.worktrees } }
   const taken = useTakenOver(created, card.worktrees)
-  const view = botCreateOfferView(shown, state, created, taken, say, (text) =>
-    botTemplateText(text, t)
-  )
-  const details = botProposalDetails(proposal, (text) => botTemplateText(text, t))
+  const translateTemplate = (text: string): string => botTemplateText(text, t)
+  const view = botCreateOfferView(shown, state, created, taken, say, translateTemplate)
+  const details = botProposalDetails(proposal, translateTemplate)
   const hasDetails = details.length > 0
   const agent =
     view.open || (view.createdBotId && proposal.agent)
@@ -375,9 +374,7 @@ function OfferCard({
               proposal.agent ? { agent: proposal.agent, launch: proposal.launch } : undefined
             }
             agentAskedBy={proposal.agent ? proposer.name : undefined}
-            origin={botCreateOfferOrigin(proposal, proposer.name, say, (text) =>
-              botTemplateText(text, t)
-            )}
+            origin={botCreateOfferOrigin(proposal, proposer.name, say, translateTemplate)}
           />
         </Suspense>
       ) : null}

@@ -2410,7 +2410,6 @@
     "activityWaitingSuffix": "活動等待中"
   },
   "worktreeJumpPalette": {
-    "noMatches": "沒有相符項目",
     "goToWebsite": "前往 {{value0}}",
     "openWebsiteInNewTab": "在新的瀏覽器分頁中開啟",
     "websiteBadge": "網站",

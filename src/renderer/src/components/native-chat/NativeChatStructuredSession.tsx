@@ -215,7 +215,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
       chatWorktreeId: ownerWorktreeId ?? null,
       agentName: agentLabel,
       statedFailures: startFailures,
-      steerHeld: bot.stopControls.stopping || hostHeld || hostExecution.pendingSwitch !== null,
+      steerHeld: bot.stopControls.stopping || hostHeld || Boolean(harnessSwitch?.pendingSwitch),
       focusComposer,
       editAttachTo: { terminalTabId: props.tabId, agent: activeAgent, transport }
     }

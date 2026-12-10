@@ -1697,7 +1697,6 @@
     "activityWaitingSuffix": "활동 대기 중"
   },
   "worktreeJumpPalette": {
-    "noMatches": "일치하는 항목 없음",
     "matchLabel": {
       "comment": "댓글",
       "issue": "이슈",

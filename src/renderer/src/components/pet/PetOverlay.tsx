@@ -21,11 +21,7 @@ import { buildSpriteAnimationCss } from './sprite-animation-css'
 
 type Sprite = NonNullable<CustomPet['sprite']>
 
-function usePetPresentation(
-  dragging: boolean,
-  dragAnimation: PetDragAnimation,
-  hovering: boolean
-) {
+function usePetPresentation(dragging: boolean, dragAnimation: PetDragAnimation, hovering: boolean) {
   const [selectBaseAnimation] = useState(() =>
     createPetBaseAnimationSelector(getAgentStatusEpochNow, AGENT_STATUS_STALE_AFTER_MS)
   )

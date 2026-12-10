@@ -181,16 +181,10 @@ function Sidebar({
   }, [repoCount, startupWorktreeRefreshCompleted, fetchAllWorktrees])
 
   useEffect(() => {
-    if (!sidebarOpen && workspaceBoardRenderedOpen) {
+    if (botsOnly || (!sidebarOpen && workspaceBoardRenderedOpen)) {
       closeWorkspaceBoard()
     }
-  }, [closeWorkspaceBoard, sidebarOpen, workspaceBoardRenderedOpen])
-
-  useEffect(() => {
-    if (botsOnly) {
-      closeWorkspaceBoard()
-    }
-  }, [botsOnly, closeWorkspaceBoard])
+  }, [botsOnly, closeWorkspaceBoard, sidebarOpen, workspaceBoardRenderedOpen])
 
   useEffect(() => {
     if (!showAgentDashboard && agentDashboardDrawerOpen) {
