@@ -18,6 +18,7 @@ import { canNavigateWorktreeHistory } from '../../app-shell/chrome/titlebar-work
 import { registerUnmountedWorkspaceCycleShortcutListener } from './unmounted-workspace-cycle-shortcut'
 import { moveActiveTabToNewWindow } from '@/lib/workspace/ownership/move-active-tab-to-new-window'
 import { isModalBackdropShown } from '@/lib/overlay-interaction/visible-overlay'
+import { isWebClientLocation } from '../../app-shell/platform/web-client-location'
 
 export function toggleQuickCommandsMenuFromShortcut(): void {
   window.dispatchEvent(new CustomEvent(TOGGLE_QUICK_COMMANDS_MENU_EVENT))
@@ -124,6 +125,19 @@ export function registerWorkspaceShortcutIpcBridge(unsubs: (() => void)[]): void
   unsubs.push(window.api.ui.onJumpToWorktreeIndex(jumpToWorktreeIndexFromShortcut))
   unsubs.push(window.api.ui.onJumpToTabIndex(jumpToTabIndexFromShortcut))
   unsubs.push(window.api.ui.onWorktreeHistoryNavigate(navigateWorktreeHistoryFromShortcut))
+
+  // Windows/Linux side buttons arrive as native app commands. Paired browsers own their mouse events.
+  if (isMac && !isWebClientLocation()) {
+    const onSideButtonUp = (event: MouseEvent): void => {
+      const direction = event.button === 3 ? 'back' : event.button === 4 ? 'forward' : null
+      if (direction && !event.defaultPrevented) {
+        event.preventDefault()
+        navigateWorktreeHistoryFromShortcut(direction)
+      }
+    }
+    window.addEventListener('mouseup', onSideButtonUp, true)
+    unsubs.push(() => window.removeEventListener('mouseup', onSideButtonUp, true))
+  }
 
   unsubs.push(window.api.ui.onMoveActiveTabToNewWindow(moveActiveTabToNewWindow))
 
