@@ -102,7 +102,7 @@
       calc(
         max(
             var(--orca-theme-background-surface-opacity, var(--orca-window-surface-opacity, 1)),
-            0.8
+            var(--orca-chat-backdrop-min-opacity, 0.8)
           ) *
           100%
       ),

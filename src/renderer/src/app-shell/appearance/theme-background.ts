@@ -22,6 +22,10 @@ const PROPERTIES = [
   '--orca-theme-background-surface-opacity'
 ] as const
 
+export function setThemeBackgroundOpacity(root: HTMLElement, opacity: number): void {
+  root.style.setProperty('--orca-theme-background-opacity', String(opacity))
+}
+
 /** Paints (or clears) the theme's image as the body's static background layer; see main.css.
  *  Its video, if any, layers over it (theme-background-video.ts). `surfaceOpacity` is Background
  *  Opacity, which chats over the image paint at too. */
@@ -46,7 +50,7 @@ export function applyThemeBackground(
   root.style.setProperty('--orca-theme-background-repeat', repeat)
   root.style.setProperty('--orca-theme-background-video-fit', videoFit)
   root.style.setProperty('--orca-theme-background-position', background.position ?? 'center')
-  root.style.setProperty('--orca-theme-background-opacity', String(background.opacity ?? 1))
+  setThemeBackgroundOpacity(root, background.opacity ?? 1)
   root.style.setProperty('--orca-theme-background-surface-opacity', String(surfaceOpacity))
   root.dataset.themeBackground = ''
   useThemeBackgroundStore.setState({ active: true })

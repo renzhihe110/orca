@@ -5,6 +5,7 @@ import type { GlobalSettings } from '../../../../../shared/settings/global-setti
 
 import { AppearanceInterfaceSection } from './AppearanceInterfaceSection'
 import { AppearanceWindowSidebarSection } from './AppearanceWindowSidebarSection'
+import { AppearanceWallpaperSection } from './AppearanceWallpaperSection'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { matchesSettingsSearch } from '../search/settings-search'
@@ -27,6 +28,7 @@ import {
   getTypographyEntries,
   getZoomEntries
 } from './appearance-search'
+import { getWallpaperEntry } from './appearance-wallpaper-search'
 import { getMenuBarIconEntries, getSystemTrayEntries } from './appearance-system-presence-search'
 import {
   getSidebarEntries,
@@ -167,6 +169,7 @@ export function AppearancePane({
     description: windowSidebarSummary
   })
   const appIconMatches = matchesSettingsSearch(searchQuery, getAppIconEntries())
+  const wallpaperMatches = matchesSettingsSearch(searchQuery, getWallpaperEntry())
 
   return (
     <>
@@ -184,6 +187,8 @@ export function AppearancePane({
           />
         </SettingsGroup>
       ) : null}
+
+      {wallpaperMatches ? <AppearanceWallpaperSection /> : null}
 
       {terminalMatches ? (
         <SettingsGroup title={terminalTitle}>
