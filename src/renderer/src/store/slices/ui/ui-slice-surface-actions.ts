@@ -11,7 +11,7 @@ import { clampPetSize } from './ui-slice-hydration-sanitizers'
 import { readPersistedFloatingTerminalPanelViewState } from '@/store/workspaces/floating/floating-terminal-panel-view-state'
 import { MAIN_WINDOW_KEY } from '../../../../../shared/window-ownership/window-claims'
 import { currentWindowKey } from '@/lib/workspace/ownership/window-ownership-client'
-import { selectSidebarShowingAgents } from '@/lib/activity-center-enabled'
+import { selectSidebarListBody } from '@/components/app-rail/app-rail-layout'
 import type { AppStoreGet, AppStoreSet } from '../../types'
 
 export function createUiSurfaceActions(set: AppStoreSet, _get: AppStoreGet): Partial<UISlice> {
@@ -163,10 +163,10 @@ export function createUiSurfaceActions(set: AppStoreSet, _get: AppStoreGet): Par
 
     pendingRevealWorktree: null,
     pendingRevealSidebarRow: null,
-    // Activity view unmounts workspaces; incidental activation must not switch bodies or queue a surprise reveal.
+    // Incidental activation should only reveal rows while the workspace list is mounted.
     revealWorktreeInSidebar: (worktreeId, options) =>
       set((state) =>
-        selectSidebarShowingAgents(state)
+        selectSidebarListBody(state) !== 'workspaces'
           ? state
           : {
               pendingRevealSidebarRow: null,
@@ -184,7 +184,7 @@ export function createUiSurfaceActions(set: AppStoreSet, _get: AppStoreGet): Par
       ),
     revealSidebarRow: (rowKey, options) =>
       set((state) =>
-        selectSidebarShowingAgents(state)
+        selectSidebarListBody(state) !== 'workspaces'
           ? state
           : {
               pendingRevealWorktree: null,

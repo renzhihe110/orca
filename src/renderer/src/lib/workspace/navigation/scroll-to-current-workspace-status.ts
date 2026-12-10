@@ -15,6 +15,15 @@ export type ScrollToCurrentWorkspaceRevealRequestDetail =
       keepFolds?: undefined
     }
 
+declare global {
+  // oxlint-disable-next-line typescript/consistent-type-definitions -- WindowEventMap requires declaration merging.
+  interface WindowEventMap {
+    [SCROLL_TO_CURRENT_WORKSPACE_REVEAL_REQUEST_EVENT]: CustomEvent<
+      ScrollToCurrentWorkspaceRevealRequestDetail | null | undefined
+    >
+  }
+}
+
 function dispatchScrollToCurrentWorkspaceReveal(
   detail?: ScrollToCurrentWorkspaceRevealRequestDetail
 ): void {

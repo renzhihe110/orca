@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useAppStore } from '@/store/index'
-import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import SidebarHeader from './chrome/SidebarHeader'
 import SidebarNav from './chrome/SidebarNav'
@@ -47,6 +47,8 @@ import { selectActivityInboxEnabled } from '@/lib/activity-center-enabled'
 import { WorktreeCardsIntroNotice } from './workspace-card/template/WorktreeCardsIntroNotice'
 import {
   selectRailPageHidesWorkspaceList,
+  selectSidebarListBody,
+  selectSidebarShowsBots,
   selectWorkspaceListOpen,
   WORKSPACE_LIST_REGION_ID
 } from '@/components/app-rail/app-rail-layout'
@@ -80,8 +82,10 @@ function Sidebar({
   const tabWindow = isTabWindow()
   const setScoped = projectScoped || secondarySidebar || tabWindow
   const unified = !setScoped && settings?.experimentalUnifiedSidebar === true
-  const body = useAppStoreKey('sidebarBody')
+  const body = useAppStoreFields(['settings','appRailIntroStage','sidebarBody','orcaProfileAuthStatus'], selectSidebarListBody)
   const showAgentDashboard = !setScoped && settings?.experimentalAgentDashboardPopout === true
+  const botsVisible = useAppStoreFields(['settings','appRailIntroStage','sidebarBody','orcaProfileAuthStatus'], (s) => !setScoped && selectSidebarShowsBots(s))
+  const separateBots = !setScoped && body === 'bots'
   // Frozen per profile at first load: new profiles get no Workspace board entry point at all.
   const workspaceBoardAvailable = isWorkspaceBoardAvailable(settings)
   // With the experimental Activity Center and app rail on, Activity is an inbox opened from the rail; it mounts only while open.
@@ -133,12 +137,12 @@ function Sidebar({
   const drawerCoversSeam =
     workspaceBoardRenderedOpen || (showAgentDashboard && agentDashboardDrawerOpen)
 
-  useWorkspaceRevealBodyRedirect(sidebarOpen && showingAgents)
+  const replayBotsReveal = useWorkspaceRevealBodyRedirect(sidebarOpen ? body : null)
   const threadListOnly = !setScoped && showsThreadListOnly(settings)
   const sections = useSidebarSectionLayout({
     settings,
     popoutWindow: setScoped,
-    showingAgents
+    showingAgents, botsVisible, separateBots
   })
   const sidebarRef = React.useCallback(
     (node: HTMLDivElement | null) => {
@@ -164,6 +168,7 @@ function Sidebar({
             sidebarOpen={sidebarOpen}
             fallback={<LoadingMarker active={sidebarOpen} />}
             onOpenBot={closeWorkspaceBoard}
+            onRevealReady={replayBotsReveal}
             reorderable={!sections.bots.standalone}
             standalone={sections.bots.standalone}
           />
@@ -345,7 +350,7 @@ function Sidebar({
                           }
                         />
                       )}
-                      {sections.order.map((section) =>
+                      {separateBots ? botsSection : sections.order.map((section) =>
                         rowsMounted || section === 'threads' ? sectionContent[section] : null
                       )}
                     </>

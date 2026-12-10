@@ -2,13 +2,16 @@ import { unfoldBotFolder } from '../folders/bot-folder-storage'
 import { hydrateBotPins, isBotPin } from './ordering/bot-pins'
 import { useAppStore } from '@/store'
 import { selectFocusedTab } from '@/lib/focused-chat-workers'
-import { selectSidebarShowingAgents } from '@/lib/activity-center-enabled'
 import type { TabContentType } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import { BOTS_GROUP_KEY } from '../../../../../shared/sidebar-list/sections/group-keys'
 import {
   selectBotsListed,
   sidebarSectionVisibility
 } from '@/components/sidebar/sidebar-section-visibility'
+import {
+  selectSidebarShowsBots,
+  selectWorkspaceListOpen
+} from '@/components/app-rail/app-rail-layout'
 import { botSidebarVirtualScrollers } from './rows/bot-sidebar-virtual-scroll'
 import { botSidebarHostShown } from '../../../../../shared/bots/sidebar/bot-sidebar-host-filter'
 import { isSharedBotHost } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
@@ -128,7 +131,7 @@ export function revealBotSidebarRow({
 
 /** Alone in the sidebar, Bots is always open, whatever fold is saved. */
 export function botsFolded(state: ReturnType<typeof useAppStore.getState>): boolean {
-  if (!state.collapsedGroups.has(BOTS_GROUP_KEY)) {
+  if (state.sidebarBody === 'bots' || !state.collapsedGroups.has(BOTS_GROUP_KEY)) {
     return false
   }
   const { projects, threads } = sidebarSectionVisibility(state.settings, selectBotsListed(state))
@@ -150,10 +153,9 @@ export function canRevealBotSidebarEntry(entry: RevealableEntry, sidebarKey: str
   const state = useAppStore.getState()
   const hidesPaused = state.botSidebarView.hidePausedBots && !isBotPin(sidebarKey)
   return (
-    state.sidebarOpen &&
+    selectWorkspaceListOpen(state) &&
     !botsFolded(state) &&
-    !selectSidebarShowingAgents(state) &&
-    selectBotsListed(state) &&
+    selectSidebarShowsBots(state) &&
     !(entry.kind === 'bot' && entry.paused && hidesPaused) &&
     !(
       entry.kind === 'bot' &&

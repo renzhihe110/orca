@@ -3,6 +3,7 @@ import { BotSidebarEntry } from './rows/BotSidebarEntry'
 import { SidebarBotsSectionContent } from './SidebarBotsSectionContent'
 
 export type SidebarBotsSectionProps = {
+  onRevealReady?: () => void
   onOpenBot: () => void
   reorderable?: boolean
   standalone?: boolean

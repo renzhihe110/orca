@@ -9,21 +9,23 @@ import { sidebarSectionVisibility } from './sidebar-section-visibility'
 export function useSidebarSectionLayout({
   settings,
   popoutWindow,
-  showingAgents
+  showingAgents, botsVisible, separateBots
 }: {
   settings: GlobalSettings | null
   /** Project, tab and secondary windows ignore the section choices. */
   popoutWindow: boolean
   showingAgents: boolean
+  botsVisible: boolean
+  separateBots: boolean
 }) {
   const projectsFirst = useAppStoreKey('sidebarProjectsFirst')
   const threadsPosition = useAppStoreKey('sidebarThreadsPosition')
   const botsEnabled = useAppStoreFields(['settings', 'orcaProfileAuthStatus'], selectBotsEnabled)
   const chosen = sidebarSectionVisibility(settings, botsEnabled)
   const sectionsShown = !popoutWindow && !showingAgents
-  const botsShown = sectionsShown && chosen.bots
-  const threadsShown = sectionsShown && chosen.threads
-  const projectsHidden = sectionsShown && !chosen.projects
+  const botsShown = sectionsShown && botsVisible && chosen.bots
+  const threadsShown = sectionsShown && !separateBots && chosen.threads
+  const projectsHidden = separateBots || (sectionsShown && !chosen.projects)
   const projectsCollapsed = useAppStoreKey(
     'collapsedGroups',
     (groups) => projectsHidden || (botsShown && groups.has(PROJECTS_SECTION_GROUP_KEY))
