@@ -9,6 +9,7 @@ import {
 import { revealRepoInProjectFilter } from '@/components/sidebar/worktree-list/controls/project-filter-reveal'
 import { getIndexedRepoMap } from '@/store/repos/repository-catalog-index'
 import { buildVisibleWorktreeOptionsFromState } from '@/components/sidebar/worktree-list/listing/visible-worktree-options-from-state'
+import { selectSidebarListBody } from '@/components/app-rail/app-rail-layout'
 
 /** Hiding is no filter: opening such a workspace leaves the sidebar's filters and the project hidden. */
 export function isWorktreeInHiddenProject(wt: Pick<Worktree, 'repoId' | 'hostId'>): boolean {
@@ -24,8 +25,8 @@ export function isWorktreeInHiddenProject(wt: Pick<Worktree, 'repoId' | 'hostId'
 /** Lifts the workspace-list filters hiding an activated worktree; its reveal needs the card rendered, else it silently no-ops. */
 export function liftSidebarFiltersHidingWorktree(wt: Worktree): void {
   const state = useAppStore.getState()
-  // Not in the activity view: the reveal is skipped there, so lifting would only discard filters.
-  if (state.sidebarBody === 'agents') {
+  // Lifting filters only helps when the target workspace can be shown.
+  if (selectSidebarListBody(state) !== 'workspaces') {
     return
   }
   revealRepoInProjectFilter(state, wt.repoId)

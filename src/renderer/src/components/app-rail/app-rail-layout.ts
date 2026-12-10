@@ -2,6 +2,7 @@ import { isMainWindow } from '@/lib/workspace/ownership/window-ownership-client'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import type { TopLevelView } from '../../../../shared/ui-chrome/ui-chrome-types'
 import type { UISlice } from '@/store/slices/ui/ui-slice-contract'
+import { selectBotsEnabled } from '@/lib/bots-enabled'
 
 /** Matches the right sidebar's side activity bar. */
 export const APP_RAIL_WIDTH = 40
@@ -16,6 +17,26 @@ type AppRailSettingsState = {
 export function selectAppRailVisible(state: AppRailSettingsState): boolean {
   // Set windows (project and bot) keep a scoped sidebar without the app-wide navigation rail.
   return isMainWindow() && state.settings?.experimentalAppRail === true
+}
+
+export function selectBotsRailVisible(state: Parameters<typeof selectBotsEnabled>[0]): boolean {
+  return selectAppRailVisible(state) && selectBotsEnabled(state)
+}
+
+type SidebarListState = Parameters<typeof selectBotsEnabled>[0] & Pick<UISlice, 'sidebarBody'>
+
+export function selectSidebarListBody(state: SidebarListState): UISlice['sidebarBody'] {
+  const body = state.sidebarBody ?? 'workspaces'
+  // A settings or team-policy change can remove the selected Bots entry mid-session.
+  return body === 'bots' && !selectBotsRailVisible(state) ? 'workspaces' : body
+}
+
+export function selectSidebarShowsBots(state: SidebarListState): boolean {
+  const body = selectSidebarListBody(state)
+  return (
+    body === 'bots' ||
+    (body === 'workspaces' && !selectAppRailVisible(state) && selectBotsEnabled(state))
+  )
 }
 
 /** The rail is on but hidden off the left edge; it floats back over the content on hover or keyboard focus. */

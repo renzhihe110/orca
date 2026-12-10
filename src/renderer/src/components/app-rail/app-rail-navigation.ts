@@ -3,7 +3,7 @@ import type { AppState } from '@/store/types'
 import { useAppStore } from '@/store/index'
 import { leaveSettingsThen } from '@/components/settings/page/settings-leave-guard'
 import { isLiveEntry, isViewEntry } from '@/store/slices/ui/workspace-navigation-history'
-import { selectRailPageHidesWorkspaceList } from './app-rail-layout'
+import { selectRailPageHidesWorkspaceList, selectSidebarListBody } from './app-rail-layout'
 
 type PageCloseActions = Pick<
   UISlice,
@@ -77,31 +77,30 @@ export function returnToTerminalView(store: RailNavigationStore): void {
 }
 
 export function isWorkspacesRailItemActive(
-  state: Pick<UISlice, 'activeView' | 'sidebarBody'>
+  state: Parameters<typeof isListRailItemActive>[0]
 ): boolean {
-  return state.activeView === 'terminal' && (state.sidebarBody ?? 'workspaces') === 'workspaces'
+  return isListRailItemActive(state, 'workspaces')
 }
 
-/** The list column's two rail items: Workspaces shows the workspace list, Activity the inbox. */
-export type ListRailItemId = 'workspaces' | 'activity'
+export type ListRailItemId = 'bots' | 'workspaces' | 'activity'
 
-function listRailItemBody(item: ListRailItemId): UISlice['sidebarBody'] {
-  return item === 'activity' ? 'agents' : 'workspaces'
+const LIST_RAIL_ITEM_BODY: Record<ListRailItemId, UISlice['sidebarBody']> = {
+  bots: 'bots',
+  workspaces: 'workspaces',
+  activity: 'agents'
 }
 
 export function isListRailItemActive(
-  state: Pick<UISlice, 'activeView' | 'sidebarBody'>,
+  state: Pick<UISlice, 'activeView'> & Parameters<typeof selectSidebarListBody>[0],
   item: ListRailItemId
 ): boolean {
   return (
-    state.activeView === 'terminal' &&
-    (state.sidebarBody ?? 'workspaces') === listRailItemBody(item)
+    state.activeView === 'terminal' && selectSidebarListBody(state) === LIST_RAIL_ITEM_BODY[item]
   )
 }
 
 /**
- * Re-clicking an active list item (Workspaces or Activity) toggles the list; from anywhere else it returns to the
- * list showing that body and never collapses it.
+ * Re-clicking an active list item toggles the list. Switching items always opens its body.
  */
 export function activateListRailItem(store: RailNavigationStore, item: ListRailItemId): void {
   const { getState } = store
@@ -110,7 +109,7 @@ export function activateListRailItem(store: RailNavigationStore, item: ListRailI
     return
   }
   returnToTerminalView(store)
-  getState().setSidebarBody(listRailItemBody(item))
+  getState().setSidebarBody(LIST_RAIL_ITEM_BODY[item])
   if (!getState().sidebarOpen) {
     getState().setSidebarOpen(true)
   }

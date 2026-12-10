@@ -1,4 +1,4 @@
-import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { WorktreeSidebarDropIndicator } from '@/components/sidebar/worktree-list/drag/WorktreeSidebarDropIndicator'
 import { selectActiveBotGroupRoomId } from '@/lib/bot-group-catalog'
 import { useTranslate } from '@/i18n/use-translate'
@@ -65,12 +65,14 @@ import {
 /** Lists bots from this computer and paired servers in the sidebar. */
 export function SidebarBotsSection({
   onOpenBot,
+  onRevealReady,
   reorderable = false,
   windowScoped = false,
   tabScoped = false,
   scopedClaims
 }: {
   onOpenBot: () => void
+  onRevealReady?: () => void
   reorderable?: boolean
   /** True inside a popped-out bot or bot-tab window: scopes rows, search, options, and + to this window. */
   windowScoped?: boolean
@@ -220,6 +222,7 @@ export function SidebarBotsSection({
   const singleBotExpanded =
     windowScoped && savedEntries.length === 1 && unresolvedClaims.length === 0
   const reveal = useBotsSidebarReveal(listRef, listShown, savedEntries, search.endForReveal)
+  useEffect(() => onRevealReady?.(), [onRevealReady])
   // Previous/Next workspace reaches the bot rows on screen, and a held key previews them as in Projects.
   useBotsKeyboardCyclePublication({ entries, listRef, listShown, onOpenBot })
   const { keyboardPreview, isActiveHome } = useBotsActiveHome(activeBotMatchWorkspaceId, entries)

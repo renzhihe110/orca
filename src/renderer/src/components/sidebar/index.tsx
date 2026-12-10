@@ -48,12 +48,13 @@ import { SidebarBotsSplit, SidebarProjectsListSlot } from './SidebarBotsSplit'
 import { SidebarContentViewport } from './SidebarContentViewport'
 import { SidebarSectionDragOverlay, sidebarSectionDragModifiers } from './SidebarSectionDragOverlay'
 import { PROJECTS_SECTION_GROUP_KEY } from '../../../../shared/sidebar-list/sections/group-keys'
-import { selectSidebarBotsShown } from './worktree-list/navigation/sidebar-keyboard-cycle-state'
 import { selectActivityInboxEnabled } from '@/lib/activity-center-enabled'
 import { StartupWorktreeRefreshStatus } from './worktree-list/listing/StartupWorktreeRefreshStatus'
 import { WorktreeCardsIntroNotice } from './workspace-card/template/WorktreeCardsIntroNotice'
 import {
   selectRailPageHidesWorkspaceList,
+  selectSidebarListBody,
+  selectSidebarShowsBots,
   selectWorkspaceListOpen,
   WORKSPACE_LIST_REGION_ID
 } from '@/components/app-rail/app-rail-layout'
@@ -104,9 +105,11 @@ function Sidebar({
   const workspaceScoped = isSingleWorkspaceWindow()
   const setScoped = projectScoped || botScoped || workspaceScoped
   const sidebarBody = useAppStore((s) =>
-    setScoped ? 'workspaces' : (s.sidebarBody ?? 'workspaces')
+    setScoped ? 'workspaces' : selectSidebarListBody(s)
   )
   const showAgentDashboard = !setScoped && settings?.experimentalAgentDashboardPopout === true
+  const botsVisible = useAppStore((s) => !setScoped && selectSidebarShowsBots(s))
+  const botsOnly = sidebarBody === 'bots'
   // Frozen per profile at first load: new profiles get no Workspace board entry point at all.
   const workspaceBoardAvailable = isWorkspaceBoardAvailable(settings)
   // With the experimental Activity Center and app rail on, Activity is an inbox opened from the rail; it mounts only while open.
@@ -182,6 +185,12 @@ function Sidebar({
   }, [closeWorkspaceBoard, sidebarOpen, workspaceBoardRenderedOpen])
 
   useEffect(() => {
+    if (botsOnly) {
+      closeWorkspaceBoard()
+    }
+  }, [botsOnly, closeWorkspaceBoard])
+
+  useEffect(() => {
     if (!showAgentDashboard && agentDashboardDrawerOpen) {
       setAgentDashboardDrawerOpen(false)
     }
@@ -200,16 +209,15 @@ function Sidebar({
   const drawerCoversSeam =
     workspaceBoardRenderedOpen || (showAgentDashboard && agentDashboardDrawerOpen)
 
-  useWorkspaceRevealBodyRedirect(sidebarOpen && sidebarBody === 'agents')
+  const replayBotsReveal = useWorkspaceRevealBodyRedirect(sidebarBody)
   const projectsFirst = useAppStore((s) => s.sidebarProjectsFirst)
   const setProjectsFirst = appStoreActions.setSidebarProjectsFirst
   const sidebarSectionDragSensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } })
   )
-  // One reading with the workspace shortcut, which must know a Projects fold applies before Bots mounts.
-  const botsShown = useAppStore((s) => !setScoped && selectSidebarBotsShown(s))
-  // Projects folds only when Bots is shown, so turning bots off always brings the list back.
+  // The section splitter, order and fold controls only apply to the shared layout without the rail.
+  const botsShown = botsVisible && !botsOnly
   const projectsCollapsed = useAppStore(
     (s) => botsShown && s.collapsedGroups.has(PROJECTS_SECTION_GROUP_KEY)
   )
@@ -222,15 +230,22 @@ function Sidebar({
     [containerRef, dropOwnerRef, setScoped, sidebarOpen]
   )
 
+  const botsList = botsVisible ? (
+    <React.Suspense fallback={null}>
+      <SidebarBotsSection
+        onOpenBot={closeWorkspaceBoard}
+        onRevealReady={replayBotsReveal}
+        reorderable={botsShown}
+      />
+    </React.Suspense>
+  ) : null
   const botsSection = botsShown ? (
     <SidebarBotsSplit
       key="bots"
       projectsCollapsed={projectsCollapsed}
       projectsFirst={projectsFirst}
     >
-      <React.Suspense fallback={null}>
-        <SidebarBotsSection onOpenBot={closeWorkspaceBoard} reorderable />
-      </React.Suspense>
+      {botsList}
     </SidebarBotsSplit>
   ) : null
   const projectsSection = (
@@ -366,7 +381,7 @@ function Sidebar({
                       {activityInbox && sidebarBody === 'agents' ? null : (
                         <SidebarNav projectScoped={false} />
                       )}
-                      {sections}
+                      {botsOnly ? botsList : sections}
                     </>
                   )}
                 </SidebarContentViewport>

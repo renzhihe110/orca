@@ -22571,7 +22571,8 @@
         "changedFiles_other": "{{count}} 个已更改的文件",
         "hide": "隐藏",
         "hidden": "Orca 将不再显示每轮更改",
-        "showMoreFiles": "再显示 {{count}} 个文件",
+        "showMoreFiles": "展开其余 {{count}} 个文件",
+        "showLess": "收起列表",
         "deleted": "已删除",
         "showDiff": "显示差异：{{path}}",
         "changedFiles_one": "{{count}} 个已更改的文件"
