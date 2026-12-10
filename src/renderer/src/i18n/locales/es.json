@@ -2402,7 +2402,6 @@
     "activityWaitingSuffix": "activity waiting"
   },
   "worktreeJumpPalette": {
-    "noMatches": "Sin coincidencias",
     "matchLabel": {
       "comment": "Comentario",
       "issue": "Issue",
