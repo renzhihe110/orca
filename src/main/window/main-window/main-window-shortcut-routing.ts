@@ -1,4 +1,4 @@
-import { app } from 'electron'
+import { app, webContents } from 'electron'
 import type { BrowserWindow } from 'electron'
 import {
   ModifierDoubleTapDetector,
@@ -35,6 +35,23 @@ export function installMainWindowShortcutRouting(args: {
 }): void {
   const { focus, mainWindow, opts, nativeSettings } = args
   const doubleTapDetector = new ModifierDoubleTapDetector()
+
+  if (process.platform === 'win32' || process.platform === 'linux') {
+    mainWindow.on('app-command', (event, command) => {
+      const direction =
+        command === 'browser-backward' ? 'back' : command === 'browser-forward' ? 'forward' : null
+      if (!direction) {
+        return
+      }
+      // The focused browser guest owns its own navigation.
+      const focusedContents = webContents.getFocusedWebContents()
+      if (focusedContents && focusedContents !== mainWindow.webContents) {
+        return
+      }
+      event.preventDefault()
+      sendResolvedWindowShortcutAction(mainWindow, { type: 'worktreeHistoryNavigate', direction })
+    })
+  }
 
   const dispatchResolvedWindowShortcutAction = (
     event: Electron.Event,

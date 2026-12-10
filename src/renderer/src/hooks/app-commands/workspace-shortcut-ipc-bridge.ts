@@ -15,6 +15,7 @@ import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/wor
 import { isMac } from '../../app-shell/chrome/app-window-chrome'
 import { canNavigateWorktreeHistory } from '../../app-shell/chrome/titlebar-worktree-history-controls'
 import { isModalBackdropShown } from '@/lib/overlay-interaction/visible-overlay'
+import { isWebClientLocation } from '../../app-shell/platform/web-client-location'
 
 export function registerWorkspaceShortcutIpcBridge(unsubs: (() => void)[]): void {
   unsubs.push(
@@ -114,23 +115,31 @@ export function registerWorkspaceShortcutIpcBridge(unsubs: (() => void)[]): void
     })
   )
 
-  unsubs.push(
-    window.api.ui.onWorktreeHistoryNavigate((direction) => {
-      const store = useAppStore.getState()
-      // Why: on macOS, mirror the title-bar arrows, in-renderer shortcut, and swipe availability; preserve non-macOS shortcut gating.
-      if (
-        (isMac ? selectWorktreeCreationSurfaceShown(store) : store.activeView !== 'terminal') ||
-        !canNavigateWorktreeHistory(store)
-      ) {
-        return
+  const navigateHistory = (direction: 'back' | 'forward'): void => {
+    const store = useAppStore.getState()
+    if (selectWorktreeCreationSurfaceShown(store) || !canNavigateWorktreeHistory(store)) {
+      return
+    }
+    if (direction === 'back') {
+      runBuiltInOrReplacement('worktree.history.back', () => store.goBackWorktree())
+    } else {
+      runBuiltInOrReplacement('worktree.history.forward', () => store.goForwardWorktree())
+    }
+  }
+  unsubs.push(window.api.ui.onWorktreeHistoryNavigate(navigateHistory))
+
+  // Windows/Linux side buttons arrive as native app commands. Paired browsers own their mouse events.
+  if (isMac && !isWebClientLocation()) {
+    const onSideButtonUp = (event: MouseEvent): void => {
+      const direction = event.button === 3 ? 'back' : event.button === 4 ? 'forward' : null
+      if (direction && !event.defaultPrevented) {
+        event.preventDefault()
+        navigateHistory(direction)
       }
-      if (direction === 'back') {
-        runBuiltInOrReplacement('worktree.history.back', () => store.goBackWorktree())
-      } else {
-        runBuiltInOrReplacement('worktree.history.forward', () => store.goForwardWorktree())
-      }
-    })
-  )
+    }
+    window.addEventListener('mouseup', onSideButtonUp, true)
+    unsubs.push(() => window.removeEventListener('mouseup', onSideButtonUp, true))
+  }
 
   unsubs.push(
     window.api.ui.onToggleStatusBar(() => {
