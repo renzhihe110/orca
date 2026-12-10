@@ -159,6 +159,15 @@
   background: var(--orca-pane-surface);
 }
 
+/* Keep one terminal surface over the wallpaper, even for split panes. */
+:where(:root[data-app-wallpaper])
+  .terminal-pane-root:is(:not(.has-multiple-panes), [data-pane-zoomed]),
+:where(:root[data-app-wallpaper])
+  .terminal-pane-root.has-multiple-panes:not([data-pane-zoomed])
+  .pane {
+  background-color: color-mix(in srgb, var(--orca-pane-surface) 25%, transparent);
+}
+
 .pane-card-slot {
   background: transparent;
 }

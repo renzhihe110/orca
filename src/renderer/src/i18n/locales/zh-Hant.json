@@ -877,6 +877,20 @@
       }
     },
     "appearance": {
+      "wallpaper": {
+        "title": "桌布",
+        "description": "選擇 JPG、PNG 或 WebP 圖片作為整個視窗的背景。",
+        "image": "背景圖片",
+        "chooseImage": "選擇圖片",
+        "changeImage": "更換圖片",
+        "removeImage": "移除桌布",
+        "shadeOpacity": "遮罩不透明度",
+        "shadeDescription": "遮罩會跟隨深淺主題。數值越高，桌布越淡。",
+        "invalidImage": "請選擇有效的靜態 JPG、PNG 或 WebP 圖片，大小不超過 32 MB。",
+        "storageError": "無法儲存桌布設定，請重試。",
+        "loadError": "無法載入桌布設定。",
+        "paused": "啟用減少視覺效果或強制色彩時，桌布會暫停顯示。"
+      },
       "language": {
         "title": "語言",
         "description": "選擇 Orca 介面使用的語言。",

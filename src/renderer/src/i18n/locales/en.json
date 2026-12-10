@@ -1045,6 +1045,20 @@
       }
     },
     "appearance": {
+      "wallpaper": {
+        "title": "Wallpaper",
+        "description": "Choose a JPG, PNG or WebP image for the entire window.",
+        "image": "Background image",
+        "chooseImage": "Choose image",
+        "changeImage": "Change image",
+        "removeImage": "Remove wallpaper",
+        "shadeOpacity": "Overlay opacity",
+        "shadeDescription": "The overlay follows your theme. Higher values soften the image.",
+        "invalidImage": "Choose a valid static JPG, PNG or WebP image up to 32 MB.",
+        "storageError": "Could not save the wallpaper setting. Try again.",
+        "loadError": "Could not load the wallpaper setting.",
+        "paused": "Wallpaper is paused while reduced visual effects or forced colors are active."
+      },
       "language": {
         "title": "Language",
         "description": "Choose the language used by the Orca interface.",

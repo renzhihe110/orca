@@ -2083,6 +2083,41 @@ body[data-modal-overlay-open]
   background-color: var(--shell-frame);
 }
 
+/* A personal wallpaper spans the shell. Tint only surface fills, so text, badges and active rows keep their contrast. */
+:root[data-app-wallpaper] {
+  --orca-chat-backdrop-min-opacity: 0.25;
+}
+
+:root[data-app-wallpaper] .app-shell-frame[data-shell-card] {
+  box-shadow: none;
+}
+
+:root[data-app-wallpaper] :is([data-tab-group-body-id][data-editor-tab-body], .settings-view-shell),
+:root[data-app-wallpaper] [data-shell-card] .settings-view-shell:has(> [data-settings-sidebar]) {
+  background-color: transparent;
+}
+
+:root[data-app-wallpaper]
+  [data-shell-card]
+  :is(.titlebar, [data-tab-group-strip-id], [data-right-sidebar-panel-column]),
+:root[data-app-wallpaper] [data-orca-status-bar] {
+  background-color: color-mix(in srgb, var(--shell-frame) 25%, transparent);
+}
+
+:root[data-app-wallpaper]
+  :is(
+    [data-sidebar-content-shell],
+    [data-settings-sidebar],
+    .titlebar-left,
+    [data-app-rail]:not([data-paints-over-native-views])
+  ) {
+  background-color: color-mix(in srgb, var(--worktree-sidebar) 25%, transparent);
+}
+
+:root[data-app-wallpaper] :is([data-right-sidebar-panel-card], [data-settings-card]) {
+  background-color: color-mix(in srgb, var(--background) 25%, transparent);
+}
+
 :where([data-shell-card] [data-tab-group-strip-id]) [data-tab-strip-slot] {
   position: relative;
 }
@@ -4562,6 +4597,26 @@ details[open]::details-content {
 /* Why background only: Orca widgets inside Monaco (diff notes) keep the app's text colors. */
 :root[data-code-editor-theme] .code-editor-backdrop {
   background-color: var(--code-editor-background);
+}
+
+:root[data-app-wallpaper] :is(.code-editor-backdrop, .code-editor-colors) {
+  background-color: color-mix(
+    in srgb,
+    var(--code-editor-background, var(--editor-surface)) var(--orca-wallpaper-editor-tint, 25%),
+    transparent
+  );
+}
+
+/* Preserve contrast when the editor's theme uses the opposite canvas polarity. */
+:root.dark[data-app-wallpaper][data-code-editor-theme='light'],
+:root[data-app-wallpaper][data-code-editor-theme='dark']:not(.dark) {
+  --orca-wallpaper-editor-tint: 85%;
+}
+
+:root[data-app-wallpaper]
+  .code-editor-backdrop
+  :is(.monaco-editor, .monaco-editor-background, .monaco-editor .margin) {
+  background-color: transparent;
 }
 
 /* Why: Orca's line tints sit on the editor's background, which app tokens may not contrast. */

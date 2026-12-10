@@ -160,6 +160,20 @@
       }
     },
     "appearance": {
+      "wallpaper": {
+        "title": "壁纸",
+        "description": "选择 JPG、PNG 或 WebP 图片作为整个窗口的背景。",
+        "image": "背景图片",
+        "chooseImage": "选择图片",
+        "changeImage": "更换图片",
+        "removeImage": "移除壁纸",
+        "shadeOpacity": "遮罩不透明度",
+        "shadeDescription": "遮罩跟随深浅主题。数值越高，壁纸越淡。",
+        "invalidImage": "请选择有效的静态 JPG、PNG 或 WebP 图片，大小不超过 32 MB。",
+        "storageError": "无法保存壁纸设置，请重试。",
+        "loadError": "无法加载壁纸设置。",
+        "paused": "启用减少视觉效果或强制颜色时，壁纸暂停显示。"
+      },
       "language": {
         "title": "语言",
         "description": "选择 Orca 界面使用的语言",

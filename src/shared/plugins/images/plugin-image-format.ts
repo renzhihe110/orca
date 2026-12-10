@@ -119,7 +119,7 @@ function readWebp(bytes: Uint8Array): PluginImageInfo | string {
 }
 
 /** Format and size of a static PNG, JPEG or WebP; an error message for anything else. */
-export function readPluginImageHeader(bytes: Uint8Array): PluginImageInfo | string {
+export function readStaticRasterImageHeader(bytes: Uint8Array): PluginImageInfo | string {
   let info: PluginImageInfo | string
   if (PNG_SIGNATURE.every((byte, index) => bytes[index] === byte)) {
     info = readPng(bytes)
@@ -135,6 +135,14 @@ export function readPluginImageHeader(bytes: Uint8Array): PluginImageInfo | stri
   }
   if (info.width < 1 || info.height < 1) {
     return 'image has no size'
+  }
+  return info
+}
+
+export function readPluginImageHeader(bytes: Uint8Array): PluginImageInfo | string {
+  const info = readStaticRasterImageHeader(bytes)
+  if (typeof info === 'string') {
+    return info
   }
   if (info.width > PLUGIN_IMAGE_MAX_SIDE || info.height > PLUGIN_IMAGE_MAX_SIDE) {
     return `image is larger than ${PLUGIN_IMAGE_MAX_SIDE}×${PLUGIN_IMAGE_MAX_SIDE}`
