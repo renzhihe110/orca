@@ -35,6 +35,7 @@ export function CommitMessageComposer({
   return (
     <div className="relative">
       <textarea
+        data-source-control-commit-message=""
         rows={rows}
         value={commitMessage}
         disabled={disabled}
