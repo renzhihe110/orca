@@ -4,7 +4,6 @@ import {
   BookOpen,
   CalendarClock,
   Files,
-  Layers,
   List,
   PanelLeftDashed,
   Smartphone
@@ -24,6 +23,7 @@ import {
   selectRevealCurrentShown
 } from './app-rail-list-state'
 import { ActivityRailButton } from './ActivityRailButton'
+import { AppRailSidebarButton } from './AppRailSidebarButton'
 import { RevealCurrentRailButton } from './RevealCurrentRailButton'
 import { WorkspaceBoardRailButton } from './WorkspaceBoardRailButton'
 import { isWorkspaceBoardAvailable } from '../../../../shared/settings/workspace-board-availability'
@@ -64,8 +64,16 @@ export function AppRail({
 }): React.JSX.Element {
   const t = useTranslate()
   const railListState = useAppStore(selectRailListState)
-  const { workspacesActive, activityActive, listShowsWorkspaces, activityInbox } =
-    decodeRailListState(railListState)
+  const {
+    workspacesActive,
+    activityActive,
+    botsActive,
+    listShowsWorkspaces,
+    listShowsBots,
+    activityInbox,
+    botsRailVisible
+  } = decodeRailListState(railListState)
+  const listShowsActivity = !listShowsWorkspaces && !listShowsBots
   const settingsActive = useAppStore((s) => s.activeView === 'settings')
   const workspaceBoardAvailable = useAppStore((s) => isWorkspaceBoardAvailable(s.settings))
   const autoHide = useAppStore(selectAppRailAutoHide)
@@ -102,7 +110,7 @@ export function AppRail({
   useLayoutEffect(
     () =>
       useAppStore.subscribe((state, prev) => {
-        // Leaving or entering Workspaces adds or frees Reveal current's slot, which can swap More and Customize
+        // Showing or hiding the list controls can swap More and Customize
         // (e.g. picking a folded page from More), so it is sampled like a Customize change.
         const shownChanged =
           state.settings !== prev.settings &&
@@ -124,13 +132,14 @@ export function AppRail({
   )
   // Hidden destinations are left out before partitioning; hidden is never folded.
   const shownDestinations = shownRailDestinationsFromKey(shownDestinationsKey)
-  // Reveal current sits above the account button only while the Workspaces list is in front (its rows are what it
-  // scrolls to). Like Activity, it never folds, so each takes one slot before partitioning.
-  const revealCurrentShown = workspacesActive && listVisible
-  // The board is a drawer off the Workspaces list, so its toggle shows under the same condition.
-  const workspaceBoardShown = revealCurrentShown && workspaceBoardAvailable
+  // List controls never fold into More, so reserve their slots before partitioning the destinations.
+  const revealCurrentShown = (workspacesActive || botsActive) && listVisible
+  const workspaceBoardShown = workspacesActive && listVisible && workspaceBoardAvailable
   const fixedExtraSlots =
-    (activityInbox ? 1 : 0) + (revealCurrentShown ? 1 : 0) + (workspaceBoardShown ? 1 : 0)
+    Number(botsRailVisible) +
+    Number(activityInbox) +
+    Number(revealCurrentShown) +
+    Number(workspaceBoardShown)
   const partition = partitionAppRail(
     shownDestinations.length,
     Math.max(0, capacity - fixedExtraSlots)
@@ -139,8 +148,11 @@ export function AppRail({
   const foldedDestinations = shownDestinations.slice(partition.shownDestinations)
   const destinationActive = (id: AppRailDestinationId): boolean => id === currentDestination
 
+  const primaryListItems: ('bots' | 'workspaces')[] = botsRailVisible
+    ? ['bots', 'workspaces']
+    : ['workspaces']
   const renderedItems: AppRailItemId[] = [
-    'workspaces',
+    ...primaryListItems,
     ...(activityInbox ? (['activity'] as const) : []),
     ...railDestinations,
     partition.more ? 'more' : 'customize',
@@ -150,17 +162,16 @@ export function AppRail({
   ]
   const shownCurrentDestination =
     currentDestination && shownDestinations.includes(currentDestination) ? currentDestination : null
+  const currentDestinationItem =
+    shownCurrentDestination &&
+    (railDestinations.includes(shownCurrentDestination) ? shownCurrentDestination : 'more')
   const activeItem: AppRailItemId | null = workspacesActive
     ? 'workspaces'
-    : activityActive
-      ? 'activity'
-      : shownCurrentDestination
-        ? railDestinations.includes(shownCurrentDestination)
-          ? shownCurrentDestination
-          : 'more'
-        : settingsActive
-          ? 'account'
-          : null
+    : botsActive
+      ? 'bots'
+      : activityActive
+        ? 'activity'
+        : (currentDestinationItem ?? (settingsActive ? 'account' : null))
   const [lastFocusedItem, setLastFocusedItem] = useState<AppRailItemId | null>(null)
   const tabStopItem =
     lastFocusedItem && renderedItems.includes(lastFocusedItem)
@@ -176,8 +187,7 @@ export function AppRail({
   useLayoutEffect(() => {
     renderedItemsRef.current = renderedItems
   })
-  // If the transition removed the focused button or its open menu, focus its new home: the button itself if it is
-  // still rendered, else the "…" slot (More it folded into, or Customize/More swapping forms). Connected focus stays.
+  // Recover focus after a removed button or menu. Bots falls back to Workspaces when a policy removes its entry.
   useLayoutEffect(() => {
     const owner = transitionOwnerRef.current ?? pendingRecoveryOwnerRef.current
     transitionOwnerRef.current = null
@@ -194,9 +204,11 @@ export function AppRail({
       const rendered = renderedItemsRef.current
       const home = rendered.includes(owner)
         ? owner
-        : rendered.includes('more')
-          ? 'more'
-          : 'customize'
+        : owner === 'bots'
+          ? 'workspaces'
+          : rendered.includes('more')
+            ? 'more'
+            : 'customize'
       toolbarRef.current
         ?.querySelector<HTMLElement>(`[${APP_RAIL_ITEM_ATTRIBUTE}="${home}"]`)
         ?.focus({ preventScroll: true })
@@ -229,7 +241,6 @@ export function AppRail({
   const navigationLabel = t('appRail.navigationLabel', 'App navigation')
   // The toolbar inside the landmark gets its own name so screen readers don't hear "App navigation" twice.
   const toolsLabel = t('appRail.toolsLabel', 'App tools')
-  const workspacesLabel = t('appRail.workspaces', 'Workspaces')
   // The list rows' labels and icons, so the rail reads the same.
   const destinationLabel = (id: AppRailDestinationId): string => {
     switch (id) {
@@ -342,35 +353,25 @@ export function AppRail({
         onFocus={handleFocus}
       >
         <div className="flex flex-col items-center gap-3.5">
-          <RailItem tooltip={workspacesLabel}>
-            <AppRailButton
-              itemId="workspaces"
-              icon={
-                <Layers
-                  size={APP_RAIL_ICON_SIZE}
-                  strokeWidth={APP_RAIL_ICON_STROKE_WIDTH}
-                  aria-hidden
-                />
-              }
-              label={workspacesLabel}
-              active={workspacesActive}
-              // Expansion describes only the content actually in the list column.
-              aria-expanded={listShowsWorkspaces ? listVisible : undefined}
-              aria-controls={
-                listShowsWorkspaces && listRegionPresent ? WORKSPACE_LIST_REGION_ID : undefined
-              }
-              tabStop={tabStopItem === 'workspaces'}
-              onClick={() =>
-                navigateFromRail(() => activateListRailItem(useAppStore, 'workspaces'))
-              }
-            />
-          </RailItem>
+          {primaryListItems.map((id) => {
+            const showsBody = id === 'bots' ? listShowsBots : listShowsWorkspaces
+            return (
+              <AppRailSidebarButton
+                key={id}
+                itemId={id}
+                active={id === 'bots' ? botsActive : workspacesActive}
+                expanded={showsBody ? listVisible : undefined}
+                controls={showsBody && listRegionPresent ? WORKSPACE_LIST_REGION_ID : undefined}
+                tabStop={tabStopItem === id}
+              />
+            )
+          })}
           {activityInbox ? (
             <ActivityRailButton
               active={activityActive}
-              expanded={listShowsWorkspaces ? undefined : listVisible}
+              expanded={listShowsActivity ? listVisible : undefined}
               controls={
-                !listShowsWorkspaces && listRegionPresent ? WORKSPACE_LIST_REGION_ID : undefined
+                listShowsActivity && listRegionPresent ? WORKSPACE_LIST_REGION_ID : undefined
               }
               tabStop={tabStopItem === 'activity'}
               onClick={() => navigateFromRail(() => activateListRailItem(useAppStore, 'activity'))}

@@ -9,6 +9,7 @@ import {
 } from '../../../../../shared/pets/pet-types'
 import { clampPetSize } from './ui-slice-hydration-sanitizers'
 import { readPersistedFloatingTerminalPanelViewState } from '../../../components/floating-terminal/state/floating-terminal-panel-view-state'
+import { selectSidebarListBody } from '@/components/app-rail/app-rail-layout'
 
 export function createUiSurfaceActions(set: UISliceSet, _get: UISliceGet): Partial<UISlice> {
   return {
@@ -149,10 +150,10 @@ export function createUiSurfaceActions(set: UISliceSet, _get: UISliceGet): Parti
 
     pendingRevealWorktree: null,
     pendingRevealSidebarRow: null,
-    // Activity view unmounts workspaces; incidental activation must not switch bodies or queue a surprise reveal.
+    // Incidental activation should only reveal rows while the workspace list is mounted.
     revealWorktreeInSidebar: (worktreeId, options) =>
       set((state) =>
-        state.sidebarBody === 'agents'
+        selectSidebarListBody(state) !== 'workspaces'
           ? state
           : {
               pendingRevealSidebarRow: null,
@@ -168,7 +169,7 @@ export function createUiSurfaceActions(set: UISliceSet, _get: UISliceGet): Parti
       ),
     revealSidebarRow: (rowKey, options) =>
       set((state) =>
-        state.sidebarBody === 'agents'
+        selectSidebarListBody(state) !== 'workspaces'
           ? state
           : {
               pendingRevealWorktree: null,

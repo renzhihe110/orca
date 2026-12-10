@@ -1,6 +1,9 @@
 import { useAppStore } from '@/store'
 import { BOTS_GROUP_KEY } from '../../../../shared/sidebar-list/sections/group-keys'
-import { readBotsEnabled } from '@/lib/bot-catalog'
+import {
+  selectSidebarShowsBots,
+  selectWorkspaceListOpen
+} from '@/components/app-rail/app-rail-layout'
 import { botSidebarVirtualScrollers } from './bot-sidebar-virtual-scroll'
 import { botSidebarHostShown } from '../../../../shared/bots/bot-sidebar-host-filter'
 import { isSharedBotHost } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
@@ -118,10 +121,9 @@ export function setBotSidebarSearchHasQuery(hasQuery: boolean): void {
 export function canRevealBotSidebarEntry(entry: RevealableEntry): boolean {
   const state = useAppStore.getState()
   return (
-    state.sidebarOpen &&
+    selectWorkspaceListOpen(state) &&
     !state.collapsedGroups.has(BOTS_GROUP_KEY) &&
-    (state.sidebarBody ?? 'workspaces') !== 'agents' &&
-    readBotsEnabled() &&
+    selectSidebarShowsBots(state) &&
     !(entry.kind === 'bot' && entry.paused && state.botSidebarView.hidePausedBots) &&
     !(
       entry.kind === 'bot' &&

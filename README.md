@@ -336,6 +336,12 @@ Want to contribute or run locally? See our [CONTRIBUTING.md](.github/CONTRIBUTIN
 
 Windows code signing sponsored/provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
+### Custom macOS packages
+
+On the signing Mac, set the checkout's `orca.macSigningIdentity` Git setting to the SHA-1 fingerprint of a code signing identity in the keychain. `pnpm build:mac` and `pnpm build:mac:github` both use this certificate and the `local.orca.custom` bundle identifier.
+
+Set `version` in `package.json` before packaging a GitHub release. `pnpm build:mac:github` creates `dist/Orca-<version>-macOS-arm64.zip` for upload to the release. The signing key stays on the build Mac.
+
 ## License
 
 Orca is free and open source under the [MIT License](LICENSE).

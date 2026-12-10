@@ -37,12 +37,13 @@ import { SidebarBotsSplit, SidebarProjectsListSlot } from './SidebarBotsSplit'
 import { SidebarContentViewport } from './SidebarContentViewport'
 import { SidebarSectionDragOverlay } from './SidebarSectionDragOverlay'
 import { PROJECTS_SECTION_GROUP_KEY } from '../../../../shared/sidebar-list/sections/group-keys'
-import { useBotsEnabled } from '@/lib/bot-catalog'
 import { selectActivityInboxEnabled } from '@/lib/activity-center-enabled'
 import { StartupWorktreeRefreshStatus } from './worktree-list/listing/StartupWorktreeRefreshStatus'
 import { WorktreeCardsIntroNotice } from './workspace-card/template/WorktreeCardsIntroNotice'
 import {
   selectRailPageHidesWorkspaceList,
+  selectSidebarListBody,
+  selectSidebarShowsBots,
   selectWorkspaceListOpen,
   WORKSPACE_LIST_REGION_ID
 } from '@/components/app-rail/app-rail-layout'
@@ -102,10 +103,11 @@ function Sidebar({
   const sidebarWidth = useAppStore((s) => s.sidebarWidth)
   const setSidebarWidth = useAppStore((s) => s.setSidebarWidth)
   const repos = useAppStore((s) => s.repos)
-  const botsEnabled = useBotsEnabled()
   const startupWorktreeRefreshCompleted = useAppStore((s) => s.startupWorktreeRefreshCompleted)
   const settings = useAppStore((s) => s.settings)
-  const sidebarBody = useAppStore((s) => s.sidebarBody ?? 'workspaces')
+  const sidebarBody = useAppStore(selectSidebarListBody)
+  const botsVisible = useAppStore(selectSidebarShowsBots)
+  const botsOnly = sidebarBody === 'bots'
   const showAgentDashboard = settings?.experimentalAgentDashboardPopout === true
   // Frozen per profile at first load: new profiles get no Workspace board entry point at all.
   const workspaceBoardAvailable = isWorkspaceBoardAvailable(settings)
@@ -184,6 +186,12 @@ function Sidebar({
   }, [closeWorkspaceBoard, sidebarOpen, workspaceBoardRenderedOpen])
 
   useEffect(() => {
+    if (botsOnly) {
+      closeWorkspaceBoard()
+    }
+  }, [botsOnly, closeWorkspaceBoard])
+
+  useEffect(() => {
     if (!showAgentDashboard && agentDashboardDrawerOpen) {
       setAgentDashboardDrawerOpen(false)
     }
@@ -202,15 +210,15 @@ function Sidebar({
   const drawerCoversSeam =
     workspaceBoardRenderedOpen || (showAgentDashboard && agentDashboardDrawerOpen)
 
-  useWorkspaceRevealBodyRedirect(sidebarOpen && sidebarBody === 'agents')
+  const replayBotsReveal = useWorkspaceRevealBodyRedirect(sidebarBody)
   const projectsFirst = useAppStore((s) => s.sidebarProjectsFirst)
   const setProjectsFirst = useAppStore((s) => s.setSidebarProjectsFirst)
   const sidebarSectionDragSensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } })
   )
-  const botsShown = sidebarBody !== 'agents' && botsEnabled
-  // Projects folds only when Bots is shown, so turning bots off always brings the list back.
+  // The section splitter, order and fold controls only apply to the shared layout without the rail.
+  const botsShown = botsVisible && !botsOnly
   const projectsCollapsed = useAppStore(
     (s) => botsShown && s.collapsedGroups.has(PROJECTS_SECTION_GROUP_KEY)
   )
@@ -223,15 +231,22 @@ function Sidebar({
     [containerRef, dropOwnerRef, sidebarOpen]
   )
 
+  const botsList = botsVisible ? (
+    <React.Suspense fallback={null}>
+      <SidebarBotsSection
+        onOpenBot={closeWorkspaceBoard}
+        onRevealReady={replayBotsReveal}
+        reorderable={botsShown}
+      />
+    </React.Suspense>
+  ) : null
   const botsSection = botsShown ? (
     <SidebarBotsSplit
       key="bots"
       projectsCollapsed={projectsCollapsed}
       projectsFirst={projectsFirst}
     >
-      <React.Suspense fallback={null}>
-        <SidebarBotsSection onOpenBot={closeWorkspaceBoard} reorderable />
-      </React.Suspense>
+      {botsList}
     </SidebarBotsSplit>
   ) : null
   const projectsSection = (
@@ -334,7 +349,11 @@ function Sidebar({
                 <SidebarContentViewport>
                   {/* The inbox lists only what needs you; workspace search stays with Workspaces. */}
                   {activityInbox && sidebarBody === 'agents' ? null : <SidebarNav />}
-                  {projectsFirst ? [projectsSection, botsSection] : [botsSection, projectsSection]}
+                  {botsOnly
+                    ? botsList
+                    : projectsFirst
+                      ? [projectsSection, botsSection]
+                      : [botsSection, projectsSection]}
                 </SidebarContentViewport>
                 <SidebarSectionDragOverlay sidebarStyle={leftSidebarStyle} />
               </DndContext>

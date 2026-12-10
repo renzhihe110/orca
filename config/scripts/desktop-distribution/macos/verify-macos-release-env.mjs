@@ -14,14 +14,13 @@ const missing = required.filter((key) => {
 })
 
 if (missing.length > 0) {
-  // Allow local ad-hoc validation but fail production release before unsigned/unnotarized package can appear successful.
+  // Fail production release before an unsigned or unnotarized package can appear successful.
   console.error('Missing required macOS release signing environment variables:')
   for (const key of missing) {
     console.error(`- ${key}`)
   }
   console.error('')
-  console.error('Use `pnpm build:mac` for local ad-hoc builds, or provide the')
-  console.error('Developer ID + notarization credentials before running the')
-  console.error('production release build.')
+  console.error('Use `pnpm build:mac` for the local signing certificate, or provide the')
+  console.error('Developer ID and notarization credentials for a production release.')
   process.exit(1)
 }
