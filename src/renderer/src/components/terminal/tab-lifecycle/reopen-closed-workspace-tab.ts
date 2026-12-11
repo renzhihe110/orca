@@ -40,6 +40,17 @@ type ReopenRequest = {
   didNavigate: () => void
 }
 
+// A remote host may still have history after the local stack drains.
+export function canReopenClosedWorkspaceTab(state: AppState, worktreeId: string): boolean {
+  const owner = runtimeEnvironmentIdForWorkspaceOwner(state, { workspaceId: worktreeId })
+  return Boolean(
+    state.recentlyClosedTabKindsByWorktree[worktreeId]?.length ||
+    (owner.kind === 'resolved' && owner.environmentId) ||
+    (showsThreadListOnly(state.settings) && !isSecondaryAppWindow() && !isFloatingWorkspaceId(worktreeId) &&
+      Object.entries(state.recentlyClosedTabKindsByWorktree).some(([id, entries]) => entries?.length && listedWorkspace(state, id)))
+  )
+}
+
 export function reopenClosedWorkspaceTab(activeWorktreeId: string | null): void {
   const state = useAppStore.getState()
   const inPanel = isFloatingWorkspaceId(activeWorktreeId)

@@ -53,18 +53,8 @@ export function AppShellLeftColumn({
                   : ''
               }`
         }
-        style={
-          railOn
-            ? layout.sidebarOpen
-              ? layout.leftSidebarStyle
-              : undefined
-            : {
-                // Why: custom sidebar appearances are scoped to the sidebar root; mirror those vars onto the header in the same left-column panel.
-                ...(layout.sidebarOpen ? layout.leftSidebarStyle : undefined),
-                // Why: size from the wrapper's live width so the header tracks in-flight drag resizes (persisted to Zustand only on mouseup).
-                width: layout.sidebarOpen ? '100%' : undefined
-              }
-        }
+        // Match the wrapper's live width while the sidebar is being resized.
+        style={!railOn && layout.sidebarOpen ? { width: '100%' } : undefined}
       >
         {titlebarLeftControls}
       </div>
@@ -74,6 +64,7 @@ export function AppShellLeftColumn({
     <div
       // Rail pages' ⌘F treats focus left here (rail, list, left titlebar) as page focus.
       data-app-left-column=""
+      style={layout.sidebarOpen ? layout.leftSidebarStyle : undefined}
       data-sidebar-tinted={layout.sidebarOpen && layout.leftSidebarStyle ? '' : undefined}
       className={
         railOn
