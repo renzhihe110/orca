@@ -141,7 +141,8 @@ export function restoreRecentlyClosedTabPosition(
   getState: () => RestoreState,
   worktreeId: string,
   entityId: string,
-  position?: RecentlyClosedTabPosition
+  position?: RecentlyClosedTabPosition,
+  options?: { layoutOwnerHandled?: boolean }
 ): void {
   if (!position) {
     return
@@ -157,7 +158,9 @@ export function restoreRecentlyClosedTabPosition(
   }
   restoreHere(getState, worktreeId, entityId, position)
   // Main moves the reopened tab to where the window shows it, wherever that came from.
-  recordReopenedTabPosition(getState(), worktreeId, entityId, { ...position, groupId })
+  if (!options?.layoutOwnerHandled) {
+    recordReopenedTabPosition(getState(), worktreeId, entityId, { ...position, groupId })
+  }
 }
 
 function findReopenedTab(

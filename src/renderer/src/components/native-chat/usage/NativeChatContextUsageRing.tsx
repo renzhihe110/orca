@@ -178,10 +178,10 @@ export function NativeChatContextUsageRing({
                 strokeDashoffset={RING_CIRCUMFERENCE * (1 - filled / 100)}
               />
             </svg>
-            {/* Fixed space keeps a growing percentage from moving the last row of controls. */}
+            {/* Reserve space for typical values while letting wider text fit inside the button. */}
             <span
               aria-hidden="true"
-              className="w-8 text-right text-xs tabular-nums group-data-[compact=true]/toolbar:hidden"
+              className="min-w-8 whitespace-nowrap text-right text-xs tabular-nums group-data-[compact=true]/toolbar:hidden"
             >
               {percent}%
             </span>

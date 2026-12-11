@@ -19,6 +19,7 @@ import {
   recordingLayoutClose,
   recordingUserClose,
   reopenClosedTab,
+  type ClosedChatReopen,
   type ClosedTabReopenHost
 } from './closed-tab-reopen'
 
@@ -26,6 +27,7 @@ type ReopenCaller = {
   pairedDeviceId?: string
   clientKind?: 'mobile' | 'runtime'
   person: TabPerson
+  chat?: ClosedChatReopen
 }
 
 export abstract class OrcaRuntimeWithClosedTabReopen extends OrcaRuntimeWithRelayHostNotices {
@@ -130,13 +132,17 @@ export abstract class OrcaRuntimeWithClosedTabReopen extends OrcaRuntimeWithRela
       this.getWorkspaceSessionForWorktree(worktreeId)?.unifiedTabs?.[worktreeId] ?? []
     return {
       stack: this.closedTabs,
+      ...(caller.chat ? { chat: caller.chat } : {}),
       resolveWorktreeId: async (selector) =>
         this.getExplicitSessionWorktreeIdSelector(selector) ??
         (await this.resolveWorkspaceSelector(selector)).id,
       layoutWorkspace: mainLayout,
       tabIdOf: (worktreeId, kind, entityId) =>
+        mainLayout(worktreeId)?.tabs.find((tab) => tab.kind === kind && tab.entityId === entityId)
+          ?.id ??
         unifiedTabs(worktreeId).find((tab) => tab.contentType === kind && tab.entityId === entityId)
-          ?.id ?? null,
+          ?.id ??
+        null,
       browserPageOf: (worktreeId, browserTabId) => {
         const row = this.mobileSessionTabsByWorktree
           .get(worktreeId)

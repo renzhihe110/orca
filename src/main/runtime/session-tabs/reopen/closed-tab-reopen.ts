@@ -15,13 +15,23 @@ import {
   type ClosedTabReopenStack
 } from './closed-tab-reopen-stack'
 
+export type ClosedChatReopen = {
+  canOpen: (agent: string | undefined) => boolean
+  reveal: (worktreeId: string, sessionId: string) => Promise<boolean>
+}
+
 export type ClosedTabReopenHost = {
+  chat?: ClosedChatReopen
   stack: ClosedTabReopenStack
   resolveWorktreeId: (selector: string) => Promise<string>
   /** Main's layout of the workspace; undefined when main does not own it. */
   layoutWorkspace: (worktreeId: string) => WorkspaceLayout | undefined
   /** The saved tab-bar id of a tab by its kind and entity, read fresh after a write. */
-  tabIdOf: (worktreeId: string, kind: 'terminal' | 'browser', entityId: string) => string | null
+  tabIdOf: (
+    worktreeId: string,
+    kind: 'terminal' | 'browser' | 'agent-session',
+    entityId: string
+  ) => string | null
   browserPageOf: (
     worktreeId: string,
     browserTabId: string
@@ -129,11 +139,11 @@ export async function reopenClosedTab(
   viewer?: string
 ): Promise<RuntimeSessionTabsReopenClosedResult> {
   const worktreeId = await host.resolveWorktreeId(worktreeSelector)
-  const popped = host.stack.popFor(worktreeId, viewer)
+  const popped = host.stack.popFor(worktreeId, viewer, host.chat?.canOpen)
   if (!popped) {
     return { reopened: false }
   }
-  const { record, index } = popped
+  const { record, older } = popped
   const workspace = host.layoutWorkspace(worktreeId)
   // A closed group's tab takes main's fallback placement.
   const place =
@@ -160,11 +170,14 @@ export async function reopenClosedTab(
     tabId = await createFor(host, worktreeId, record, place)
   } catch (error) {
     // Nothing reopened: keep the record for the next try.
-    host.stack.restore(worktreeId, record, index)
+    host.stack.restore(worktreeId, record, older)
     throw error
   }
   if (!tabId) {
-    return { reopened: false }
+    // A deleted or relocated chat leaves older tabs available to the same undo.
+    return record.kind === 'agent-session'
+      ? reopenClosedTab(host, worktreeId, viewer)
+      : { reopened: false }
   }
   await restoreTabFields(host, worktreeId, tabId, record, place)
   host.publishRows(worktreeId)
@@ -182,6 +195,16 @@ async function createFor(
 ): Promise<string | null> {
   // The group only: moveTab then puts the tab at its index.
   const at = place ? { groupId: place.groupId } : {}
+  if (record.kind === 'agent-session') {
+    if (!(await host.chat?.reveal(worktreeId, record.sessionId))) {
+      return null
+    }
+    const tabId = host.tabIdOf(worktreeId, 'agent-session', record.sessionId)
+    if (!tabId) {
+      throw new Error('The restored chat was not published to the workspace.')
+    }
+    return tabId
+  }
   if (record.kind === 'terminal') {
     const entityId = await host.createTerminal(worktreeId, {
       ...at,
