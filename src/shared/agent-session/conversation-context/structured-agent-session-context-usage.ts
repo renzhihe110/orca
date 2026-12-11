@@ -123,7 +123,7 @@ function summarizeStructuredAgentContextFacts({
     return {
       usedTokens: fact.usedTokens,
       windowTokens: fact.windowTokens,
-      percentage: fact.percentage,
+      percentage: Math.round(fact.percentage),
       estimated: false,
       categories: fact.categories
     }

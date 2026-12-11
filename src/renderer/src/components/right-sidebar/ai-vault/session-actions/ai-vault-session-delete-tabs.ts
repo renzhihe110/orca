@@ -85,7 +85,7 @@ export function closeAiVaultSessionTabs(session: AiVaultSession): number {
     session
   )
   for (const tabId of agentSessionTabIds) {
-    state.closeUnifiedTab(tabId)
+    state.closeUnifiedTab(tabId, { recordClose: 'cleanup' })
   }
   // Route sole-pane terminal tabs through closeTerminalTab so remote-host PTYs close on their owning host too.
   for (const tabId of terminalTabIds) {

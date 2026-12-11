@@ -7,6 +7,7 @@ import type {
 import { hasRuntimeRpcErrorCode } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-error-code'
 import { focusTerminalTabSurface } from '@/components/terminal-pane/input/focus/focus-terminal-tab-surface'
 import { buildFrameDrawnTabSelectionPatch } from '@/store/slices/tabs/frame-drawn-follow-selection'
+import { waitForPairedChatTabRetirements } from '../../native-chat/tab-retirement/structured-agent-session-host-tab-retirement'
 import { useAppStore } from '../../../store/index'
 import { unwrapRuntimeRpcResult } from '../../rpc/calls/runtime-rpc-result'
 import { toRuntimeWorktreeSelector } from '../../rpc/targets/runtime-worktree-selector'
@@ -20,6 +21,8 @@ import {
 import { WEB_SESSION_TAB_RPC_TIMEOUT_MS } from './web-session-tab-rpc-timeout'
 import { afterPendingEntityTabs } from '../../workspace-layout/intents/layout-owner-pending-tabs'
 import { restoreRecentlyClosedTabPosition } from '@/store/slices/tabs/recently-closed-tab-position'
+import { activateStructuredAgentSessionTab } from '@/lib/agent-session/structured-agent-session-tab-activation'
+import type { ChatReopenFocus } from '@/lib/agent-session/open/reopen-closed-structured-session'
 import {
   sendTabChangeToLayoutOwner,
   type TabChange
@@ -31,7 +34,8 @@ export type ServerClosedTabReopen = 'reopened' | 'none' | 'unsupported'
 
 export async function reopenServerClosedTab(
   environmentId: string,
-  worktreeId: string
+  worktreeId: string,
+  focus: ChatReopenFocus
 ): Promise<ServerClosedTabReopen> {
   if (
     !serverLayoutApplyRoute(environmentId, worktreeId) ||
@@ -45,6 +49,7 @@ export async function reopenServerClosedTab(
   )
   let result: unknown
   try {
+    await waitForPairedChatTabRetirements(environmentId, worktreeId)
     result = unwrapRuntimeRpcResult(
       await call({
         method: 'session.tabs.reopenClosed',
@@ -71,21 +76,33 @@ export async function reopenServerClosedTab(
   // Focus is this window's own: show the tab the server's frame just drew.
   const tabId = serverLayoutApplyRoute(environmentId, worktreeId)?.desktopTabId(result.tabId)
   const state = useAppStore.getState()
-  const reopenedTab = tabId
-    ? state.unifiedTabsByWorktree[worktreeId]?.find((tab) => tab.id === tabId)
+  const tab = tabId
+    ? state.unifiedTabsByWorktree[worktreeId]?.find((row) => row.id === tabId)
     : undefined
-  if (reopenedTab) {
-    const patch = buildFrameDrawnTabSelectionPatch(state, worktreeId, reopenedTab)
+  if (tab?.contentType === 'agent-session') {
+    // The host placed the chat. A newer tab pick takes priority over activating it.
+    if (!focus.current(tab.entityId)) {
+      return 'none'
+    }
+    focus.navigate(() =>
+      activateStructuredAgentSessionTab({
+        worktreeId,
+        tabId: tab.id,
+        target: { kind: 'environment', environmentId }
+      })
+    )
+  } else if (tab) {
+    const patch = buildFrameDrawnTabSelectionPatch(state, worktreeId, tab)
     if (Object.keys(patch).length > 0) {
       useAppStore.setState(patch)
     }
     if (
-      reopenedTab.contentType === 'terminal' &&
+      tab.contentType === 'terminal' &&
       useAppStore.getState().activeWorktreeId === worktreeId &&
       typeof window !== 'undefined' &&
       typeof requestAnimationFrame === 'function'
     ) {
-      focusTerminalTabSurface(reopenedTab.entityId, undefined, {
+      focusTerminalTabSurface(tab.entityId, undefined, {
         shouldFocus: () => {
           const latest = useAppStore.getState()
           const activeGroup = latest.groupsByWorktree[worktreeId]?.find(
@@ -93,8 +110,8 @@ export async function reopenServerClosedTab(
           )
           return (
             latest.activeWorktreeId === worktreeId &&
-            activeGroup?.id === reopenedTab.groupId &&
-            activeGroup.activeTabId === reopenedTab.id
+            activeGroup?.id === tab.groupId &&
+            activeGroup.activeTabId === tab.id
           )
         }
       })
