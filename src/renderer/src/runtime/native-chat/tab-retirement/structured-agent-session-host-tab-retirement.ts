@@ -11,10 +11,38 @@ import { withLocalSessionTabCloseOwner } from '../../web-session-tabs-sync/closi
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { toRuntimeWorktreeSelector } from '../../rpc/targets/runtime-worktree-selector'
 
-const inFlightRetirements = new Map<string, Promise<boolean>>()
+const inFlightRetirements = new Map<
+  string,
+  { worktreeId: string; target: RuntimeClientTarget; promise: Promise<boolean> }
+>()
 
 function retirementKey(target: RuntimeClientTarget, worktreeId: string, sessionId: string): string {
   return `${target.kind}:${target.kind === 'environment' ? target.environmentId : 'local'}:${worktreeId}:${sessionId}`
+}
+
+export function pendingStructuredAgentSessionTabRetirement(
+  target: RuntimeClientTarget,
+  worktreeId: string,
+  sessionId: string
+): Promise<boolean> | undefined {
+  return inFlightRetirements.get(retirementKey(target, worktreeId, sessionId))?.promise
+}
+
+/** A server selects the closed tab, so wait for this workspace's existing chat closes first. */
+export async function waitForPairedChatTabRetirements(
+  environmentId: string,
+  worktreeId: string
+): Promise<void> {
+  await Promise.all(
+    Array.from(inFlightRetirements.values())
+      .filter(
+        (entry) =>
+          entry.worktreeId === worktreeId &&
+          entry.target.kind === 'environment' &&
+          entry.target.environmentId === environmentId
+      )
+      .map((entry) => entry.promise)
+  )
 }
 
 export function resolveStructuredSessionHostTabId(sessionId: string, tabId?: string): string {
@@ -52,7 +80,7 @@ export function retireStructuredAgentSessionTab(args: {
   const key = retirementKey(args.target, args.worktreeId, args.sessionId)
   const existing = inFlightRetirements.get(key)
   if (existing) {
-    return existing
+    return existing.promise
   }
   const hostTabId = resolveStructuredSessionHostTabId(args.sessionId, args.hostTabId)
   const closeSession = async (): Promise<boolean> => {
@@ -96,6 +124,6 @@ export function retireStructuredAgentSessionTab(args: {
   const promise = run().finally(() => {
     inFlightRetirements.delete(key)
   })
-  inFlightRetirements.set(key, promise)
+  inFlightRetirements.set(key, { worktreeId: args.worktreeId, target: args.target, promise })
   return promise
 }

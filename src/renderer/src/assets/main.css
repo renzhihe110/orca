@@ -2023,21 +2023,14 @@ body[data-modal-overlay-open]
   background-color: var(--background);
 }
 
-/* A tinted left sidebar differs from --shell-frame; fill behind the card's rounded left corners (both the
-   docked header at top-left and the list at bottom-left) so untinted frame patches don't peek through. */
-[data-shell-card] [data-sidebar-content-shell][data-sidebar-tinted],
-[data-shell-card]
-  [data-app-left-column][data-sidebar-tinted]
-  .titlebar-left:not(.titlebar-left-floating) {
+/* Fill behind the rounded corners from the column, below the tab strip's stacking layer. */
+[data-shell-card] :is([data-app-left-column], [data-sidebar-content-shell])[data-sidebar-tinted] {
   box-shadow: var(--shell-card-radius) 0 0 0 var(--worktree-sidebar);
 }
 
 :root:is([data-window-material], [data-theme-background])
   [data-shell-card]
-  :is(
-    [data-sidebar-content-shell][data-sidebar-tinted],
-    [data-app-left-column][data-sidebar-tinted] .titlebar-left:not(.titlebar-left-floating)
-  ) {
+  :is([data-app-left-column], [data-sidebar-content-shell])[data-sidebar-tinted] {
   box-shadow: none;
 }
 

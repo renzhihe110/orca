@@ -10,9 +10,6 @@ import { TabGroupPaneActionsMenu } from './TabGroupPaneActionsMenu'
 const QUICK_COMMANDS_SLOT_CLASS =
   'contents @max-[163px]/tab-strip:invisible @max-[163px]/tab-strip:absolute @max-[163px]/tab-strip:end-0 @max-[163px]/tab-strip:top-0 @max-[163px]/tab-strip:block group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[203px]/tab-strip:invisible group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[203px]/tab-strip:absolute group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[203px]/tab-strip:end-0 group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[203px]/tab-strip:top-0 group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[203px]/tab-strip:block'
 
-const PANE_ACTIONS_SINGLE_SLOT_CLASS =
-  'contents group-has-[[data-quick-commands-trigger]]/strip-actions:hidden group-has-[[data-quick-commands-trigger]]/strip-actions:@max-[163px]/tab-strip:contents group-has-[[data-quick-commands-trigger]]/strip-actions:group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[203px]/tab-strip:contents'
-
 type TabGroupStripActionsProps = {
   worktreeId: string
   groupId: string
@@ -55,26 +52,22 @@ export function TabGroupStripActions({
             isFocused={isFocused}
             overflowMenuOpen={paneActionsOpen}
             onOverflowMenuOpenChange={setPaneActionsOpen}
-            singleSlotOverflow={!hasSplitGroups}
           />
         </div>
       ) : null}
-      {hasSplitGroups || hasQuickCommandsTarget ? (
-        <div className="contents @max-[114px]/tab-strip:hidden group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[154px]/tab-strip:hidden">
-          <div className={hasSplitGroups ? 'contents' : PANE_ACTIONS_SINGLE_SLOT_CLASS}>
-            <TabGroupPaneActionsMenu
-              isFocused={isFocused}
-              onCloseGroup={hasSplitGroups ? onCloseGroup : undefined}
-              hasQuickCommandsTarget={hasQuickCommandsTarget}
-              open={paneActionsOpen}
-              onOpenChange={setPaneActionsOpen}
-              worktreeId={worktreeId}
-              groupId={groupId}
-              quickCommandsSlotRef={quickCommandsSlotRef}
-            />
-          </div>
-        </div>
-      ) : null}
+      {/* Reopen is a strip action even in a single pane beside the quick commands button. */}
+      <div className="contents @max-[114px]/tab-strip:hidden group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[154px]/tab-strip:hidden">
+        <TabGroupPaneActionsMenu
+          isFocused={isFocused}
+          onCloseGroup={hasSplitGroups ? onCloseGroup : undefined}
+          hasQuickCommandsTarget={hasQuickCommandsTarget}
+          open={paneActionsOpen}
+          onOpenChange={setPaneActionsOpen}
+          worktreeId={worktreeId}
+          groupId={groupId}
+          quickCommandsSlotRef={quickCommandsSlotRef}
+        />
+      </div>
     </div>
   )
 }

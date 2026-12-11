@@ -25,6 +25,7 @@ type ClosedTabFields = {
 export type ClosedTabRecord = ClosedTabFields &
   (
     | { kind: 'terminal'; startupCwd?: string; shellOverride?: string }
+    | { kind: 'agent-session'; sessionId: string; agent?: string }
     | {
         kind: 'editor'
         contentType: CommandOf<'openEditorTab'>['contentType']
@@ -63,7 +64,7 @@ function isEditorKind(kind: LayoutTab['kind']): kind is ClosedTabEditorKind {
   return EDITOR_KINDS.has(kind)
 }
 
-/** A closing tab's reopen record, or null for tabs that do not reopen (chats, simulators, rooms, previews). */
+/** A closing tab's reopen record, or null for tabs that do not reopen (simulators, rooms, previews). */
 export function closedTabRecordOf(
   workspace: WorkspaceLayout,
   tabId: string,
@@ -88,6 +89,14 @@ export function closedTabRecordOf(
       kind: 'terminal',
       ...(startupCwd ? { startupCwd } : {}),
       ...(shellOverride ? { shellOverride } : {})
+    }
+  }
+  if (tab.kind === 'agent-session') {
+    return {
+      ...fields,
+      kind: 'agent-session',
+      sessionId: tab.entityId,
+      agent: tab.agentSessionAgent
     }
   }
   if (tab.kind === 'browser') {
@@ -144,17 +153,24 @@ export class ClosedTabReopenStack {
   private readonly byWorkspace = new Map<string, ClosedTabRecord[]>()
 
   push(workspaceId: string, record: ClosedTabRecord): void {
-    const stack = [record, ...(this.byWorkspace.get(workspaceId) ?? [])]
+    this.keep(workspaceId, [record, ...(this.byWorkspace.get(workspaceId) ?? [])], record.kind)
+  }
+
+  private keep(workspaceId: string, stack: ClosedTabRecord[], kind: ClosedTabRecord['kind']): void {
     let sameKind = 0
-    const kept = stack.filter((entry) => entry.kind !== record.kind || ++sameKind <= MAX_PER_KIND)
+    const kept = stack.filter((entry) => entry.kind !== kind || ++sameKind <= MAX_PER_KIND)
     this.byWorkspace.set(workspaceId, kept.slice(0, MAX_PER_WORKSPACE))
   }
 
-  /** Puts back a record whose reopen failed where it was. */
-  restore(workspaceId: string, record: ClosedTabRecord, index: number): void {
+  /** Keep intervening closes ahead of a failed reopen and preserve any newer close of that tab. */
+  restore(workspaceId: string, record: ClosedTabRecord, older: readonly ClosedTabRecord[]): void {
+    if (this.holds(workspaceId, record.closedTabId)) {
+      return
+    }
     const stack = [...(this.byWorkspace.get(workspaceId) ?? [])]
-    stack.splice(index, 0, record)
-    this.byWorkspace.set(workspaceId, stack)
+    const index = stack.findIndex((entry) => older.includes(entry))
+    stack.splice(index === -1 ? stack.length : index, 0, record)
+    this.keep(workspaceId, stack, record.kind)
   }
 
   /** Whether a record of this tab is kept already (overlapping closes of one tab record once). */
@@ -167,12 +183,16 @@ export class ClosedTabReopenStack {
   /** The newest record `viewer` may reopen: another desktop's own tab stays for that desktop. */
   popFor(
     workspaceId: string,
-    viewer: string | undefined
-  ): { record: ClosedTabRecord; index: number } | undefined {
+    viewer: string | undefined,
+    canOpenChat?: (agent: string | undefined) => boolean
+  ): { record: ClosedTabRecord; older: readonly ClosedTabRecord[] } | undefined {
     const stack = this.byWorkspace.get(workspaceId) ?? []
-    const index = stack.findIndex(
-      (entry) => entry.kind !== 'browser' || !entry.clientView || entry.clientView === viewer
-    )
+    const index = stack.findIndex((entry) => {
+      if (entry.kind === 'agent-session') {
+        return canOpenChat?.(entry.agent) === true
+      }
+      return entry.kind !== 'browser' || !entry.clientView || entry.clientView === viewer
+    })
     if (index === -1) {
       return undefined
     }
@@ -180,7 +200,7 @@ export class ClosedTabReopenStack {
     if (stack.length === 0) {
       this.byWorkspace.delete(workspaceId)
     }
-    return { record: record!, index }
+    return { record: record!, older: stack.slice(index) }
   }
 
   /** A renamed workspace keeps its records under its new id; `rebase` moves paths with it. */

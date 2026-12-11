@@ -8,34 +8,22 @@ import {
 } from './tabs-empty-workspace'
 import { retireNativeChatTab } from '@/components/native-chat/session/native-chat-removed-tab-retirement'
 import { releaseRemovedChatTabsLater } from '@/components/native-chat/session/native-chat-removed-tab-releaser'
-import { retireStructuredAgentSessionReadOwner } from '@/components/native-chat/session/structured/read/structured-agent-session-read-owner-registry'
 import { anotherChatTabInWorktree, closedChatPaneTabIds } from './closed-chat-pane-ownership'
+import { closeChatTabOnHost } from './close-chat-tab-on-host'
 import type { TabsSlice, TabsSliceGet, TabsSliceSet } from './tabs-slice-contract'
 import { collapseWorktreeGroupLayout } from '../../../../../shared/workspace-layout/tab-groups/tab-group-layout-tree'
 import { findGroupForTab, findTabAndWorktree } from './tab-group-state'
 import { pickNextActiveTab, sanitizeRecentTabIds } from './tab-selection-history'
 import { dedupeTabOrder } from '../../../../../shared/workspace-layout/tab-groups/tab-order'
 import { buildActiveSurfacePatch } from './tabs-surface'
-import { beginStructuredAgentSessionTabClose } from '@/runtime/native-chat/tab-retirement/structured-agent-session-tab-retirement'
-import {
-  hasStructuredAgentSessionLaunchCancellationTombstone,
-  shouldRetainStructuredAgentSessionLaunchTab
-} from '@/lib/agent-session/launch/structured-agent-session-launch-registry'
-import { clearWebSessionFocusIntentIfMatches } from '@/runtime/web-session-tabs-sync/navigation/web-session-focus-intent'
 import { ownsGlobalSelection } from '../../workspaces/selection/global-selection-owner'
-import {
-  structuredAgentSessionFocusOwner,
-  structuredAgentSessionTargetForTab
-} from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import { omitRecordKeys } from '../worktrees/teardown/record-key-omission'
 import { removeTabsAttention } from '../workspace-attention/subject-attention-transitions'
 import { settleAttentionRemovedBy } from '../workspace-attention/attention-removal-follow-up'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import { closeContentTabThroughLayoutOwner } from './content-tab-close-through-layout-owner'
+import { pushRecentlyClosedTabKind } from './recently-closed-tabs'
 import { isEditorTabContentType } from '../editor/tabs/editor-tab-content-type'
-import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
-import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import { forgetDesktopCreatedServerTab } from '@/store/workspace-layout/frames/desktop-created-server-tabs'
 import {
   replaceRecordEntries,
@@ -85,43 +73,10 @@ export function createTabsCloseActions(
           worktreeId,
           (other) => other.executionHostId === tab.executionHostId
         )
-      if (tab.contentType === 'agent-session' && !retainedChatView) {
-        const provisional =
-          shouldRetainStructuredAgentSessionLaunchTab(worktreeId, tab.entityId) ||
-          hasStructuredAgentSessionLaunchCancellationTombstone(worktreeId, tab.entityId)
-        const target = structuredAgentSessionTargetForTab(state, tab)
-        if (!tab.executionHostId || !target) {
-          retireStructuredAgentSessionReadOwner(tab.entityId, null, tab.executionHostId ?? '')
-        }
-        if (target) {
-          if (provisional) {
-            clearWebSessionFocusIntentIfMatches(
-              structuredAgentSessionFocusOwner(target),
-              worktreeId,
-              `agent-session:${tab.entityId}`
-            )
-          }
-          beginStructuredAgentSessionTabClose({
-            target,
-            worktreeId,
-            sessionId: tab.entityId,
-            tabId: tab.id,
-            provisional,
-            layoutOwner: state,
-            // Switch point: main's frames draw this machine's chats, so main opens it again.
-            ...(ORCA_LAYOUT_OWNER_IS_MAIN &&
-            target.kind === 'local' &&
-            tab.agentSessionAgent &&
-            isTuiAgent(tab.agentSessionAgent)
-              ? { reopen: reopenChatTab(worktreeId, tab.entityId, tab.agentSessionAgent) }
-              : {})
-          })
-        } else {
-          // Closing still removes the tab; no host can be named to stop its chat on.
-          console.warn('[structured-agent-session] close found no owning host', tab.entityId)
-        }
-        // The unsent draft stays: it belongs to the conversation, which can be reopened from history.
-      }
+      const closedChat =
+        tab.contentType === 'agent-session' && !retainedChatView
+          ? closeChatTabOnHost(state, tab, opts)
+          : undefined
       const nextActiveTabId =
         group?.activeTabId === tabId
           ? wasLastTab
@@ -211,6 +166,15 @@ export function createTabsCloseActions(
                 ? { unreadTerminalTabs: nextUnreadTerminalTabs }
                 : {}),
               ...structuredAttention,
+              ...(closed && closedChat
+                ? {
+                    recentlyClosedTabKindsByWorktree: pushRecentlyClosedTabKind(
+                      current.recentlyClosedTabKindsByWorktree,
+                      worktreeId,
+                      closedChat
+                    )
+                  }
+                : {}),
               // Why: closing the last tab can leave the worktree selected but render-empty, so write the landing-state fallback directly.
               ...(shouldDeactivateWorktree ? emptiedWorktreeLandingPatch(current, worktreeId) : {}),
               ...(!shouldDeactivateWorktree && ownsGlobalSelection(current, worktreeId)
@@ -237,6 +201,9 @@ export function createTabsCloseActions(
           ...(isEditorTabContentType(tab.contentType)
             ? { recordClose: opts?.recordClose ?? editorTabReopenRecord(state, tab) }
             : {}),
+          ...(tab.contentType === 'agent-session'
+            ? { recordClose: closedChat ? 'user' : 'cleanup' }
+            : {}),
           closeHere: () => {
             closeHere()
             retireEditor()
@@ -254,9 +221,23 @@ export function createTabsCloseActions(
                     get,
                     // The tab is gone by now, so its chat's pane address is named here.
                     () =>
-                      set((current) =>
-                        removeTabsAttention(current, [tabId], closedChatPaneTabIds(current, tab))
-                      ),
+                      set((current) => ({
+                        ...removeTabsAttention(
+                          current,
+                          [tabId],
+                          closedChatPaneTabIds(current, tab)
+                        ),
+                        // Paired workspaces keep their close history at the owning server.
+                        ...(closedChat?.target.kind === 'local'
+                          ? {
+                              recentlyClosedTabKindsByWorktree: pushRecentlyClosedTabKind(
+                                current.recentlyClosedTabKindsByWorktree,
+                                worktreeId,
+                                closedChat
+                              )
+                            }
+                          : {})
+                      })),
                     { tabsBefore: state }
                   )
               }
@@ -277,21 +258,6 @@ export function createTabsCloseActions(
       return { closedTabId: tabId, wasLastTab, worktreeId }
     }
   }
-}
-
-/** Main opens the chat where it opens any chat this host lists: a host-kept chat comes back. */
-function reopenChatTab(worktreeId: string, sessionId: string, agent: TuiAgent): () => void {
-  return () =>
-    void import('@/lib/agent-session/launch/structured-agent-session-launch-surface').then(
-      ({ openStructuredAgentSessionProvisionalTab }) =>
-        openStructuredAgentSessionProvisionalTab({
-          worktreeId,
-          executionHostId: LOCAL_EXECUTION_HOST_ID,
-          sessionId,
-          agent,
-          activate: false
-        })
-    )
 }
 
 /** As the window's own reopen list: an unedited untitled placeholder or a rendered preview is not kept. */

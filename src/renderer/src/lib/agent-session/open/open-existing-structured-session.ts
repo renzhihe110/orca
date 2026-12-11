@@ -135,6 +135,7 @@ type DesktopInteractionOptions = {
   target?: RuntimeClientTarget
   deps?: StructuredSessionOpenAdapterDeps
   current?: () => boolean
+  activate?: StructuredSessionOpenDeps['activate']
   locate?: StructuredSessionOpenDeps['locate']
   initialize?: () => boolean
   onGroupMember?: (member: LocatedBotGroupMember) => void
@@ -242,9 +243,9 @@ async function executeDesktopStructuredSession(
   source: StructuredSessionOpenSource,
   owner: RuntimeClientTarget,
   deps: StructuredSessionOpenAdapterDeps,
-  options: Pick<DesktopInteractionOptions, 'locate' | 'onGroupMember'>
+  options: Pick<DesktopInteractionOptions, 'locate' | 'onGroupMember' | 'activate'>
 ): Promise<StructuredSessionOpenResult> {
-  const { locate, onGroupMember } = options
+  const { locate, onGroupMember, activate } = options
   let minimumReceivedFrame: number | undefined
   const party = (method: 'orchestration.partyLocation' | 'orchestration.partyOpen') =>
     wrapLocateForBotGroupMember(
@@ -280,7 +281,7 @@ async function executeDesktopStructuredSession(
       deps
         .tabs(target, owner)
         .some((row) => row.id === tab.id && row.sessionId === target.sessionId) &&
-      deps.activate({ ...target, target: owner }),
+      (activate ? activate(tab, target) : deps.activate({ ...target, target: owner })),
     refresh: async (target) => {
       if (captureBotGroupMemberTarget(target, owner, onGroupMember)) {
         return

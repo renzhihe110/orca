@@ -13,6 +13,11 @@ import { assertAgentSessionTabDestructiveMutationSupported } from './session-tab
 import { projectSessionTabsForClient } from './session-tabs-inventory'
 import { resolveSessionTabTarget } from './session-tab-target'
 import { callerTabPerson } from '../../../../bots/team-share/teammate-rules'
+import { revealClosedAgentSession } from '../structured-sessions/conversation/structured-agent-session-reveal'
+import {
+  clientOpensStructuredChatFromHistory,
+  supportsStructuredAgentSessions
+} from '../structured-sessions/structured-agent-session-policy'
 
 export const SESSION_TAB_CLOSE_METHODS = [
   defineLayoutWriteMethod({
@@ -175,11 +180,19 @@ export const SESSION_TAB_CLOSE_METHODS = [
           permission: 'workspace',
           share: 'not-shared',
           params: WorktreeTabSelector,
-          handler: async (params, { runtime, pairedDeviceId, clientKind, callerScope }) =>
-            runtime.reopenClosedSessionTab(params.worktree, {
-              pairedDeviceId,
-              clientKind,
-              person: callerTabPerson(callerScope)
+          handler: (params, context) =>
+            context.runtime.reopenClosedSessionTab(params.worktree, {
+              pairedDeviceId: context.pairedDeviceId,
+              clientKind: context.clientKind,
+              person: callerTabPerson(context.callerScope),
+              chat: {
+                canOpen: (agent) =>
+                  agent
+                    ? clientOpensStructuredChatFromHistory(context, agent)
+                    : supportsStructuredAgentSessions(context),
+                reveal: (worktreeId, sessionId) =>
+                  revealClosedAgentSession(context, worktreeId, sessionId)
+              }
             })
         })
       ]

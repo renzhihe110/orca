@@ -1,14 +1,21 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { Ellipsis, X } from 'lucide-react'
+import { Ellipsis, Undo2, X } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
+import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
+import { useAppStore } from '@/store'
+import {
+  canReopenClosedWorkspaceTab,
+  reopenClosedWorkspaceTab
+} from '../../terminal/tab-lifecycle/reopen-closed-workspace-tab'
 import { useNativeChatQuickCommandsMenu } from '../../native-chat/pane/actions/use-native-chat-quick-commands-menu'
 import { focusStripActionsReturnTarget } from './strip-actions-return-focus'
 import { isGroupFocusedInStore } from './is-group-focused-in-store'
@@ -42,6 +49,8 @@ export function TabGroupPaneActionsMenu({
   quickCommandsSlotRef
 }: TabGroupPaneActionsMenuProps): React.JSX.Element {
   const t = useTranslate()
+  const canReopen = useAppStore((state) => canReopenClosedWorkspaceTab(state, worktreeId))
+  const reopenShortcut = useOptionalShortcutLabel('tab.reopenClosed')
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
   const open = controlledOpen ?? uncontrolledOpen
   const setOpen = onControlledOpenChange ?? setUncontrolledOpen
@@ -122,6 +131,17 @@ export function TabGroupPaneActionsMenu({
               }
             }}
           >
+            <DropdownMenuItem
+              disabled={!canReopen}
+              onSelect={() => void reopenClosedWorkspaceTab(worktreeId)}
+            >
+              <Undo2 className="size-4" />
+              {t('keybindings.title.tabReopenClosed', 'Reopen closed tab')}
+              {reopenShortcut ? (
+                <DropdownMenuShortcut>{reopenShortcut}</DropdownMenuShortcut>
+              ) : null}
+            </DropdownMenuItem>
+            {(open && quickCommands.menu) || onCloseGroup ? <DropdownMenuSeparator /> : null}
             {open && quickCommands.menu ? (
               <>
                 {quickCommands.menu}

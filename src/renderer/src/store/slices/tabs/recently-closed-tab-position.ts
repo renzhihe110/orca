@@ -135,14 +135,15 @@ export function restoreRecentlyClosedTabPosition(
   getState: () => RestoreState,
   worktreeId: string,
   entityId: string,
-  position?: RecentlyClosedTabPosition
+  position?: RecentlyClosedTabPosition,
+  options?: { layoutOwnerHandled?: boolean }
 ): void {
   if (!position) {
     return
   }
   restoreHere(getState, worktreeId, entityId, position)
   // Switch point: main moves the reopened tab to where the window shows it, wherever that came from.
-  if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (ORCA_LAYOUT_OWNER_IS_MAIN && !options?.layoutOwnerHandled) {
     recordReopenedTabPosition(getState(), worktreeId, entityId, position.groupId)
   }
 }
