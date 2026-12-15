@@ -74,18 +74,12 @@ const AgentDashboardSidebarHost = lazyWithRetry(
   () => import('../dashboard/sidebar/AgentDashboardSidebarHost')
 )
 
-const MIN_WIDTH = 220
-const MAX_WIDTH = 500
-
 type SidebarProps = {
   worktreeScrollOffsetRef: React.MutableRefObject<number>
   worktreeScrollAnchorRef: React.MutableRefObject<VirtualizedScrollAnchor>
 }
 
-function Sidebar({
-  worktreeScrollOffsetRef,
-  worktreeScrollAnchorRef
-}: SidebarProps): React.JSX.Element {
+function Sidebar(props: SidebarProps): React.JSX.Element {
   // Whether the list shows: collapsed on a rail page (rail on) while the saved choice stays.
   const sidebarOpen = useAppStore(selectWorkspaceListOpen)
   // Why the saved choice: a rail page only hides the rows (zero width, inert), so their drafts, open dialogs, sort
@@ -94,7 +88,6 @@ function Sidebar({
   const hiddenByRailPage = useAppStore(selectRailPageHidesWorkspaceList)
   useRailPageListFocusRelease(hiddenByRailPage)
   const sidebarWidth = useAppStore((s) => s.sidebarWidth)
-  const setSidebarWidth = appStoreActions.setSidebarWidth
   const repoCount = useAppStore((s) => s.repos.length)
   const startupWorktreeRefreshCompleted = useAppStore((s) => s.startupWorktreeRefreshCompleted)
   const settings = useAppStore((s) => s.settings)
@@ -104,9 +97,7 @@ function Sidebar({
   const tabWindow = isTabWindow()
   const workspaceScoped = isSingleWorkspaceWindow()
   const setScoped = projectScoped || botScoped || workspaceScoped
-  const sidebarBody = useAppStore((s) =>
-    setScoped ? 'workspaces' : selectSidebarListBody(s)
-  )
+  const sidebarBody = useAppStore((s) => (setScoped ? 'workspaces' : selectSidebarListBody(s)))
   const showAgentDashboard = !setScoped && settings?.experimentalAgentDashboardPopout === true
   const botsVisible = useAppStore((s) => !setScoped && selectSidebarShowsBots(s))
   const botsOnly = sidebarBody === 'bots'
@@ -117,9 +108,7 @@ function Sidebar({
   const agentDashboardDrawerOpen = useAppStore((s) => s.agentDashboardDrawerOpen)
   const setAgentDashboardDrawerOpen = appStoreActions.setAgentDashboardDrawerOpen
   const agentReadFilter = useAppStore((s) => s.agentsReadFilter)
-  const setAgentReadFilter = appStoreActions.setAgentsReadFilter
   const agentGroupBy = useAppStore((s) => s.agentsGroupBy)
-  const setAgentGroupBy = appStoreActions.setAgentsGroupBy
   const [agentQuery, setAgentQuery] = React.useState('')
   const [agentOptionsTarget, setAgentOptionsTarget] = React.useState<HTMLDivElement | null>(null)
   const [activityCountTarget, setActivityCountTarget] = React.useState<HTMLSpanElement | null>(null)
@@ -193,10 +182,10 @@ function Sidebar({
   const { containerRef, onResizeStart } = useSidebarResize<HTMLDivElement>({
     isOpen: sidebarOpen,
     width: sidebarWidth,
-    minWidth: MIN_WIDTH,
-    maxWidth: MAX_WIDTH,
+    minWidth: 220,
+    maxWidth: 500,
     deltaSign: 1,
-    setWidth: setSidebarWidth,
+    setWidth: appStoreActions.setSidebarWidth,
     onDraftWidthChange: setSidebarLiveWidth
   })
 
@@ -270,9 +259,9 @@ function Sidebar({
               inbox={activityInbox}
               active={sidebarBody === 'agents'}
               readFilter={agentReadFilter}
-              setReadFilter={setAgentReadFilter}
+              setReadFilter={appStoreActions.setAgentsReadFilter}
               groupBy={agentGroupBy}
-              setGroupBy={setAgentGroupBy}
+              setGroupBy={appStoreActions.setAgentsGroupBy}
               query={agentQuery}
               setQuery={setAgentQuery}
               optionsTarget={agentOptionsTarget}
@@ -296,8 +285,8 @@ function Sidebar({
           )}
           <SidebarProjectsListSlot botsShown={botsShown} collapsed={projectsCollapsed}>
             <WorktreeList
-              scrollOffsetRef={worktreeScrollOffsetRef}
-              scrollAnchorRef={worktreeScrollAnchorRef}
+              scrollOffsetRef={props.worktreeScrollOffsetRef}
+              scrollAnchorRef={props.worktreeScrollAnchorRef}
               workspaceBoardOpen={workspaceBoardOpen}
               onWorktreeCardClick={closeWorkspaceBoard}
               // Omitted callbacks fall back to the no-op that turns the drag-to-board preview off.
@@ -358,8 +347,8 @@ function Sidebar({
                       isTab={tabWindow}
                       projectRepoId={projectClaim?.repoId}
                       onOpenBot={closeWorkspaceBoard}
-                      worktreeScrollOffsetRef={worktreeScrollOffsetRef}
-                      worktreeScrollAnchorRef={worktreeScrollAnchorRef}
+                      worktreeScrollOffsetRef={props.worktreeScrollOffsetRef}
+                      worktreeScrollAnchorRef={props.worktreeScrollAnchorRef}
                       workspaceBoardOpen={workspaceBoardOpen}
                       onWorktreeCardClick={closeWorkspaceBoard}
                       onWorkspaceBoardMenuOpenChange={setWorkspaceBoardMenuOpen}

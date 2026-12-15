@@ -141,7 +141,10 @@ export function createNativeChatPromptInput({
         to: promptTextPosition(doc, to ?? 0)
       })
     }),
-    capturePromptRewrite: () => isNativeChatComposerEditorDisposed(editor) ? null : nativeChatPromptEditCommands(editor).capturePromptRewrite(),
+    capturePromptRewrite: () =>
+      isNativeChatComposerEditorDisposed(editor)
+        ? null
+        : nativeChatPromptEditCommands(editor).capturePromptRewrite(),
     applyTextEdit: (edit) =>
       isNativeChatComposerEditorDisposed(editor) ? false : applyPromptTextChanges(editor, edit),
     insertSkill: whenLive((from, to, token, path) => {

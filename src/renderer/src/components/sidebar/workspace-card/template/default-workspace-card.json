@@ -38,7 +38,6 @@
     "metaRowTrailing": "vars.v2 && vars.hasMetaRow",
     "star": "!vars.hasWindowMarker && vars.compact && ws.isMain && !vars.folder",
     "inlineAgents": "!vars.hasWindowMarker && options.show.inlineAgents && !vars.compact",
-    "title": "trim(ws.title)",
     "headerActions": "vars.star || place.deleteQuickAction",
     "hoverBranch": "vars.newStyle ? ws.identity : vars.compact && vars.branch ? ws.branch : null",
     "hoverTitle": "len(vars.title) > 0 && vars.title != vars.hoverBranch ? vars.title : null",

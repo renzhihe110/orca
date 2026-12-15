@@ -51,10 +51,7 @@ export function closeChatTabOnHost(
     provisional,
     layoutOwner: state,
     // Main can draw the chat again when its host refuses to close it.
-    ...(
-    target.kind === 'local' &&
-    tab.agentSessionAgent &&
-    isTuiAgent(tab.agentSessionAgent)
+    ...(target.kind === 'local' && tab.agentSessionAgent && isTuiAgent(tab.agentSessionAgent)
       ? { reopen: reopenHostKeptChat(worktreeId, sessionId, tab.agentSessionAgent) }
       : {})
   })

@@ -379,7 +379,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
         onPointerDown={(e) => e.stopPropagation()}
         onDragStart={(e) => e.stopPropagation()}
         data-workspace-agent-row=""
- {...menuTrigger}
+        {...menuTrigger}
         data-agent-row-attention={attention ?? undefined}
         data-focused-agent-pane={highlighted ? 'true' : undefined}
         data-current={view?.current ? 'true' : undefined}

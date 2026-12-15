@@ -31,10 +31,7 @@ import type {
 } from '../../../../../../shared/sidebar-list/row-types'
 import { selectWorktreeActivityStatus } from '../../workspace-card/activity/use-worktree-activity-status'
 import { getVirtualRowTransform } from '../viewport/virtual-rows'
-import {
-  getProjectGroupHeaderPaddingLeft,
-  WORKTREE_SECTION_HEADER_PADDING_LEFT
-} from './indentation'
+import { getProjectGroupHeaderPaddingLeft } from './indentation'
 import { getWorktreeOptionId } from './option-dom'
 
 type ProjectAggregateCounts = {
@@ -255,7 +252,7 @@ export const ProjectWindowMarkerRowView = React.memo(function ProjectWindowMarke
   const paddingLeft =
     row.projectGroupDepth !== undefined
       ? getProjectGroupHeaderPaddingLeft(row.projectGroupDepth)
-      : WORKTREE_SECTION_HEADER_PADDING_LEFT
+      : getProjectGroupHeaderPaddingLeft(0)
 
   return (
     <ContextMenu>

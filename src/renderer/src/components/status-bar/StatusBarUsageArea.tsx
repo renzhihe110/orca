@@ -186,33 +186,33 @@ export function StatusBarUsageArea({
                     </>
                   ) : (
                     <>
-                                        {showUnitLabel ? <UsageUnitLabel display={usagePercentageDisplay} /> : null}
-                  {/* A picked machine with no usage still needs something to click. */}
-                  {rosterProviders.length === 0 ? (
-                    <span className="text-muted-foreground">
-                      {t('auto.components.status.bar.UsageRosterPanel.title', 'Usage')}
-                    </span>
-                  ) : null}
-                  {shownProviders.map((p) => (
-                    <ClippedRowProviderSegment
-                      key={p.provider}
-                      p={p}
-                      compact={usageCompact}
-                      display={usagePercentageDisplay}
-                      mode={usageMode}
-                      barMode={statusBarUsageMode}
-                      hostLabel={remoteOwner?.label}
-                    />
-                  ))}
-                  {hiddenProviders.length > 0 ? (
-                    <UsageOverflowChip
-                      hidden={hiddenProviders}
-                      providerCount={rosterProviders.length}
-                      display={usagePercentageDisplay}
-                      hostLabel={remoteOwner?.label}
-                    />
-                  ) : null}
-</>
+                      {showUnitLabel ? <UsageUnitLabel display={usagePercentageDisplay} /> : null}
+                      {/* A picked machine with no usage still needs something to click. */}
+                      {rosterProviders.length === 0 ? (
+                        <span className="text-muted-foreground">
+                          {t('auto.components.status.bar.UsageRosterPanel.title', 'Usage')}
+                        </span>
+                      ) : null}
+                      {shownProviders.map((p) => (
+                        <ClippedRowProviderSegment
+                          key={p.provider}
+                          p={p}
+                          compact={usageCompact}
+                          display={usagePercentageDisplay}
+                          mode={usageMode}
+                          barMode={statusBarUsageMode}
+                          hostLabel={remoteOwner?.label}
+                        />
+                      ))}
+                      {hiddenProviders.length > 0 ? (
+                        <UsageOverflowChip
+                          hidden={hiddenProviders}
+                          providerCount={rosterProviders.length}
+                          display={usagePercentageDisplay}
+                          hostLabel={remoteOwner?.label}
+                        />
+                      ) : null}
+                    </>
                   )}
                 </button>
               </DropdownMenuTrigger>

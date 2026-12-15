@@ -91,8 +91,9 @@ const NATIVE_CHAT_SYSTEM_FONT_FAMILY =
   '-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif'
 
 /** Labels, icons and spacing keep their 14px size at the 13px default; elsewhere they stay in 12–20. */
-function nativeChatUiFontSize(fontSize: number): number {
-  return fontSize === DEFAULT_NATIVE_CHAT_FONT_SIZE ? 14 : Math.max(12, Math.min(20, fontSize))
+function nativeChatUiFontSize(fontSize: number, matching = false): number {
+  const useDefault = !matching && fontSize === DEFAULT_NATIVE_CHAT_FONT_SIZE
+  return useDefault ? 14 : Math.max(12, Math.min(20, fontSize))
 }
 
 export function usesNativeChatSystemFont(
@@ -245,9 +246,7 @@ export function nativeChatAppearanceStyle(
     settings ? { ...settings, nativeChatAppearance: effectiveNativeChatAppearance } : settings
   )
   // Message text can scale up to 28px; labels, controls and spacing stay in the chat's 12–20 range.
-  const uiFontSize = matching
-    ? Math.max(12, Math.min(20, fontSize))
-    : nativeChatUiFontSize(fontSize)
+  const uiFontSize = nativeChatUiFontSize(fontSize, matching)
   const maxWidthPx = width === 'wide' ? 960 : width === 'full' ? Number.POSITIVE_INFINITY : 736
   const measuredWidth = nativeChatColumnWidthBucket(measuredColumnWidthPx)
   const columnWidthPx = Math.min(measuredWidth ?? (width === 'wide' ? 960 : 736), maxWidthPx)
@@ -324,8 +323,7 @@ export function useNativeChatAppearanceStyle(
   settings: NativeChatAppearanceStyleSettings | null | undefined,
   measuredColumnWidthPx?: number | null
 ): NativeChatAppearanceStyle {
-  const selectInputs = useShallow(selectNativeChatAppearanceSettings)
-  const inputs = selectInputs(settings)
+  const inputs = useShallow(selectNativeChatAppearanceSettings)(settings)
   const systemPrefersDark = useSystemPrefersDark()
   const measuredWidth = nativeChatColumnWidthBucket(measuredColumnWidthPx)
   return useMemo(

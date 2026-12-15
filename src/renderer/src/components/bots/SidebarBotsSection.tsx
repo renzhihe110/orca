@@ -84,11 +84,8 @@ export function SidebarBotsSection({
   const t = useTranslate()
   const hasRequests = useSharedBotRequests(!windowScoped).length > 0 && !windowScoped
   const savedCollapsed = useAppStore((s) => s.collapsedGroups.has(BOTS_GROUP_KEY))
-  const toggleCollapsedGroup = appStoreActions.toggleCollapsedGroup
   const activeWorkspaceId = useAppStore((s) =>
-    s.activeView === 'tasks' ||
-    s.activeView === 'activity' ||
-    selectActiveBotGroupRoomId(s) !== null
+    s.activeView === 'tasks' || s.activeView === 'activity' || selectActiveBotGroupRoomId(s) != null
       ? null
       : getActiveSidebarWorkspaceId(s.activeWorkspaceKey, s.activeWorktreeId)
   )
@@ -191,7 +188,6 @@ export function SidebarBotsSection({
   })
   const listRef = useRef<HTMLDivElement>(null)
   const hasEntries = savedEntries.length > 0
-  const showSectionBar = !tabScoped
   const showSearch = tabScoped ? false : windowScoped ? savedEntries.length >= 2 : hasEntries
   // Search shows the list in place and nothing drags while it is open. Its toggle lives only in the
   // unfolded header, so a search always starts unfolded.
@@ -204,7 +200,7 @@ export function SidebarBotsSection({
   const knownNoBot = useKnownNoBot(!windowScoped && !hasEntries)
   // Folds even while empty, so the onboarding card can be put away. A fold landing mid-search
   // (another writer) still leaves the results showing until the search ends.
-  const collapsed = showSectionBar ? savedCollapsed && !searchOpen : false
+  const collapsed = !tabScoped && savedCollapsed && !searchOpen
   const onShortcutWorkersChange = useBotWindowShortcutTargetsSync(windowScoped, entries, collapsed)
   // The + menu unmounts with the folded header's controls; a fold it didn't see must not reopen it on unfold.
   if (collapsed && newMenuOpen) {
@@ -231,10 +227,10 @@ export function SidebarBotsSection({
       endForReveal()
       setPendingRenameKey(entryKey)
       if (useAppStore.getState().collapsedGroups.has(BOTS_GROUP_KEY)) {
-        toggleCollapsedGroup(BOTS_GROUP_KEY)
+        appStoreActions.toggleCollapsedGroup(BOTS_GROUP_KEY)
       }
     },
-    [endForReveal, toggleCollapsedGroup]
+    [endForReveal]
   )
   if (pendingRenameKey !== null && !entries.some((entry) => entry.id === pendingRenameKey)) {
     setPendingRenameKey(null)
@@ -246,7 +242,7 @@ export function SidebarBotsSection({
   }, [pendingRenameKey, collapsed])
   const toggleBots = (): void => {
     if (!search.endForFold()) {
-      toggleCollapsedGroup(BOTS_GROUP_KEY)
+      appStoreActions.toggleCollapsedGroup(BOTS_GROUP_KEY)
     }
   }
   const collapseLabel = collapsed
@@ -263,12 +259,12 @@ export function SidebarBotsSection({
       className={cn(
         'flex min-h-0 flex-col',
         windowScoped && 'flex-1',
-        !showSectionBar && 'pt-1',
+        tabScoped && 'pt-1',
         searchOpen && 'grow'
       )}
     >
       {/* Each folded face is a button of its own above the shared fold button. */}
-      {showSectionBar ? (
+      {!tabScoped ? (
         <BotSidebarSectionHeader
           windowScoped={windowScoped}
           reorderable={reorderable}
