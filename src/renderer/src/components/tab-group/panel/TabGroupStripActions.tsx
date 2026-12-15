@@ -62,7 +62,10 @@ export function TabGroupStripActions({
         </div>
       ) : null}
       {/* Reopen is a strip action even in a single pane beside the quick commands button. */}
-      <div ref={paneActionsSlotRef} className="contents @max-[114px]/tab-strip:hidden group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[154px]/tab-strip:hidden">
+      <div
+        ref={paneActionsSlotRef}
+        className="contents @max-[114px]/tab-strip:hidden group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[154px]/tab-strip:hidden"
+      >
         <TabGroupPaneActionsMenu
           isFocused={isFocused}
           onCloseGroup={hasSplitGroups ? onCloseGroup : undefined}

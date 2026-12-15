@@ -26,6 +26,7 @@ import { canNavigateWorktreeHistory } from '@/app-shell/chrome/titlebar-worktree
 import { registerUnmountedWorkspaceCycleShortcutListener } from './unmounted-workspace-cycle-shortcut'
 import { moveActiveTabToNewWindow } from '@/lib/workspace/ownership/move-active-tab-to-new-window'
 import { isModalBackdropShown } from '@/lib/overlay-interaction/visible-overlay'
+import { isMac } from '../../app-shell/chrome/app-window-chrome'
 import { isWebClientLocation } from '../../app-shell/platform/web-client-location'
 
 export function toggleQuickCommandsMenuFromShortcut(): void {

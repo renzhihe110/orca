@@ -95,6 +95,9 @@ function getActionLabel(actionId: AiActionId, t: Translate = translate): string 
   if (actionId === 'conversationName') {
     return t('settings.chat.names.recipe', 'Chat name')
   }
+  if (actionId === 'promptEnhancement') {
+    return t('settings.chat.promptEnhancement.title', 'Prompt enhancement')
+  }
   if (actionId === 'dictationCleanup') {
     return ''
   }
