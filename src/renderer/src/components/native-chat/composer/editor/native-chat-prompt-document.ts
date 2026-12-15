@@ -256,13 +256,12 @@ export function applyPromptTextChanges(
   const tr = closeHistory(editor.state.tr)
   // Last first, so the earlier positions still hold; small steps keep tracked positions mapped.
   for (let index = changes.length - 1; index >= 0; index--) {
-    const { text } = changes[index]
     const [from, to] = [before[index * 2], before[index * 2 + 1]]
     // Markers, numbers and indents within a line need no slice fitting, which dominates long lists.
-    if (!text.includes('\n')) {
-      tr.insertText(text, from, to)
+    if (!changes[index].text.includes('\n')) {
+      tr.insertText(changes[index].text, from, to)
     } else {
-      const content = editor.schema.nodeFromJSON(promptTextContent(text))
+      const content = editor.schema.nodeFromJSON(promptTextContent(changes[index].text))
       tr.replaceRange(from, to, new Slice(content.content, 1, 1))
     }
   }

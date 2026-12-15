@@ -189,24 +189,24 @@ export const SESSION_TAB_CLOSE_METHODS = [
     }
   }),
   // Commits a main-owned workspace close and waits for publication.
-        defineLayoutWriteMethod({
-          name: 'session.tabs.reopenClosed',
-          permission: 'workspace',
-          share: 'not-shared',
-          params: WorktreeTabSelector,
-          handler: (params, context) =>
-            context.runtime.reopenClosedSessionTab(params.worktree, {
-              pairedDeviceId: context.pairedDeviceId,
-              clientKind: context.clientKind,
-              person: callerTabPerson(context.callerScope),
-              chat: {
-                canOpen: (agent) =>
-                  agent
-                    ? clientOpensStructuredChatFromHistory(context, agent)
-                    : supportsStructuredAgentSessions(context),
-                reveal: (worktreeId, sessionId) =>
-                  revealClosedAgentSession(context, worktreeId, sessionId)
-              }
-            })
-        })
+  defineLayoutWriteMethod({
+    name: 'session.tabs.reopenClosed',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: WorktreeTabSelector,
+    handler: (params, context) =>
+      context.runtime.reopenClosedSessionTab(params.worktree, {
+        pairedDeviceId: context.pairedDeviceId,
+        clientKind: context.clientKind,
+        person: callerTabPerson(context.callerScope),
+        chat: {
+          canOpen: (agent) =>
+            agent
+              ? clientOpensStructuredChatFromHistory(context, agent)
+              : supportsStructuredAgentSessions(context),
+          reveal: (worktreeId, sessionId) =>
+            revealClosedAgentSession(context, worktreeId, sessionId)
+        }
+      })
+  })
 ]

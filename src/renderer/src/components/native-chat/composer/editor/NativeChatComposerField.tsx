@@ -129,19 +129,10 @@ export function NativeChatComposerField({
   const editorSelect = useLatestHandler(onTextareaSelect)
   // An open picker takes Tab first; another mode's hint outranks the suggestion.
   const suggestion = autocomplete.mode === 'none' ? promptSuggestion : undefined
-  const placeholderSuggestion =
+  const canShowHint =
     !launchPrompt && !editSession && !goalMode?.active && placeholderHint == null && !disabled
-      ? suggestion
-      : undefined
-  // A disabled box already dims to half, so its hint keeps the faint tone.
-  const showsIdleHint =
-    idleHint != null &&
-    !disabled &&
-    !launchPrompt &&
-    !editSession &&
-    !goalMode?.active &&
-    placeholderHint == null &&
-    suggestion == null
+  const placeholderSuggestion = canShowHint ? suggestion : undefined
+  const showsIdleHint = canShowHint && idleHint != null && suggestion == null
   const editorKeyDownCapture = useLatestHandler((event: React.KeyboardEvent<HTMLDivElement>) => {
     if (
       !imeEnterGesture.ownsKeyDown(event) &&

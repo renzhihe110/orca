@@ -109,7 +109,7 @@ export function WorkerDockRoster(props: {
   const elsewhere = useWorkerDockElsewhere(props.elsewhere)
   // Every shown Other chats row counts, openable or not; only openable ones take focus.
   const showsWorkers = ownShown || elsewhere.lines > 0
-  const { composerQueue } = props
+  const { expanded, rows, expandedDetail, composerQueue } = props
   const queuedCount = composerQueue?.controller.cards.length ?? 0
   const shown = showsWorkers || queuedCount > 0
   const present = useWorkerDockPresence(props.expanded)
@@ -141,7 +141,6 @@ export function WorkerDockRoster(props: {
   })
   // Re-read after the list's size changes (rows also change height in place); scrolling re-reads
   // it from onScroll.
-  const { expanded, rows, expandedDetail } = props
   useLayoutEffect(
     () => refade(),
     [refade, expanded, listRows, budget, rows, rowWindow.totalSize, expandedDetail]

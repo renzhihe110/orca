@@ -160,7 +160,9 @@ export function renderWorktreeSectionHeaderRow(
   const toggleHeader = (event: React.MouseEvent | React.KeyboardEvent): void =>
     toggleSectionHeaderCollapse(event, { collapseKey, canToggle }, ctx)
   // Why: repo/project/status/pinned/other-windows share compact section chrome; flat "All" stays a simple label.
-  const showHeaderCollapseAffordance = isProjectHeader ? canToggle : canCollapseSectionHeader(row, headerWorkspaceStatus !== null)
+  const showHeaderCollapseAffordance = isProjectHeader
+    ? canToggle
+    : canCollapseSectionHeader(row, headerWorkspaceStatus !== null)
   const collapseAffordance = showHeaderCollapseAffordance ? (
     <SectionHeaderCollapseAffordance
       collapsed={isHeaderCollapsed}
@@ -303,7 +305,9 @@ export function renderWorktreeSectionHeaderRow(
                 : undefined
             }
           >
-            {isProjectHeader && (<div className="-ml-2.5 -mr-1 w-5 shrink-0">{collapseAffordance}</div>)}
+            {isProjectHeader && (
+              <div className="-ml-2.5 -mr-1 w-5 shrink-0">{collapseAffordance}</div>
+            )}
             {/* Stretch the title’s grab area to row height; action attributes exclude buttons while padding still arms drag. */}
             <div
               data-repo-header-drag-handle={isDraggableRepoHeader ? '' : undefined}
@@ -340,7 +344,9 @@ export function renderWorktreeSectionHeaderRow(
 
               <div className="min-w-0 flex-1">
                 <div className="flex min-w-0 items-center gap-1.5">
-                  <div className={cn('min-w-0 truncate leading-4', headerTitleSize, headerTitleTone)}>
+                  <div
+                    className={cn('min-w-0 truncate leading-4', headerTitleSize, headerTitleTone)}
+                  >
                     {label}
                   </div>
                   {isRepoHeader ? <ProjectHeaderAttentionButton row={row} label={label} /> : null}

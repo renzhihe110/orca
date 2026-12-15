@@ -104,11 +104,9 @@ function shellStartupFiles(
 }
 
 function fishStartupFilePaths(home: string, configHome: string | undefined): readonly string[] {
-  const fishDir = fishConfigDir(home, configHome)
-  return [
-    ...fishSnippetPaths(posix.join(fishDir, FISH_SNIPPET_DIR)),
-    posix.join(fishDir, FISH_CONFIG_FILE)
-  ]
+  const dir = fishConfigDir(home, configHome)
+  const snippets = fishSnippetPaths(posix.join(dir, FISH_SNIPPET_DIR))
+  return [...snippets, posix.join(dir, FISH_CONFIG_FILE)]
 }
 
 function fishConfigDir(home: string, configHome: string | undefined): string {

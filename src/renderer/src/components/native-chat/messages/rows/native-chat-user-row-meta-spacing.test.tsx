@@ -150,9 +150,11 @@ it('renders no hover-strip :has() band-aid above a NEW divider', () => {
   expect(wrapperEl?.className).not.toContain('has-[')
 })
 
-it('charges the unified 28px in-flow user footer in the virtualizer row height estimate', () => {
+it('includes the 8px turn gap and 28px in-flow user footer in the virtualizer row height estimate', () => {
   const metrics = nativeChatRowContentMetrics(userPrompt, DEFAULT_ROW_TYPOGRAPHY)
   const chrome = { hasReceipt: false, hasStatus: false, hasTurnDiff: false }
 
-  expect(estimateNativeChatRowHeight(metrics, chrome, DEFAULT_ROW_TYPOGRAPHY)).toBe(70)
+  expect(estimateNativeChatRowHeight(metrics, chrome, DEFAULT_ROW_TYPOGRAPHY)).toBe(
+    22 + 20 + 8 + 28
+  )
 })

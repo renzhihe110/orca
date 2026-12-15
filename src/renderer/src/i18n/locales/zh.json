@@ -2460,7 +2460,6 @@
     "activityWaitingSuffix": "有待处理活动"
   },
   "worktreeJumpPalette": {
-    "noMatches": "没有匹配项",
     "matchLabel": {
       "comment": "评论",
       "issue": "议题",
