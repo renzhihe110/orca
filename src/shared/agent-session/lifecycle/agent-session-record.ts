@@ -7,6 +7,7 @@ import {
 } from './rewind/agent-session-rewind'
 import { isAgentSessionLaunchArgs } from './records/agent-session-launch-args'
 import {
+  type CodexTitleSync,
   hasValidOptionalConversationNamingFields,
   type AgentSessionProviderConversationTitle
 } from '../conversation-naming/agent-session-conversation-name'
@@ -160,6 +161,8 @@ export type AgentSessionRecord = AgentSessionProviderSwitchFields & {
    *  never replaces a user's name, and a window's pre-upgrade tab rename only fills a name Orca
    *  chose. */
   conversationNameSource?: 'user'
+  /** Only new Orca Codex chats opt in. Terminal markers also suppress legacy renames. */
+  codexTitleSync?: CodexTitleSync
   /** Last title reported for the active provider session so restarts ignore unchanged snapshots. */
   providerConversationTitle?: AgentSessionProviderConversationTitle
   /** When the user's Sleep stopped this chat; the next admitted send clears it. */

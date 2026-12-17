@@ -54,6 +54,9 @@ import {
 import {
   setAgentSessionRecordConversationName,
   setAgentSessionRecordProviderConversationTitle,
+  applyConversationTitle,
+  type ConversationTitleCommand,
+  withCodexTitleTarget,
   setAgentSessionRecordUserName,
   type AgentSessionUserNameExpectation,
   type AgentSessionUserNameWrite
@@ -80,13 +83,7 @@ export type AgentSessionRecordCommand =
       now: number
       expectation?: AgentSessionUserNameExpectation
     }
-  | {
-      kind: 'name-if-current'
-      name: string | null
-      expected?: string | null
-      contextId: string | null
-      now: number
-    }
+  | ConversationTitleCommand
   | { kind: 'launch-directory'; launchDirectory: string; now: number }
   | { kind: 'options'; args: AgentSessionOptionsReplacement }
   | { kind: 'pick-option'; args: AgentSessionOptionPick }
@@ -167,19 +164,17 @@ export function applyAgentSessionRecordCommand(
         command.now,
         command.expectation
       )
+      if (result.applied && command.write === 'rename') {
+        result.record = withCodexTitleTarget(result.record, 'user')
+      }
       return { record: result.record, result }
     }
-    case 'name-if-current':
-      if (
-        record.conversationNameSource === 'user' ||
-        (command.expected !== undefined &&
-          (record.conversationName ?? null) !== command.expected) ||
-        (record.providerContextBoundary?.operationId ?? null) !== command.contextId
-      ) {
-        return { record, result: null }
-      }
-      next = setAgentSessionRecordConversationName(record, command.name, command.now)
-      break
+    case 'codex-seed':
+    case 'codex-sync':
+    case 'name-if-current': {
+      const result = applyConversationTitle(record, command)
+      return { record: result ?? record, result }
+    }
     case 'launch-directory':
       next = pinAgentSessionRecordLaunchDirectory(record, command.launchDirectory, command.now)
       break
@@ -214,6 +209,20 @@ export function applyAgentSessionRecordCommand(
         command.launched,
         command.args.link
       )
+      // Bind once to the original created thread, never to an adopted or replacement handle.
+      if (
+        next.provider === 'codex' &&
+        next.codexTitleSync?.phase === 'pending' &&
+        !next.codexTitleSync.threadId &&
+        !record.providerContextBoundary &&
+        record.providerHandleChain.length === 0 &&
+        command.args.link.origin === 'created'
+      ) {
+        next = {
+          ...next,
+          codexTitleSync: { ...next.codexTitleSync, threadId: command.args.link.handle.nativeId }
+        }
+      }
       break
     case 'instructions-key':
       next = recordAgentSessionInstructionsKey(record, command.receipt)

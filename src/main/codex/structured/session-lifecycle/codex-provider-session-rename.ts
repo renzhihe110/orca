@@ -22,6 +22,7 @@ import {
   LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV
 } from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
 import { CODEX_SHORT_LIVED_PROBE_APP_SERVER_ARGS } from '../../../codex-cli/codex-read-only-app-server-args'
+import { syncCodexTitle, type CodexTitleStore } from './codex-title-sync'
 import type { CodexSession } from './codex-structured-session-state'
 
 export type CodexProviderInvocationDeps = CodexStructuredInvocationDeps & {
@@ -58,29 +59,30 @@ const EMPTY_ROLLOUT_RETRY_DELAYS_MS = [50, 200] as const
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
-async function setThreadName(
-  request: CodexAppServerRpc['request'],
-  threadId: string,
-  name: string
-): Promise<void> {
+async function setThreadName(attempt: () => Promise<void>, guarded: boolean): Promise<void> {
   for (const delay of EMPTY_ROLLOUT_RETRY_DELAYS_MS) {
     try {
-      await request('thread/name/set', { threadId, name }, { timeoutMs: RENAME_TIMEOUT_MS })
+      await attempt()
       return
     } catch (error) {
-      if (!(error instanceof Error) || !EMPTY_ROLLOUT.test(error.message)) {
+      if (
+        !(error instanceof Error) ||
+        (!EMPTY_ROLLOUT.test(error.message) &&
+          !(guarded && /not materialized yet|no rollout found for thread id/i.test(error.message)))
+      ) {
         throw error
       }
       await wait(delay)
     }
   }
-  await request('thread/name/set', { threadId, name }, { timeoutMs: RENAME_TIMEOUT_MS })
+  await attempt()
 }
 
 /** Codex's own /rename is `thread/name/set`. It names an unloaded thread straight in the
  *  account's thread store, so a chat at rest takes it from a short-lived app-server without
  *  resuming the thread. */
 export async function renameCodexProviderSession(input: {
+  titleStore?: CodexTitleStore
   session: CodexSession | undefined
   record: AgentSessionRecord
   providerSessionId: string
@@ -88,17 +90,34 @@ export async function renameCodexProviderSession(input: {
   invocation?: CodexProviderInvocationDeps
 }): Promise<void> {
   const { session, providerSessionId, name } = input
+  // Every retry rechecks the native title, including after a rollout becomes readable.
+  const rename = (request: CodexAppServerRpc['request']) =>
+    setThreadName(async () => {
+      if (input.record.codexTitleSync) {
+        if (input.titleStore) {
+          await syncCodexTitle(
+            input.titleStore,
+            input.record,
+            providerSessionId,
+            request,
+            RENAME_TIMEOUT_MS
+          )
+        }
+        return
+      }
+      await request(
+        'thread/name/set',
+        { threadId: providerSessionId, name },
+        { timeoutMs: RENAME_TIMEOUT_MS }
+      )
+    }, Boolean(input.record.codexTitleSync))
   const live = session && !session.ended && !session.connection.closed ? session : null
   if (live?.threadId === providerSessionId) {
     // Ephemeral threads reject metadata updates in Codex and never appear in its history.
     if (live.ephemeral) {
       return
     }
-    await setThreadName(
-      (method, params, options) => live.connection.request(method, params, options),
-      providerSessionId,
-      name
-    )
+    await rename((method, params, options) => live.connection.request(method, params, options))
     return
   }
   const { record, invocation } = input
@@ -113,7 +132,7 @@ export async function renameCodexProviderSession(input: {
     throw new Error('Codex rename invocation is not configured')
   }
   await runCodexProviderAppServer(record, invocation, { timeoutMs: RENAME_TIMEOUT_MS }, (rpc) =>
-    setThreadName(rpc.request, providerSessionId, name)
+    rename(rpc.request)
   )
 }
 
