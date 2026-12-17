@@ -265,6 +265,8 @@ export const electronViteConfig: UserConfig = {
       ...DARK_BUILD_DEFINES
     },
     resolve: {
+      // Composer extensions must share one ProseMirror plugin key registry across pnpm peer paths.
+      dedupe: ['@tiptap/core', '@tiptap/pm'],
       alias: {
         ...markdownParserAliases,
         // Pin the browser-safe UMD entry so an unpatched package.json cannot bundle lib/addon-ligatures.mjs (which imports node:diagnostics_channel).
