@@ -266,6 +266,8 @@ export const electronViteConfig: UserConfig = {
       ...DARK_BUILD_DEFINES
     },
     resolve: {
+      // Composer extensions must share one ProseMirror plugin key registry across pnpm peer paths.
+      dedupe: ['@tiptap/core', '@tiptap/pm'],
       alias: {
         ...markdownParserAliases,
         '@renderer': resolve('src/renderer/src'),
