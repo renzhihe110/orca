@@ -36,6 +36,7 @@ import { changeCodexThreadGoalWithSettings } from '../threads/codex-structured-t
 import { runCodexBackgroundWorkProbes } from '../background-work/codex-background-terminals'
 import * as backgroundStops from '../background-work/codex-background-task-stops'
 import * as prompts from '../prompts/codex-structured-prompt-ownership'
+import { observeCodexTitle } from './codex-title-sync'
 import { renameCodexProviderSession } from './codex-provider-session-rename'
 import { approveCodexAutoReviewDenial } from './codex-auto-review-approval'
 import * as codexRewind from '../threads/codex-structured-rewind'
@@ -57,8 +58,9 @@ export class CodexStructuredSessionAdapter implements SessionAdapter {
     this.atRestCommands = deps.atRestCommands
     this.notificationRetries = createCodexStructuredNotificationRetry({
       sessionFor: (sessionId) => this.sessions.get(sessionId),
-      translate: (sessionId, session, method, params, observedAt, dispatchSequenceAtReceipt) =>
-        ev.translateCodexNotification({
+      translate: (sessionId, session, method, params, observedAt, dispatchSequenceAtReceipt) => {
+        observeCodexTitle(deps, sessionId, method, params)
+        return ev.translateCodexNotification({
           sessionId,
           session,
           method,
@@ -67,6 +69,7 @@ export class CodexStructuredSessionAdapter implements SessionAdapter {
           dispatchSequenceAtReceipt,
           emit: (current, event) => this.emit(current, event)
         })
+      }
     })
     this.teardown = new CodexStructuredSessionTeardown({
       sessions: this.sessions,
@@ -100,6 +103,7 @@ export class CodexStructuredSessionAdapter implements SessionAdapter {
     renameCodexProviderSession({
       ...input,
       session: this.sessions.get(input.record.sessionId),
+      titleStore: this.deps.titleStore,
       invocation: this.deps.providerInvocation
     })
 

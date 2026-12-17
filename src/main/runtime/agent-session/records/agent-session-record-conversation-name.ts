@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util'
 import {
   isAgentSessionProviderConversationTitle,
   normalizeAgentSessionConversationName,
@@ -182,5 +183,107 @@ export type CompareAndSetConversationName = (
   sessionId: string,
   name: string | null,
   expected?: string | null,
-  contextId?: string | null
+  contextId?: string | null,
+  codexSource?: 'seed' | 'ai'
 ) => Promise<AgentSessionRecord | null>
+
+// Format only the native target, leaving the Orca label untouched.
+export function codexTitleName(value: unknown): string | null {
+  const title = normalizeAgentSessionConversationName(value)?.replace(/^(?:【Orca】\s*)+/, '')
+  return title ? `【Orca】${title}` : null
+}
+
+// Keep the first final candidate durable even if the native thread opens after a later rename.
+export function withCodexTitleTarget(
+  record: AgentSessionRecord,
+  source: 'seed' | 'ai' | 'user',
+  value = record.conversationName
+): AgentSessionRecord {
+  const sync = record.codexTitleSync
+  if (
+    record.provider !== 'codex' ||
+    !sync ||
+    (sync.phase !== 'pending' && sync.phase !== 'temporary') ||
+    sync.target?.source === 'user' ||
+    (sync.target?.source === 'ai' && source !== 'user') ||
+    (source === 'seed' && (sync.target || sync.phase === 'temporary'))
+  ) {
+    return record
+  }
+  const name = codexTitleName(value)
+  return name ? { ...record, codexTitleSync: { ...sync, target: { source, name } } } : record
+}
+
+export type ConversationTitleCommand =
+  | {
+      kind: 'codex-seed'
+      name: string
+    }
+  | {
+      kind: 'codex-sync'
+      expected: NonNullable<AgentSessionRecord['codexTitleSync']>
+      next: NonNullable<AgentSessionRecord['codexTitleSync']>
+    }
+  | {
+      kind: 'name-if-current'
+      codexSource?: 'seed' | 'ai'
+      name: string | null
+      expected?: string | null
+      contextId: string | null
+      now: number
+    }
+
+export function nameIfCurrentCommand(
+  name: string | null,
+  expected?: string | null,
+  contextId: string | null = null,
+  codexSource?: 'seed' | 'ai'
+) {
+  return {
+    kind: 'name-if-current' as const,
+    name,
+    expected,
+    contextId,
+    codexSource,
+    now: Date.now()
+  }
+}
+
+// The session transaction commits the local title and the provider intent together.
+export function applyConversationTitle(
+  record: AgentSessionRecord,
+  command: ConversationTitleCommand
+): AgentSessionRecord | null {
+  let next: AgentSessionRecord
+  switch (command.kind) {
+    case 'codex-seed':
+      next = withCodexTitleTarget(record, 'seed', command.name)
+      break
+    case 'codex-sync':
+      // A late RPC must never revert an external takeover or a newer title selection.
+      next =
+        record.provider === 'codex' &&
+        record.providerHandleChain.at(-1)?.handle.nativeId === command.expected.threadId &&
+        record.codexTitleSync?.threadId === command.expected.threadId &&
+        (command.next.phase === 'external' ||
+          isDeepStrictEqual(record.codexTitleSync, command.expected))
+          ? { ...record, codexTitleSync: command.next }
+          : record
+      break
+    case 'name-if-current':
+      if (
+        record.conversationNameSource === 'user' ||
+        (command.expected !== undefined &&
+          (record.conversationName ?? null) !== command.expected) ||
+        (record.providerContextBoundary?.operationId ?? null) !== command.contextId
+      ) {
+        return null
+      }
+      next = setAgentSessionRecordConversationName(record, command.name, command.now)
+      if (command.codexSource && command.name) {
+        next = withCodexTitleTarget(next, command.codexSource)
+      }
+      break
+  }
+  return next
+}

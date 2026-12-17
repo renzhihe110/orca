@@ -203,6 +203,20 @@ export function structuredChatNamingDeps(
         ? null
         : { error: result.error, errorCode: result.errorCode, failureOutput: result.failureOutput }
     },
+    onCodexTitle: async (record, seedOnly) => {
+      const host = getStructuredAgentSessionHost()
+      if (!host) {
+        return
+      }
+      // When automatic naming is off the seed belongs only to Codex.
+      const committed = seedOnly
+        ? await host.deps.store.updateRecord(record.sessionId, {
+            kind: 'codex-seed',
+            name: seedOnly
+          })
+        : record
+      host.deps.nameProviderConversation?.(committed)
+    },
     onNamed: (workspaceId, sessionId) => {
       try {
         // Lists that show the chat without its tab, a closed one too, learn the name from the feed.

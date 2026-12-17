@@ -1,3 +1,5 @@
+import { codexTitleName } from './agent-session-record-conversation-name'
+import type { AgentSessionReserveRequest } from '../ownership/agent-session-reservation-admission'
 import { AGENT_SESSION_FOUNDING_FENCE } from '../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import {
@@ -19,6 +21,27 @@ export type AgentSessionRecordIdentity = Pick<
   | 'conversationName'
   | 'conversationNameSource'
 >
+
+// Only creation admissions can opt in; picked, imported and replayed records keep their behavior.
+export function newCodexTitleSync(
+  request: AgentSessionReserveRequest
+): Pick<AgentSessionRecord, 'codexTitleSync'> {
+  if (
+    request.provider !== 'codex' ||
+    request.hostTab === false ||
+    request.adoptedHandleLink ||
+    request.forkedFrom
+  ) {
+    return {}
+  }
+  const name = codexTitleName(request.conversationName)
+  return {
+    codexTitleSync: {
+      phase: 'pending',
+      ...(name ? { target: { source: request.conversationNameSource ?? 'seed', name } } : {})
+    }
+  }
+}
 
 export function agentSessionRecordIdentityFields(
   identity: AgentSessionRecordIdentity,

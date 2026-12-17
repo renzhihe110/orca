@@ -80,7 +80,10 @@ export function syncStructuredSessionLocationFromStore(
 
 export function createStructuredAgentSessionTabSurface(
   host: Parameters<typeof setStructuredAgentSessionTabVisibility>[0] & {
-    deps: Pick<StructuredAgentSessionHostDeps, 'recoveryCapsule' | 'now'> & {
+    deps: Pick<
+      StructuredAgentSessionHostDeps,
+      'recoveryCapsule' | 'now' | 'nameProviderConversation'
+    > & {
       store: Pick<
         AgentSessionRecordStore,
         | 'getVisibleSessionTabIndex'
@@ -105,6 +108,13 @@ export function createStructuredAgentSessionTabSurface(
   >,
   recover: (ids: readonly string[]) => Promise<void>
 ) {
+  // Reopening a tab can be the first opportunity to finish a pending write after a crash.
+  const resumeTitle = (sessionId: string) => {
+    const record = host.deps.store.getRecord(sessionId)
+    if (record?.provider === 'codex' && record.codexTitleSync?.target) {
+      host.deps.nameProviderConversation?.(record)
+    }
+  }
   return {
     rekeyWorkspaceLocations: (sessionIds: readonly string[]): void => {
       const atRest: { conversation: AgentSessionConversationView; markerAt?: number }[] = []
@@ -156,6 +166,7 @@ export function createStructuredAgentSessionTabSurface(
           delivery.publishSavedStatusGroup((publish) =>
             visit((record, markerAt) => {
               publish(record, markerAt)
+              resumeTitle(record.sessionId)
             })
           ),
         recover
@@ -166,6 +177,7 @@ export function createStructuredAgentSessionTabSurface(
     showSessionTabs: async (sessionIds: readonly string[]) => {
       const result = await host.deps.store.showSessionTabs(sessionIds)
       sessionIds.forEach(delivery.publishStatus)
+      sessionIds.forEach(resumeTitle)
       return result
     },
     notifySessionTabHidden: (sessionId: string, tabId?: string): void =>
@@ -195,10 +207,10 @@ export function createStructuredAgentSessionTabSurface(
         background: options?.background,
         ...(visible ? { now: host.deps.now?.() ?? Date.now() } : {})
       })
-      if (!visible) {
-        if (!options?.deferHiddenNotice) {
-          notifyTabHidden(host, sessionId, actualId ?? undefined)
-        }
+      if (visible) {
+        resumeTitle(sessionId)
+      } else if (!options?.deferHiddenNotice) {
+        notifyTabHidden(host, sessionId, actualId ?? undefined)
       }
       delivery.publishStatus(sessionId)
       // Tab visibility and handle closure jointly determine status-row lifetime.
