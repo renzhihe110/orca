@@ -43,7 +43,10 @@ import {
   requireWritableAgentSessionRecord,
   type AgentSessionStoreState
 } from '../records/agent-session-store-state'
-import { agentSessionRecordIdentityFields } from '../records/agent-session-record-founding'
+import {
+  agentSessionRecordIdentityFields,
+  newCodexTitleSync
+} from '../records/agent-session-record-founding'
 import {
   agentSessionAccountHomesEqual,
   type AgentSessionAccountHome
@@ -260,6 +263,7 @@ function createAgentSessionRecord(
 ): AgentSessionRecord {
   return {
     ...agentSessionRecordIdentityFields(request, request.now),
+    ...newCodexTitleSync(request),
     // Adopted head links must carry the first reservation's fence.
     providerHandleChain: request.adoptedHandleLink ? [request.adoptedHandleLink] : [],
     lease: {

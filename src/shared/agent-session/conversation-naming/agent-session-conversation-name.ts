@@ -79,3 +79,12 @@ export function hasValidOptionalConversationNamingFields(record: Record<string, 
       isAgentSessionProviderConversationTitle(record.providerConversationTitle))
   )
 }
+
+/** Native rename intent survives restarts independently of the displayed Orca title. */
+export type CodexTitleSync = {
+  phase: 'pending' | 'temporary' | 'completed' | 'external'
+  threadId?: string
+  target?: { source: 'seed' | 'ai' | 'user'; name: string }
+  lastWritten?: string
+  writing?: string
+}

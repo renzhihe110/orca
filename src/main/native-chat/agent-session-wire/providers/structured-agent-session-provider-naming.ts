@@ -71,12 +71,19 @@ export function createStructuredAgentSessionProviderNaming(deps: {
       if (stopped) {
         return Promise.resolve()
       }
-      if (record.conversationNameSource !== 'user' || !record.conversationName) {
+      // Opted-in chats never fall through to legacy user renames, even after completion.
+      const sync = record.provider === 'codex' ? record.codexTitleSync : undefined
+      const name = sync
+        ? sync.target?.name
+        : record.conversationNameSource === 'user'
+          ? record.conversationName
+          : undefined
+      if (!name || (sync && (!sync.threadId || !['pending', 'temporary'].includes(sync.phase)))) {
         return Promise.resolve()
       }
       const occurrence = {
         record,
-        name: record.conversationName,
+        name,
         sequence: ++sequence,
         inheritance
       }

@@ -35,6 +35,7 @@ export type StructuredChatNamingDeps = {
     firstPrompt: string,
     shouldExecute?: () => boolean
   ) => Promise<StructuredChatNameGeneration>
+  onCodexTitle?: (record: AgentSessionRecord, seedOnly?: string) => Promise<void>
   onNamed: (workspaceId: string, sessionId: string) => void
   logger: StructuredAgentSessionLogger
   wait?: (ms: number) => Promise<void>

@@ -20,7 +20,7 @@ import { readAgentSessionContinuationSourceTitle } from '../../shared/agent-sess
 import { ownRetainedString } from '../../shared/text/own-retained-string'
 import type { StructuredAgentSessionConversationNaming } from './agent-session-wire/host/structured-agent-session-host-types'
 import { neverThrowingStructuredAgentSessionLogger } from './agent-session-wire/host/structured-agent-session-logger'
-import { keepsAutomaticGeneration } from './conversation-naming/structured-chat-automatic-generation'
+import * as namingWork from './conversation-naming/structured-chat-automatic-generation'
 import { createStructuredChatProviderNamer } from './conversation-naming/structured-chat-provider-name'
 import { sleep } from '#shared/timers/sleep'
 
@@ -146,12 +146,7 @@ export function createStructuredChatNamingHandler(deps: StructuredChatNamingDeps
     return null
   }
   async function setName(store: NamingStore, record: AgentSessionRecord, name: string) {
-    const named = await store.compareAndSetConversationName(
-      record.sessionId,
-      name,
-      record.conversationName ?? null,
-      contextId(record)
-    )
+    const named = await namingWork.commitChatName(deps, store, record, name, 'ai')
     if (named) {
       forget(record.sessionId)
       providerNamer.clearAutomaticFallback(record.sessionId)
@@ -197,11 +192,12 @@ export function createStructuredChatNamingHandler(deps: StructuredChatNamingDeps
     if (!automatic) {
       return { ...request, firstPrompt }
     }
-    const seeded = await store.compareAndSetConversationName(
-      record.sessionId,
+    const seeded = await namingWork.commitChatName(
+      deps,
+      store,
+      record,
       readAgentSessionContinuationSourceTitle(firstPrompt) ?? conversationNameSeed(firstPrompt),
-      null,
-      contextId(record)
+      'seed'
     )
     if (!seeded?.conversationName) {
       return null
@@ -214,7 +210,8 @@ export function createStructuredChatNamingHandler(deps: StructuredChatNamingDeps
     if (nextRequest && nextRequest !== request && !nextRequest.automatic) {
       return { ...nextRequest, record: seeded }
     }
-    return nextRequest === request && keepsAutomaticGeneration(deps.getSettings(), request.record)
+    return nextRequest === request &&
+      namingWork.keepsAutomaticGeneration(deps.getSettings(), request.record)
       ? request
       : null
   }
@@ -245,6 +242,9 @@ export function createStructuredChatNamingHandler(deps: StructuredChatNamingDeps
         return
       }
       attempted.set(summary.sessionId, contextId(record))
+      if (namingWork.seedWithoutGeneration(deps, record, hostStartedAt, warn)) {
+        return
+      }
       work.run(record, true)
     } catch (error) {
       warn(summary.sessionId, error)

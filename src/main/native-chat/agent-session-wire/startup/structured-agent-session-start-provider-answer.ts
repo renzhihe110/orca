@@ -120,7 +120,15 @@ export async function recordStartedHandle(
   const { link } = event
   if (!link) {
     // Only an already-proven handle permits open without a new link.
-    return store.getRecord(event.sessionId)?.lease.provenHandleLinkId != null
+    const current = store.getRecord(event.sessionId)
+    if (
+      current?.lease.provenHandleLinkId &&
+      current.provider === 'codex' &&
+      current.codexTitleSync
+    ) {
+      context.deps.nameProviderConversation?.(current)
+    }
+    return current?.lease.provenHandleLinkId != null
   }
   try {
     const committed = await store.updateRecord(event.sessionId, {
@@ -129,7 +137,10 @@ export async function recordStartedHandle(
       launched: context.deps.turnContext?.launchedInstructions?.(event.sessionId) ?? null
     })
     // Inherit only a committed new context; a resumed CLI keeps its own later title.
-    if (event.newConversation ?? (link.origin === 'created' || link.origin === 'forked')) {
+    if (
+      (committed.provider === 'codex' && committed.codexTitleSync) ||
+      (event.newConversation ?? (link.origin === 'created' || link.origin === 'forked'))
+    ) {
       context.deps.nameProviderConversation?.(committed)
     }
     return true
