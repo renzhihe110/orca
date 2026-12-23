@@ -21,9 +21,10 @@ export const shellApi = {
 
   openInFileManager: (
     path: string,
-    ownerHostId: ExecutionHostId
+    ownerHostId: ExecutionHostId,
+    mode?: 'open-directory'
   ): Promise<ShellOpenLocalPathResult> =>
-    ipcRenderer.invoke('shell:openInFileManager', path, ownerHostId),
+    ipcRenderer.invoke('shell:openInFileManager', path, ownerHostId, mode),
 
   openInExternalEditor: (
     request: ShellOpenExternalEditorRequest

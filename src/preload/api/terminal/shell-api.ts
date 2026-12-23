@@ -18,7 +18,8 @@ export type ShellApi = {
   openPath: (path: string, ownerHostId: ExecutionHostId) => Promise<void>
   openInFileManager: (
     path: string,
-    ownerHostId: ExecutionHostId
+    ownerHostId: ExecutionHostId,
+    mode?: 'open-directory'
   ) => Promise<ShellOpenLocalPathResult>
   openInExternalEditor: (
     request: ShellOpenExternalEditorRequest

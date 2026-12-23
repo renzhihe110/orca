@@ -5,7 +5,8 @@ import {
   DropdownMenuSeparator
 } from '@/components/ui/dropdown-menu'
 import { DropdownMenuPointAnchor } from '@/components/ui/dropdown-menu-point-anchor'
-import { Bell, BellOff, Pencil, Pin, PinOff, Unlink } from 'lucide-react'
+import { Bell, BellOff, GitBranch, Pencil, Pin, PinOff, Unlink } from 'lucide-react'
+import { branchDisplayName } from '../../workspace-card/identity/worktree-branch-display'
 import { cn } from '@/lib/class-names'
 import { WorktreeRowOpenInSubMenu } from '../open/WorktreeRowOpenInSubMenu'
 import { WorktreeDeveloperMenu } from '../open/WorktreeDeveloperMenu'
@@ -103,6 +104,10 @@ export function WorktreeContextMenuPopup({
   const isThreadHome = !isMultiContext && isThreadHomeWorktree(worktree)
   // The folder that older threads share holds several of them, so only a thread of its own is deleted.
   const deletable = !isThreadHome || threadDeleteCount > 0
+  const branchName =
+    folderWorkspaceId || repo?.kind === 'folder' || worktree.isBare
+      ? ''
+      : branchDisplayName(worktree.branch).trim()
   useWorktreeContextMenuDeleteShortcut({
     enabled:
       menuOpen &&
@@ -258,6 +263,18 @@ export function WorktreeContextMenuPopup({
                     connectionId={repo?.connectionId ?? null}
                     disabled={isDeleting}
                   />
+              {branchName && (
+                <DropdownMenuItem
+                  disabled={isDeleting}
+                  onSelect={() => window.api.ui.writeClipboardText(branchName)}
+                >
+                  <GitBranch className="size-3.5" />
+                  {t(
+                    'auto.components.sidebar.WorktreeContextMenu.copyCurrentBranch',
+                    'Copy Current Branch Name'
+                  )}
+                </DropdownMenuItem>
+              )}
                   <WorktreeCopySubMenu model={model} />
                   <WorktreeLineageSubMenu model={model} />
                   <WorktreeProjectGroupSubMenu model={model} />

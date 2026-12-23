@@ -154,8 +154,8 @@ export function registerShellHandlers(
 
   ipc.handle(
     'shell:openInFileManager',
-    (_event, path: string, ownerHostId: unknown): Promise<ShellOpenLocalPathResult> =>
-      openInFileManager(core, path, ownerHostId)
+    (_event, path: string, ownerHostId: unknown, mode?: 'open-directory') =>
+      openInFileManager(core, path, ownerHostId, mode)
   )
 
   ipc.handle(
