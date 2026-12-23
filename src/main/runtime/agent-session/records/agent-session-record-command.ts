@@ -51,16 +51,7 @@ import {
   type AgentSessionOptionPick,
   type AgentSessionRanOptions
 } from './agent-session-record-options'
-import {
-  setAgentSessionRecordConversationName,
-  setAgentSessionRecordProviderConversationTitle,
-  applyConversationTitle,
-  type ConversationTitleCommand,
-  withCodexTitleTarget,
-  setAgentSessionRecordUserName,
-  type AgentSessionUserNameExpectation,
-  type AgentSessionUserNameWrite
-} from './agent-session-record-conversation-name'
+import * as titles from './agent-session-record-conversation-name'
 import {
   applyAgentSessionProviderSwitchCommand,
   type AgentSessionProviderSwitchCommand
@@ -79,11 +70,11 @@ export type AgentSessionRecordCommand =
   | {
       kind: 'user-name'
       name: string
-      write: AgentSessionUserNameWrite
+      write: titles.AgentSessionUserNameWrite
       now: number
-      expectation?: AgentSessionUserNameExpectation
+      expectation?: titles.AgentSessionUserNameExpectation
     }
-  | ConversationTitleCommand
+  | titles.ConversationTitleCommand
   | { kind: 'launch-directory'; launchDirectory: string; now: number }
   | { kind: 'options'; args: AgentSessionOptionsReplacement }
   | { kind: 'pick-option'; args: AgentSessionOptionPick }
@@ -146,10 +137,10 @@ export function applyAgentSessionRecordCommand(
   let next: AgentSessionRecord
   switch (command.kind) {
     case 'name':
-      next = setAgentSessionRecordConversationName(record, command.name, command.now)
+      next = titles.setAgentSessionRecordConversationName(record, command.name, command.now)
       break
     case 'provider-title':
-      next = setAgentSessionRecordProviderConversationTitle(
+      next = titles.setAgentSessionRecordProviderConversationTitle(
         record,
         command.title,
         command.now,
@@ -157,7 +148,7 @@ export function applyAgentSessionRecordCommand(
       )
       break
     case 'user-name': {
-      const result = setAgentSessionRecordUserName(
+      const result = titles.setAgentSessionRecordUserName(
         record,
         command.name,
         command.write,
@@ -165,14 +156,14 @@ export function applyAgentSessionRecordCommand(
         command.expectation
       )
       if (result.applied && command.write === 'rename') {
-        result.record = withCodexTitleTarget(result.record, 'user')
+        result.record = titles.withCodexTitleTarget(result.record, 'user')
       }
       return { record: result.record, result }
     }
     case 'codex-seed':
     case 'codex-sync':
     case 'name-if-current': {
-      const result = applyConversationTitle(record, command)
+      const result = titles.applyConversationTitle(record, command)
       return { record: result ?? record, result }
     }
     case 'launch-directory':

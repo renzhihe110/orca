@@ -7,7 +7,7 @@ import { usePetUrl } from './usePetUrl'
 import type { DetectedSpriteCacheEntry } from './pet-blob-cache'
 import { PET_SIZE_DEFAULT, type CustomPet } from '../../../../shared/pets/pet-types'
 import { useAppStore } from '../../store'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-capture'
 import { getAgentStatusEpochNow } from '@/lib/agent-status/evidence/agent-status-epoch-clock'
 import { AGENT_STATUS_STALE_AFTER_MS } from '../../../../shared/agent-status/contracts/agent-status-freshness'
@@ -32,7 +32,10 @@ function usePetPresentation(dragging: boolean, dragAnimation: PetDragAnimation, 
     createPetFailureSelector(getAgentStatusEpochNow, AGENT_STATUS_STALE_AFTER_MS)
   )
   const baseAnimation = useAppStore(selectBaseAnimation)
-  const failed = useAppStore(selectFailure)
+  const failed = useAppStoreFields(
+    ['agentStatusByPaneKey', 'acknowledgedAgentsByPaneKey', 'agentStatusEpoch'],
+    selectFailure
+  )
   return {
     activity: failed ? ('failed' as const) : baseAnimation,
     animation: resolvePetAnimationName(baseAnimation, { dragging, dragAnimation, hovering })

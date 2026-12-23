@@ -103,7 +103,12 @@ export function NativeChatBackgroundTaskRun({
       {/* The status mark holds the transcript's 14px icon column, so the title meets the text column. */}
       <span className="flex w-3.5 shrink-0 justify-center">
         {summarizeFailure ? (
-          <TriangleAlert aria-hidden className="size-3.5 text-destructive" />
+          <>
+            <TriangleAlert aria-hidden className="size-3.5 text-destructive" />
+            <span className="sr-only">
+              {t('components.native-chat.backgroundTasks.commandFailed', 'Command failed')}
+            </span>
+          </>
         ) : row.exitCode !== null ? (
           // Its exit code carries the outcome, so the glyph matches the command rows in a run.
           <NativeChatToolRunIcon
@@ -123,9 +128,7 @@ export function NativeChatBackgroundTaskRun({
       </span>
       <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
         <span className="min-w-0 truncate text-chat-foreground" title={row.label}>
-          {summarizeFailure
-            ? t('components.native-chat.backgroundTasks.commandFailed', 'Command failed')
-            : label}
+          {label}
         </span>
         <span className="ml-auto shrink-0 font-sans text-xs tabular-nums text-chat-foreground-faint">
           {row.exitCode === null ? (

@@ -11,7 +11,8 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
-import { useAppStore } from '@/store'
+import { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import {
   canReopenClosedWorkspaceTab,
   reopenClosedWorkspaceTab
@@ -90,7 +91,10 @@ export function TabGroupPaneActionsMenu({
   quickCommandsSlotRef
 }: TabGroupPaneActionsMenuProps): React.JSX.Element {
   const t = useTranslate()
-  const canReopen = useAppStore((state) => canReopenClosedWorkspaceTab(state, worktreeId))
+  const canReopen = useAppStoreFields(
+    [...workspaceOwnerKeys, 'recentlyClosedTabKindsByWorktree'],
+    (state) => canReopenClosedWorkspaceTab(state, worktreeId)
+  )
   const reopenShortcut = useOptionalShortcutLabel('tab.reopenClosed')
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
   const requestedOpen = controlledOpen ?? uncontrolledOpen

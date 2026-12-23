@@ -10,12 +10,15 @@ import type { AppState } from '@/store/types'
 
 const reopeningWorkspaces = new Set<string>()
 
-function reopenServerEnvironment(state: AppState, worktreeId: string): string | undefined {
+type ReopenState = Parameters<typeof runtimeEnvironmentIdForWorkspaceOwner>[0] &
+  Pick<AppState, 'recentlyClosedTabKindsByWorktree'>
+
+function reopenServerEnvironment(state: ReopenState, worktreeId: string): string | undefined {
   const owner = runtimeEnvironmentIdForWorkspaceOwner(state, { workspaceId: worktreeId })
   return owner?.kind === 'resolved' ? owner.environmentId?.trim() : undefined
 }
 
-export function canReopenClosedWorkspaceTab(state: AppState, worktreeId: string): boolean {
+export function canReopenClosedWorkspaceTab(state: ReopenState, worktreeId: string): boolean {
   return Boolean(
     state.recentlyClosedTabKindsByWorktree[worktreeId]?.length ||
     reopenServerEnvironment(state, worktreeId)

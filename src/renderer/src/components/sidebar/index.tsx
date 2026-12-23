@@ -43,6 +43,7 @@ import { StalledTerminalDaemonBanner } from '../maintenance/terminal-daemon/Stal
 import { WslSidebarAskSlot } from '../wsl-move/WslSidebarAskSlot'
 import { SidebarBotsSplit, SidebarProjectsListSlot } from './SidebarBotsSplit'
 import { SidebarContentViewport } from './SidebarContentViewport'
+import { useSidebarListBody } from './use-sidebar-list-body'
 import { SidebarSectionDragArea } from './SidebarSectionDragOverlay'
 import { PROJECTS_SECTION_GROUP_KEY } from '../../../../shared/sidebar-list/sections/group-keys'
 import { sidebarSectionVisibility } from './sidebar-section-visibility'
@@ -50,8 +51,6 @@ import { selectActivityInboxEnabled } from '@/lib/activity-center-enabled'
 import { WorktreeCardsIntroNotice } from './workspace-card/template/WorktreeCardsIntroNotice'
 import {
   selectRailPageHidesWorkspaceList,
-  selectSidebarListBody,
-  selectSidebarShowsBots,
   selectWorkspaceListOpen,
   WORKSPACE_LIST_REGION_ID
 } from '@/components/app-rail/app-rail-layout'
@@ -88,9 +87,8 @@ function Sidebar({
   const tabWindow = isTabWindow()
   const workspaceScoped = isSingleWorkspaceWindow()
   const setScoped = projectScoped || botScoped || workspaceScoped
-  const sidebarBody = useAppStore((s) => (setScoped ? 'workspaces' : selectSidebarListBody(s)))
+  const { sidebarBody, botsVisible } = useSidebarListBody(setScoped)
   const showAgentDashboard = !setScoped && settings?.experimentalAgentDashboardPopout === true
-  const botsVisible = useAppStore((s) => !setScoped && selectSidebarShowsBots(s))
   const separateBots = sidebarBody === 'bots'
   // Frozen per profile at first load: new profiles get no Workspace board entry point at all.
   const workspaceBoardAvailable = isWorkspaceBoardAvailable(settings)

@@ -10,7 +10,8 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { useAppStore } from '@/store'
+import { selectActiveTabForWorktree } from '@/store/slices/tabs/active-tab-selection'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { selectFocusedTab } from '@/lib/focused-chat-workers'
 import { getFocusedAgentPaneKeyForWorktree } from '@/components/sidebar/workspace-card/activity/focused-agent-row-highlight'
 import { hasUsageData } from '../../../../shared/agent-usage/display/usage-provider-windows'
@@ -56,15 +57,34 @@ export function StatusBarUsageArea({
 }): React.JSX.Element {
   const t = useTranslate()
   const [usageAreaRef, usageWidths] = useUsageRowWidths()
-  const activeProvider = useAppStore((state) => {
-    const worktreeId = state.activeWorktreeId
-    const tab = selectFocusedTab(state, worktreeId)
-    if (tab?.contentType === 'agent-session') {
-      return tab.agentSessionAgent
+  const activeProvider = useAppStoreFields(
+    [
+      'activeWorktreeId',
+      'groupsByWorktree',
+      'activeGroupIdByWorktree',
+      'unifiedTabsByWorktree',
+      'activeTabType',
+      'activeTabId',
+      'tabsByWorktree',
+      'terminalLayoutsByTabId',
+      'agentStatusByPaneKey',
+      'migrationUnsupportedByPtyId'
+    ],
+    (state) => {
+      const worktreeId = state.activeWorktreeId
+      const tab = selectFocusedTab(state, worktreeId)
+      if (tab?.contentType === 'agent-session') {
+        return tab.agentSessionAgent
+      }
+      const pane = worktreeId
+        ? getFocusedAgentPaneKeyForWorktree(
+            { ...state, getActiveTab: (id) => selectActiveTabForWorktree(state, id) },
+            worktreeId
+          )
+        : null
+      return pane ? state.agentStatusByPaneKey.get(pane)?.agentType : undefined
     }
-    const pane = worktreeId ? getFocusedAgentPaneKeyForWorktree(state, worktreeId) : null
-    return pane ? state.agentStatusByPaneKey.get(pane)?.agentType : undefined
-  })
+  )
   const {
     anyFetching,
     anyVisible,

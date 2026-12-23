@@ -60,11 +60,7 @@ import { agentSessionOperationOutcomeReceipt } from './agent-session-operation-r
 import type { JournalFirstSubmittedPrompt } from '../../../native-chat/agent-session-journal/journal-domain-first-submitted-prompt'
 import { AgentSessionStoreTransactions } from './agent-session-store-transactions'
 import { createAgentSessionFoundingStore } from './agent-session-founding-store'
-import {
-  nameIfCurrentCommand,
-  type CompareAndSetConversationName,
-  type SetAgentSessionStoreUserName
-} from './agent-session-record-conversation-name'
+import * as names from './agent-session-record-conversation-name'
 import { JournalSqlConnectorReplies } from '../../../native-chat/agent-session-journal/connector-replies/journal-sql-connector-replies'
 
 /** Single-writer records/operation ledger in the host chat-journal database. */
@@ -220,14 +216,14 @@ export class AgentSessionRecordStore extends AgentSessionRecordForgets {
   setConversationName = (sessionId: string, name: string | null) =>
     this.updateRecord(sessionId, { kind: 'name', name, now: Date.now() })
 
-  setUserConversationName: SetAgentSessionStoreUserName = (sessionId, name, write, expectation) =>
-    this.updateRecord(sessionId, { kind: 'user-name', name, write, now: Date.now(), expectation })
+  setUserConversationName: names.SetAgentSessionStoreUserName = (id, name, write, expectation) =>
+    this.updateRecord(id, { kind: 'user-name', name, write, now: Date.now(), expectation })
 
   // A teammate's Home keeps the title reads give it: never renamed.
-  compareAndSetConversationName: CompareAndSetConversationName = (id, ...rest) =>
+  compareAndSetConversationName: names.CompareAndSetConversationName = (id, ...rest) =>
     this.titles.isHome(id)
       ? Promise.resolve(null)
-      : this.updateRecord(id, nameIfCurrentCommand(...rest))
+      : this.updateRecord(id, names.nameIfCurrentCommand(...rest))
 
   pinLaunchDirectory = (sessionId: string, launchDirectory: string): Promise<AgentSessionRecord> =>
     this.updateRecord(sessionId, { kind: 'launch-directory', launchDirectory, now: Date.now() })

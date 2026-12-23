@@ -189,7 +189,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
   const model = agent.entry.model?.trim() ?? ''
   const shortTime = getCompactAgentTime(agent, now, intlLocale)
   const metadata = [showModel && model, shortTime].filter(Boolean).join(' · ')
-  const childTitle = agent.childRow ? agentChildRowText(agent.childRow, now) : null
+  const childTitle = agent.childRow ? agentChildRowText(agent.childRow, now, t) : null
   const rowDetails = [
     childTitle ? [childTitle.lead, childTitle.trail].filter(Boolean).join(' - ') : rowTitle,
     metadata

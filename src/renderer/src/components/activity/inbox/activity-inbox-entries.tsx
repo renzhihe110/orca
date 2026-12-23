@@ -29,13 +29,9 @@ import { useNow } from '@/lib/window-activity/use-now'
 import { readBotHostState, subscribeToBotChanges } from '@/lib/bot-catalog-snapshot'
 import { findBotByWorkspace } from '@/components/bots/bot-workspace'
 import type { Bot } from '../../../../../shared/bot-types'
-import { markdownPlainText } from '../../../../../shared/markdown/markdown-plain-text'
+import { inboxAgentCopy } from './activity-inbox-agent-copy'
 import { formatBotItemNumber, type BotItem } from '../../../../../shared/bots/bot-items'
-import {
-  activityThreadRowCopy,
-  activityThreadStatusId,
-  threadAgentStateLabel
-} from '../threads/activity-thread-presentation'
+import { activityThreadStatusId } from '../threads/activity-thread-presentation'
 import type { AgentPaneThread } from '../threads/activity-thread-types'
 import { ActivityInboxRow, RowTimeLeft } from './ActivityInboxRow'
 import { ActivityInboxBotItemPopover } from './ActivityInboxBotItemPopover'
@@ -252,16 +248,7 @@ function AgentEntryRow({
 }: RowProps<'agent'> & { onOpenThread: (thread: AgentPaneThread) => void }): React.JSX.Element {
   const { thread, bot } = entry
   const t = useTranslate()
-  const { taskTitle, statusLine, statusKind, needsAttention, workspaceLabel } =
-    activityThreadRowCopy(thread, t)
-  const where = bot ? taskTitle : workspaceLabel
-  const stateLabel = threadAgentStateLabel(thread, t)
-  const toDo = entry.todo && !entry.gone
-  // A pane that needs a restart still uses the generic to-do label.
-  const stateBadge =
-    toDo && needsAttention && thread.migrationUnsupportedPtyId === undefined
-      ? stateLabel
-      : undefined
+  const { taskTitle, line, context, badge } = inboxAgentCopy(entry, t)
   const controls = useActivityInboxRowControls(entry)
   return (
     <ActivityInboxRow
@@ -271,18 +258,10 @@ function AgentEntryRow({
       avatar={bot ? botAvatar(bot) : <AgentTypeIcon agentType={thread.agentType} size={14} />}
       title={bot ? bot.name : taskTitle}
       timestamp={thread.latestTimestamp}
-      line={
-        stateBadge && statusKind === 'state'
-          ? null
-          : statusKind === 'message'
-            ? markdownPlainText(statusLine)
-            : statusLine
-      }
+      {...{ line, context, badge }}
       contextIcon={
         <AgentStateDot state={activityThreadStatusId(thread)} size="sm" unread={thread.unread} />
       }
-      context={stateBadge ? where : `${stateLabel} · ${where}`}
-      badge={stateBadge ?? (toDo ? t('activityInbox.toDo', 'To do') : undefined)}
       selected={selected}
       onOpen={() => {
         onOpened(entry)

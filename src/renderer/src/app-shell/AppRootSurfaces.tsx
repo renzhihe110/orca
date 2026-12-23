@@ -6,8 +6,6 @@ import { memo, Suspense } from 'react'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { createPortal } from 'react-dom'
 import { useTranslate } from '@/i18n/use-translate'
-import { useMediaQuery } from '@/hooks/use-media-query'
-import { isWebClientLocation } from './platform/web-client-location'
 import { RecoverableRenderErrorBoundary } from '../components/error-boundaries/RecoverableRenderErrorBoundary'
 import { CrashReportDialog } from '../components/crash-report/CrashReportDialog'
 import { MarkdownTemplatePicker } from '../components/editor/markdown/documents/MarkdownTemplatePicker'
@@ -28,6 +26,7 @@ import { AgentCliUpdateFailedDialogHost } from '../components/agent-cli-update/A
 import { AgentHookNotices } from '../components/agent-hooks/AgentHookNotices'
 import { OrcaYamlTrustDialogHost } from '../components/sidebar/workspace-creation/hook-trust/OrcaYamlTrustDialogHost'
 import { MacosUpdateRequirementHost } from '../components/macos-update-requirement/MacosUpdateRequirementHost'
+import { usePetInStatusBar } from '../components/pet/use-pet-in-status-bar'
 import { shouldRenderPetOverlay } from '../components/pet/pet-overlay-visibility'
 import {
   isSecondaryAppWindow,
@@ -122,9 +121,8 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
   )
   const remoteServerUpdateDialogOpen = useAppStoreKey('remoteServerUpdateDialogOpen')
 
-  const narrowPetWindow = useMediaQuery('(width < 900px)')
   // A hidden status bar leaves the compact overlay available as a fallback.
-  const petInStatusBar = narrowPetWindow && statusBarVisible && !isWebClientLocation()
+  const petInStatusBar = usePetInStatusBar(statusBarVisible)
   const renderPetOverlay =
     !petInStatusBar && shouldRenderPetOverlay({ persistedUIReady, petEnabled, petVisible })
 

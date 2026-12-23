@@ -6,11 +6,7 @@ import {
   type AgentSessionRewindRecord
 } from './rewind/agent-session-rewind'
 import { isAgentSessionLaunchArgs } from './records/agent-session-launch-args'
-import {
-  type CodexTitleSync,
-  hasValidOptionalConversationNamingFields,
-  type AgentSessionProviderConversationTitle
-} from '../conversation-naming/agent-session-conversation-name'
+import * as naming from '../conversation-naming/agent-session-conversation-name'
 import {
   isPersistedAgentSessionHandoffStage,
   isPersistedAgentSessionRuntimeKind,
@@ -53,7 +49,7 @@ import {
   type AgentSessionProviderSwitchFields
 } from './provider-switch/agent-session-provider-switch'
 export { isAgentSessionOptions }
-export type { AgentSessionProviderConversationTitle }
+export type { AgentSessionProviderConversationTitle } from '../conversation-naming/agent-session-conversation-name'
 
 export const AGENT_SESSION_RECORD_SCHEMA_VERSION = 2 as const
 
@@ -162,9 +158,9 @@ export type AgentSessionRecord = AgentSessionProviderSwitchFields & {
    *  chose. */
   conversationNameSource?: 'user'
   /** Only new Orca Codex chats opt in. Terminal markers also suppress legacy renames. */
-  codexTitleSync?: CodexTitleSync
+  codexTitleSync?: naming.CodexTitleSync
   /** Last title reported for the active provider session so restarts ignore unchanged snapshots. */
-  providerConversationTitle?: AgentSessionProviderConversationTitle
+  providerConversationTitle?: naming.AgentSessionProviderConversationTitle
   /** When the user's Sleep stopped this chat; the next admitted send clears it. */
   sleptAt?: number
   /** When the chat last got a tab after having none; restarts quiet-chat close and keeps a finished
@@ -341,7 +337,7 @@ export function isPersistedAgentSessionObservationRecord(
       isAgentSessionProviderContextBoundary(record.providerContextBoundary)) &&
     (record.conversationCommand === undefined ||
       isAgentSessionConversationCommandRecord(record.conversationCommand)) &&
-    hasValidOptionalConversationNamingFields(record) &&
+    naming.hasValidOptionalConversationNamingFields(record) &&
     (record.launchArgs === undefined || isAgentSessionLaunchArgs(record.launchArgs)) &&
     hasValidOptionalProviderSwitchFields(record) &&
     !Object.hasOwn(record, 'launchEnv') &&

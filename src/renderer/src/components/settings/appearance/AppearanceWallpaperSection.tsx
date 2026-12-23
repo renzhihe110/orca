@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type MouseEvent } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import {
   chooseAppWallpaper,
@@ -22,7 +22,10 @@ export function AppearanceWallpaperSection(): React.JSX.Element {
   const image = useAppWallpaper((state) => state.image)
   const opacity = useAppWallpaper((state) => state.previewShadeOpacity ?? state.shadeOpacity)
   const status = useAppWallpaper((state) => state.status)
-  const reduceEffects = useAppStore((state) => state.settings?.reduceVisualEffects === true)
+  const reduceEffects = useAppStoreKey(
+    'settings',
+    (settings) => settings?.reduceVisualEffects === true
+  )
   const systemReducesEffects = useMediaQuery(
     '(prefers-reduced-transparency: reduce), (forced-colors: active)'
   )

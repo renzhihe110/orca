@@ -2,13 +2,15 @@ import { Bell } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
+import { appStoreActions } from '@/store/actions'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import {
   getRepoExecutionHostId,
   getWorktreeExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import type { GroupHeaderRow } from '../../../../../../shared/sidebar-list/row-types'
+import { lineageFields } from '../../workspace-card/activity/worktree-agent-rows-projection'
 import { selectWorktreeActivityStatus } from '../../workspace-card/activity/use-worktree-activity-status'
 import {
   handleRepoHeaderActionPointerDown,
@@ -24,28 +26,36 @@ export function ProjectHeaderAttentionButton({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const { repo, hostId, hostRepos } = row
-  const count = useAppStore((state) => {
-    if (!repo) {
-      return 0
-    }
-    const worktreesByRepo = selectWorktreesByRepo(state)
-    const repoHost = hostId ?? getRepoExecutionHostId(repo)
-    // A header scoped to one host counts only that registration of a shared project.
-    const registrations = !hostId && hostRepos ? hostRepos : ([[repoHost, repo]] as const)
-    let waiting = 0
-    for (const [host, registration] of registrations) {
-      for (const worktree of worktreesByRepo[registration.id] ?? []) {
-        if (
-          !worktree.isArchived &&
-          getWorktreeExecutionHostId(worktree, registration, host) === host &&
-          selectWorktreeActivityStatus(state, worktree.id, host) === 'permission'
-        ) {
-          waiting++
+  const count = useAppStoreFields(
+    [
+      ...lineageFields,
+      'browserTabsByWorktree',
+      'structuredChatSleptAtByPaneKey',
+      'wslHostStatuses'
+    ],
+    (state) => {
+      if (!repo) {
+        return 0
+      }
+      const worktreesByRepo = selectWorktreesByRepo(state)
+      const repoHost = hostId ?? getRepoExecutionHostId(repo)
+      // A header scoped to one host counts only that registration of a shared project.
+      const registrations = !hostId && hostRepos ? hostRepos : ([[repoHost, repo]] as const)
+      let waiting = 0
+      for (const [host, registration] of registrations) {
+        for (const worktree of worktreesByRepo[registration.id] ?? []) {
+          if (
+            !worktree.isArchived &&
+            getWorktreeExecutionHostId(worktree, registration, host) === host &&
+            selectWorktreeActivityStatus(state, worktree.id, host) === 'permission'
+          ) {
+            waiting++
+          }
         }
       }
+      return waiting
     }
-    return waiting
-  })
+  )
 
   if (count === 0) {
     return null
@@ -77,7 +87,7 @@ export function ProjectHeaderAttentionButton({
                 )
                 ?.focus({ preventScroll: true })
             }
-            useAppStore.getState().setSidebarBody('agents')
+            appStoreActions.setSidebarBody('agents')
           }}
         >
           <span className="inline-flex items-center gap-1 text-agent-question-text tabular-nums">

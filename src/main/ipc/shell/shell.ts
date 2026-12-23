@@ -1,3 +1,4 @@
+import { openInFileManager } from './open-in-file-manager'
 import { translateMain } from '../../i18n/main-i18n'
 import { BrowserWindow, ipcMain, shell } from 'electron'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
@@ -7,8 +8,7 @@ import { basename, extname, posix, win32 } from 'node:path'
 import type {
   ShellOpenExternalEditorRequest,
   ShellOpenExternalEditorResult,
-  ShellOpenFileResult,
-  ShellOpenLocalPathResult
+  ShellOpenFileResult
 } from '../../../shared/shell/opening/shell-open-types'
 import type { RuntimeFileOpenPosition } from '../../../shared/file-access/runtime-editor-file-open'
 import { MAX_REPO_ICON_UPLOAD_BYTES } from '../../../shared/repository/appearance/repo-icon'
@@ -42,34 +42,6 @@ import { registerShellUncConfirmationHandler } from './shell-unc-confirmation-ha
 
 const REPO_ICON_IMAGE_MIME_TYPES: Record<string, string> = {
   '.png': 'image/png'
-}
-
-async function openInFileManager(
-  store: ShellHandlerStore,
-  pathValue: string,
-  ownerHostId: unknown,
-  mode?: 'open-directory'
-): Promise<ShellOpenLocalPathResult> {
-  const target = await resolveOwnedPathTarget(pathValue, ownerHostId, store)
-  if (!target.ok) {
-    return target
-  }
-  try {
-    if (mode === 'open-directory') {
-      if (
-        !(await stat(target.path)).isDirectory() ||
-        (await inspectLinkedFile(target.path)) !== 'open'
-      ) {
-        return { ok: false, reason: 'not-found' }
-      }
-      const error = await openPathInDefaultApp(target.path, undefined)
-      return error ? { ok: false, reason: 'launch-failed' } : { ok: true }
-    }
-    shell.showItemInFolder(target.path)
-    return { ok: true }
-  } catch {
-    return { ok: false, reason: 'launch-failed' }
-  }
 }
 
 type ShellHandlerStore = Pick<Store, 'getSshTarget' | 'getSettings'> &

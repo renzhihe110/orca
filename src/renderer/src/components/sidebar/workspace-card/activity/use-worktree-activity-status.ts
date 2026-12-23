@@ -24,7 +24,10 @@ import {
   resolveQualifiedWorktreeExecutionOwner
 } from '@/lib/workspace/ownership/qualified-worktree-execution-owner'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
-import { getSharedWorktreeAgentRowsSelector } from './worktree-agent-rows-projection'
+import {
+  getSharedWorktreeAgentRowsSelector,
+  type LineageState
+} from './worktree-agent-rows-projection'
 import {
   applyAgentPaneActivityFlags,
   createAgentPaneActivityFlags,
@@ -32,6 +35,9 @@ import {
   type WorktreeStatus
 } from '../../../../../../shared/worktree/row-display/worktree-status-rollup'
 import { isAgentStatusFresh } from '../../../../../../shared/agent-status/contracts/agent-status-freshness'
+
+type ActivityStatusState = LineageState &
+  Pick<AppState, 'browserTabsByWorktree' | 'structuredChatSleptAtByPaneKey' | 'wslHostStatuses'>
 
 /** The Start card's rule: a pane with no server yet, or on the stopped one, ended with its distro. */
 function withoutStoppedHostPtys(
@@ -63,7 +69,10 @@ function hasStoppedWslHost(state: {
   return false
 }
 
-function selectStoppedWorktreeEnvironmentId(state: AppState, worktreeId: string): string | null {
+function selectStoppedWorktreeEnvironmentId(
+  state: ActivityStatusState,
+  worktreeId: string
+): string | null {
   if (!hasStoppedWslHost(state)) {
     return null
   }
@@ -80,13 +89,13 @@ type StatusMemo = {
 
 // Carry only the workspaces read in the previous snapshot, regardless of how many were visible.
 let generation: {
-  state: AppState
+  state: ActivityStatusState
   byWorktreeId: Map<string, StatusMemo>
   carried: ReadonlyMap<string, StatusMemo> | undefined
 } | null = null
 
 export function selectWorktreeActivityStatus(
-  statusInputs: AppState,
+  statusInputs: ActivityStatusState,
   worktreeId: string,
   hostId?: ExecutionHostId
 ): WorktreeStatus {
@@ -110,7 +119,7 @@ export function selectWorktreeActivityStatus(
 /** What a workspace's terminal titles say before explicit agent rows rank over them: a failed hook on one
  *  pane outranks another tab's working title for the dot, but the work is still there. Same memo. */
 export function selectWorktreeTitleActivityStatus(
-  statusInputs: AppState,
+  statusInputs: ActivityStatusState,
   worktreeId: string
 ): WorktreeStatus {
   selectWorktreeActivityStatus(statusInputs, worktreeId)
@@ -118,7 +127,7 @@ export function selectWorktreeTitleActivityStatus(
 }
 
 function resolveMemoizedStatus(
-  statusInputs: AppState,
+  statusInputs: ActivityStatusState,
   worktreeId: string,
   memo: StatusMemo | undefined,
   hostId?: ExecutionHostId

@@ -302,29 +302,6 @@ export function PaletteState({
   )
 }
 
-/** Use the same caps as the app's menus, including for chords with a platform modifier. */
-export function PaletteFooterHint({
-  keys,
-  label,
-  className,
-  'data-slot': slot
-}: {
-  keys: string[]
-  label: string
-  className?: string
-  'data-slot'?: string
-}): React.JSX.Element {
-  return (
-    <span
-      data-slot={slot}
-      className={cn('inline-flex items-center gap-1 text-3xs whitespace-nowrap', className)}
-    >
-      <ShortcutKeyCombo keys={keys} size="compact" />
-      <span>{label}</span>
-    </span>
-  )
-}
-
 export function FooterKey({
   children,
   compact = false
