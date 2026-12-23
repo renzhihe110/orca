@@ -39,7 +39,14 @@ export function AppRailSidebarButton({
         aria-expanded={expanded}
         aria-controls={controls}
         tabStop={tabStop}
-        onClick={() => navigateFromRail(() => activateListRailItem(useAppStore, itemId))}
+        onClick={() =>
+          navigateFromRail(() =>
+            activateListRailItem(
+              { getState: useAppStore.getState, setState: useAppStore.setState },
+              itemId
+            )
+          )
+        }
       />
     </RailItem>
   )

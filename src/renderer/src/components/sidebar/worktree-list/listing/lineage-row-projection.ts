@@ -55,7 +55,6 @@ const LEGACY_GUIDE_OFFSET = LINEAGE_CHILDREN_INLINE_OFFSET - LEGACY_STATUS_LANE_
 const BRANCH_END_INSET = WORKTREE_CARD_SURFACE_LEFT_INSET
 // Why: a compact line starts with its agent's logo, so its connector stands under the logo's middle.
 const COMPACT_GUIDE_SHIFT = 5
-const PROJECT_WORKSPACE_SURFACE_INSET = 16
 
 export type LineageRowProjection = ReturnType<typeof buildLineageRowProjection>
 
@@ -136,9 +135,7 @@ export function buildLineageRowProjection(
           getWorktreeCardContentIndentDirect(isGrouped, row.groupDepth, row.depth) - surfaceInset
         )
       }
-      if (parent === null && groupBy === 'repo' && !isPinnedWorktreeRow(row)) {
-        left += PROJECT_WORKSPACE_SURFACE_INSET
-      }
+      left += parent === null && groupBy === 'repo' && !isPinnedWorktreeRow(row) ? 16 : 0
     }
     frames.push({
       parent,

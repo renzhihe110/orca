@@ -15,7 +15,10 @@ const LOCAL: RuntimeClientTarget = { kind: 'local' }
 const NO_WORKERS: readonly OrchestrationSessionWorker[] = []
 
 /** The tab the workspace's focused tab group shows. */
-export function selectFocusedTab(state: AppState, worktreeId: string | null): Tab | null {
+export function selectFocusedTab(
+  state: Pick<AppState, 'activeGroupIdByWorktree' | 'groupsByWorktree' | 'unifiedTabsByWorktree'>,
+  worktreeId: string | null
+): Tab | null {
   if (!worktreeId) {
     return null
   }

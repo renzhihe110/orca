@@ -40,14 +40,18 @@ type ReopenRequest = {
   didNavigate: () => void
 }
 
-// A remote host may still have history after the local stack drains.
-export function canReopenClosedWorkspaceTab(state: AppState, worktreeId: string): boolean {
+type ReopenState = Parameters<typeof runtimeEnvironmentIdForWorkspaceOwner>[0] &
+  Pick<AppState, 'recentlyClosedTabKindsByWorktree'>
+
+function reopenServerEnvironment(state: ReopenState, worktreeId: string): string | undefined {
   const owner = runtimeEnvironmentIdForWorkspaceOwner(state, { workspaceId: worktreeId })
+  return owner?.kind === 'resolved' ? owner.environmentId?.trim() : undefined
+}
+
+export function canReopenClosedWorkspaceTab(state: ReopenState, worktreeId: string): boolean {
   return Boolean(
     state.recentlyClosedTabKindsByWorktree[worktreeId]?.length ||
-    (owner.kind === 'resolved' && owner.environmentId) ||
-    (showsThreadListOnly(state.settings) && !isSecondaryAppWindow() && !isFloatingWorkspaceId(worktreeId) &&
-      Object.entries(state.recentlyClosedTabKindsByWorktree).some(([id, entries]) => entries?.length && listedWorkspace(state, id)))
+    reopenServerEnvironment(state, worktreeId)
   )
 }
 

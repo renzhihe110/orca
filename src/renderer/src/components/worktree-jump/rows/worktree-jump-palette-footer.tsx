@@ -3,7 +3,8 @@ import { hasPaletteFilterChoices } from '@/components/cmd-j/palette-filter-optio
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import type { WorktreeJumpPaletteController } from '../use-worktree-jump-palette-controller'
-import { PaletteFooterHint } from './worktree-jump-palette-row-content'
+import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
+import { cn } from '@/lib/class-names'
 
 export function PaletteFooter({
   controller,
@@ -105,5 +106,28 @@ export function PaletteFooter({
         />
       </div>
     </div>
+  )
+}
+
+/** Use the same caps as the app's menus, including for chords with a platform modifier. */
+function PaletteFooterHint({
+  keys,
+  label,
+  className,
+  'data-slot': slot
+}: {
+  keys: string[]
+  label: string
+  className?: string
+  'data-slot'?: string
+}): React.JSX.Element {
+  return (
+    <span
+      data-slot={slot}
+      className={cn('inline-flex items-center gap-1 text-3xs whitespace-nowrap', className)}
+    >
+      <ShortcutKeyCombo keys={keys} size="compact" />
+      <span>{label}</span>
+    </span>
   )
 }

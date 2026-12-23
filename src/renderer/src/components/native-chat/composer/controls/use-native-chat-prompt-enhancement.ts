@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'reac
 import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
+import { useAppStoreKey, subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { selectFrontTab } from '@/store/slices/tabs/active-tab-selection'
 import { useLatestHandler } from '@/lib/use-latest-handler'
 import { supportsPromptEnhancement } from '../../../../../../shared/source-control/ai/generation/commit-message-agent-spec'
@@ -63,8 +64,9 @@ export function useNativeChatPromptEnhancement({
 } {
   const t = useTranslate()
   const enhance = window.api?.nativeChat?.enhancePrompt
-  const selectedAgent = useAppStore(
-    (state) => state.settings?.sourceControlAi?.actions?.promptEnhancement?.agentId
+  const selectedAgent = useAppStoreKey(
+    'settings',
+    (settings) => settings?.sourceControlAi?.actions?.promptEnhancement?.agentId
   )
   const configured = Boolean(selectedAgent && supportsPromptEnhancement(selectedAgent))
   const [pending, setPending] = useState(false)
@@ -137,16 +139,28 @@ export function useNativeChatPromptEnhancement({
         stop()
       }
     })
-    const unwatchSelection = useAppStore.subscribe((next, previous) => {
-      if (
-        next.activeView !== previous.activeView ||
-        next.activeWorkspaceKey !== previous.activeWorkspaceKey ||
-        next.activeWorktreeId !== previous.activeWorktreeId ||
-        selectFrontTab(next)?.id !== selectFrontTab(previous)?.id
-      ) {
-        stop()
+    const previous = useAppStore.getState()
+    const unwatchSelection = subscribeAppStoreKeys(
+      [
+        'activeView',
+        'activeWorkspaceKey',
+        'activeWorktreeId',
+        'activeGroupIdByWorktree',
+        'groupsByWorktree',
+        'unifiedTabsByWorktree'
+      ],
+      () => {
+        const next = useAppStore.getState()
+        if (
+          next.activeView !== previous.activeView ||
+          next.activeWorkspaceKey !== previous.activeWorkspaceKey ||
+          next.activeWorktreeId !== previous.activeWorktreeId ||
+          selectFrontTab(next)?.id !== selectFrontTab(previous)?.id
+        ) {
+          stop()
+        }
       }
-    })
+    )
     endPending.current = stop
     setPending(true)
 

@@ -40,6 +40,7 @@ import { LazySidebarViewExample } from './view-example/LazySidebarViewExample'
 import { WslSidebarAskSlot } from '../wsl-move/WslSidebarAskSlot'
 import { SidebarBotsSplit, SidebarProjectsListSlot } from './SidebarBotsSplit'
 import { SidebarContentViewport } from './SidebarContentViewport'
+import { useSidebarListBody } from './use-sidebar-list-body'
 import { SidebarSectionDragArea } from './SidebarSectionDragOverlay'
 import { useSidebarSectionLayout } from './use-sidebar-section-layout'
 import { useWorktreeRefreshOnRepoCountChange } from './use-worktree-refresh-on-repo-count-change'
@@ -47,8 +48,6 @@ import { selectActivityInboxEnabled } from '@/lib/activity-center-enabled'
 import { WorktreeCardsIntroNotice } from './workspace-card/template/WorktreeCardsIntroNotice'
 import {
   selectRailPageHidesWorkspaceList,
-  selectSidebarListBody,
-  selectSidebarShowsBots,
   selectWorkspaceListOpen,
   WORKSPACE_LIST_REGION_ID
 } from '@/components/app-rail/app-rail-layout'
@@ -82,9 +81,8 @@ function Sidebar({
   const tabWindow = isTabWindow()
   const setScoped = projectScoped || secondarySidebar || tabWindow
   const unified = !setScoped && settings?.experimentalUnifiedSidebar === true
-  const body = useAppStoreFields(['settings','appRailIntroStage','sidebarBody','orcaProfileAuthStatus'], selectSidebarListBody)
+  const { sidebarBody: body, botsVisible } = useSidebarListBody(setScoped)
   const showAgentDashboard = !setScoped && settings?.experimentalAgentDashboardPopout === true
-  const botsVisible = useAppStoreFields(['settings','appRailIntroStage','sidebarBody','orcaProfileAuthStatus'], (s) => !setScoped && selectSidebarShowsBots(s))
   const separateBots = !setScoped && body === 'bots'
   // Frozen per profile at first load: new profiles get no Workspace board entry point at all.
   const workspaceBoardAvailable = isWorkspaceBoardAvailable(settings)
