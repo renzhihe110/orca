@@ -5,7 +5,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { Bell, BellOff, Pencil, Pin, PinOff, Unlink } from 'lucide-react'
+import { Bell, BellOff, GitBranch, Pencil, Pin, PinOff, Unlink } from 'lucide-react'
+import { branchDisplayName } from '../../workspace-card/identity/worktree-branch-display'
 import { cn } from '@/lib/class-names'
 import { WorktreeRowOpenInSubMenu } from '../open/WorktreeRowOpenInSubMenu'
 import { WorktreeDeveloperMenu } from '../open/WorktreeDeveloperMenu'
@@ -94,6 +95,10 @@ export function WorktreeContextMenuPopup({
     workspaceStatuses
   } = model
   const t = useTranslate()
+  const branchName =
+    folderWorkspaceId || repo?.kind === 'folder' || worktree.isBare
+      ? ''
+      : branchDisplayName(worktree.branch).trim()
   useWorktreeContextMenuDeleteShortcut({
     enabled:
       menuOpen &&
@@ -236,6 +241,18 @@ export function WorktreeContextMenuPopup({
                 connectionId={repo?.connectionId ?? null}
                 disabled={isDeleting}
               />
+              {branchName && (
+                <DropdownMenuItem
+                  disabled={isDeleting}
+                  onSelect={() => window.api.ui.writeClipboardText(branchName)}
+                >
+                  <GitBranch className="size-3.5" />
+                  {t(
+                    'auto.components.sidebar.WorktreeContextMenu.copyCurrentBranch',
+                    'Copy Current Branch Name'
+                  )}
+                </DropdownMenuItem>
+              )}
               <WorktreeCopySubMenu model={model} />
               <WorktreeLineageSubMenu model={model} />
               <WorktreeProjectGroupSubMenu model={model} />

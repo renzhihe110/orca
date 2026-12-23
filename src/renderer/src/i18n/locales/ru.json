@@ -10090,6 +10090,8 @@
           "editDetails": "Изменить сведения…",
           "copySubmenu": "Копировать",
           "copyPathOption": "Путь",
+          "copyCurrentBranch": "Копировать имя текущей ветки",
+          "openInFileManager": "Открыть в {{name}}",
           "copyNameOption": "Имя рабочего дерева",
           "lineageSubmenu": "Родитель и дочерние",
           "projectGroupSubmenu": "Группа проектов",

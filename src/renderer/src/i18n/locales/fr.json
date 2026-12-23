@@ -9377,6 +9377,8 @@
           "editDetails": "Modifier les détails…",
           "copySubmenu": "Copier",
           "copyPathOption": "Chemin",
+          "copyCurrentBranch": "Copier le nom de la branche actuelle",
+          "openInFileManager": "Ouvrir dans {{name}}",
           "copyNameOption": "Nom du worktree",
           "lineageSubmenu": "Parent et enfants",
           "projectGroupSubmenu": "Groupe de projets",

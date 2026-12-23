@@ -15289,6 +15289,8 @@
           "editDetails": "Editar Detalhes…",
           "copySubmenu": "Copiar",
           "copyPathOption": "Caminho",
+          "copyCurrentBranch": "Copiar nome da branch atual",
+          "openInFileManager": "Abrir em {{name}}",
           "copyNameOption": "Nome da worktree",
           "lineageSubmenu": "Pai e Filhos",
           "projectGroupSubmenu": "Grupo de Projeto",

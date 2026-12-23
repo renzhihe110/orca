@@ -9692,6 +9692,8 @@
           "editDetails": "Edit Details…",
           "copySubmenu": "Copy",
           "copyPathOption": "Path",
+          "copyCurrentBranch": "Copy Current Branch Name",
+          "openInFileManager": "Open in {{name}}",
           "copyNameOption": "Worktree Name",
           "lineageSubmenu": "Parent & Children",
           "projectGroupSubmenu": "Project Group",

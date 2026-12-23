@@ -9608,6 +9608,8 @@
           "editDetails": "Ayrıntıları Düzenle…",
           "copySubmenu": "Kopyala",
           "copyPathOption": "Yol",
+          "copyCurrentBranch": "Geçerli dal adını kopyala",
+          "openInFileManager": "{{name}} ile aç",
           "copyNameOption": "Worktree Adı",
           "lineageSubmenu": "Üst ve Alt Öğeler",
           "projectGroupSubmenu": "Proje Grubu",

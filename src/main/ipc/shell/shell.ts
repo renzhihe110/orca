@@ -47,13 +47,24 @@ const REPO_ICON_IMAGE_MIME_TYPES: Record<string, string> = {
 async function openInFileManager(
   store: ShellHandlerStore,
   pathValue: string,
-  ownerHostId: unknown
+  ownerHostId: unknown,
+  mode?: 'open-directory'
 ): Promise<ShellOpenLocalPathResult> {
   const target = await resolveOwnedPathTarget(pathValue, ownerHostId, store)
   if (!target.ok) {
     return target
   }
   try {
+    if (mode === 'open-directory') {
+      if (
+        !(await stat(target.path)).isDirectory() ||
+        (await inspectLinkedFile(target.path)) !== 'open'
+      ) {
+        return { ok: false, reason: 'not-found' }
+      }
+      const error = await openPathInDefaultApp(target.path, undefined)
+      return error ? { ok: false, reason: 'launch-failed' } : { ok: true }
+    }
     shell.showItemInFolder(target.path)
     return { ok: true }
   } catch {
@@ -169,8 +180,8 @@ export function registerShellHandlers(
 
   ipc.handle(
     'shell:openInFileManager',
-    (_event, path: string, ownerHostId: unknown): Promise<ShellOpenLocalPathResult> =>
-      openInFileManager(store, path, ownerHostId)
+    (_event, path: string, ownerHostId: unknown, mode?: 'open-directory') =>
+      openInFileManager(store, path, ownerHostId, mode)
   )
 
   ipc.handle(

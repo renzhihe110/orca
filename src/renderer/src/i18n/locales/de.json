@@ -9610,6 +9610,8 @@
           "editDetails": "Details bearbeiten…",
           "copySubmenu": "Kopieren",
           "copyPathOption": "Pfad",
+          "copyCurrentBranch": "Aktuellen Branch-Namen kopieren",
+          "openInFileManager": "In {{name}} öffnen",
           "copyNameOption": "Worktree-Name",
           "lineageSubmenu": "Über- und untergeordnet",
           "projectGroupSubmenu": "Projektgruppe",

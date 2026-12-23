@@ -8698,6 +8698,8 @@
           "editDetails": "Editar detalles…",
           "copySubmenu": "Copiar",
           "copyPathOption": "Ruta",
+          "copyCurrentBranch": "Copiar nombre de la rama actual",
+          "openInFileManager": "Abrir en {{name}}",
           "copyNameOption": "Nombre del worktree",
           "lineageSubmenu": "Padre e hijos",
           "projectGroupSubmenu": "Grupo de proyecto",

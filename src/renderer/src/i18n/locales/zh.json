@@ -8496,6 +8496,8 @@
           "editDetails": "编辑详情…",
           "copySubmenu": "复制",
           "copyPathOption": "路径",
+          "copyCurrentBranch": "复制当前分支名称",
+          "openInFileManager": "打开于 {{name}}",
           "copyNameOption": "工作树名称",
           "lineageSubmenu": "父级与子级",
           "projectGroupSubmenu": "项目组",

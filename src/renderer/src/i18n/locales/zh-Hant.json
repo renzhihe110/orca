@@ -9663,6 +9663,8 @@
           "editDetails": "編輯詳細資料…",
           "copySubmenu": "複製",
           "copyPathOption": "路徑",
+          "copyCurrentBranch": "複製目前分支名稱",
+          "openInFileManager": "在 {{name}} 中開啟",
           "copyNameOption": "工作樹名稱",
           "lineageSubmenu": "父層與子層",
           "projectGroupSubmenu": "專案群組",

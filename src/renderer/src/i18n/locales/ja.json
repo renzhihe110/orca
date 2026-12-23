@@ -8478,6 +8478,8 @@
           "editDetails": "詳細を編集…",
           "copySubmenu": "コピー",
           "copyPathOption": "パス",
+          "copyCurrentBranch": "現在のブランチ名をコピー",
+          "openInFileManager": "{{name}} で開く",
           "copyNameOption": "ワークツリー名",
           "lineageSubmenu": "親と子",
           "projectGroupSubmenu": "プロジェクトグループ",
