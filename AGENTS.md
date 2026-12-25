@@ -89,3 +89,10 @@ In a shared clone, fetch just the ref you need with `git fetch --no-tags origin 
 To find lines matching any of several literal names in one commit, search once with `git grep -nF -e parsePaneKey -e getWorkspaceSession HEAD -- src/main/`. For a longer list, `git grep -nF -f - HEAD -- src/main/` reads one name per line from stdin.
 
 To list files whose contents match a pattern across local commits, try `git rev-list --max-count=6 HEAD | pnpm -s history:grep 'runtime-electron-ratchet' config/scripts`. It reads one full commit ID per line and prints one JSON result per commit, reusing matches in unchanged files.
+
+## Updating the custom Orca fork
+
+- Keep `custom/orca` as the long-lived branch on `origin`. Follow [the upgrade guide](./docs/custom-orca-upstream-sync.md) and [customization checklist](./CUSTOMIZATIONS.md). Merge the requested official release tag from `upstream` with `--no-ff --no-commit`. Use `upstream/main` only when explicitly requested.
+- Start with a clean worktree, record the current commit and create a unique local backup branch before merging. Stop on divergent fork history. Preserve existing commits. Avoid rebasing, squashing or force-pushing this branch during upgrades.
+- Enable `git config --local rerere.enabled true` in each clone. Review every reused resolution before staging, including changes Git merged cleanly. Confirm both the backup and the target are ancestors after the merge.
+- Keep `CUSTOMIZATIONS.md` current as features change. Report what was verified and what remains unverified. An upgrade does not authorize a push.
