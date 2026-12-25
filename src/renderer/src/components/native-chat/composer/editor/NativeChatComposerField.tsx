@@ -33,6 +33,7 @@ import { noteComposerKey } from '@/lib/text-input/focus/native-chat-prompt-card-
 import { noteNativeChatImeTyping } from '@/store/native-chat/mounted-composers/native-chat-composer-ime-hold'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { useNativeChatDockJoinedCard } from '../../pane/dock/native-chat-dock-joined-card'
+import { handleEffortShortcut } from '@/lib/keyboard/native-chat-shortcut'
 
 function noop(): void {}
 
@@ -208,6 +209,7 @@ export function NativeChatComposerField({
       return
     }
     if (
+      !handleEffortShortcut(event, imeEnterGesture.isComposing) &&
       !imeEnterGesture.ownsKeyDown(event) &&
       !acceptNativeChatPromptSuggestion(
         event,
