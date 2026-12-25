@@ -48,6 +48,13 @@ import { translate } from '@/i18n/i18n'
 /** Title snapshots use one restart-stable authority; revisions are comparable only within it, never across authorities. */
 export const TITLE_DERIVED_AGENT_ROW_AUTHORITY_ID = 'renderer-title-projection'
 
+export function taskActivityTime({ entry, tab }: DashboardAgentRow): number {
+  // Title-only projections stamp render time, and remote replays can restamp delivery time.
+  return entry.observation?.authorityId === TITLE_DERIVED_AGENT_ROW_AUTHORITY_ID
+    ? tab.createdAt
+    : (entry.evidenceObservedAt ?? entry.updatedAt)
+}
+
 const EMPTY_RUNTIME_TITLES: Record<string, Record<number, string>> = {}
 const EMPTY_LIVE_PTY_IDS: Record<string, string[]> = {}
 const EMPTY_TERMINAL_LAYOUTS: Record<string, TerminalLayoutSnapshot | undefined> = {}

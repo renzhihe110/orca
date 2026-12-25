@@ -3,6 +3,14 @@ import { clearClientHostedBrowserRowSelection } from '@/runtime/browser/client-h
 import { noteUserWorkspaceSwitch } from '@/lib/workspace/activation/workspace-switch-user-act'
 import { cancelPendingBotThreadOpen } from '@/lib/agent-session/open/bot-thread-open-lifecycle'
 import { cancelPendingChatOpen } from '@/lib/agent-session/open/chat-open-intent'
+import { activateStructuredAgentSessionTab } from '@/lib/agent-session/structured-agent-session-tab-activation'
+import {
+  activateBrowserTabOnOwner,
+  activateTerminalTabOnOwner
+} from '@/lib/workspace/tabs/terminal-tab-owner-activation'
+import { focusTerminalTabSurface } from '@/components/terminal-pane/input/focus/focus-terminal-tab-surface'
+import { toVisibleTabType } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
+import { appStoreActions } from '@/store/actions'
 import { useAppStore } from '@/store/index'
 import type { TabBarItem } from './tab-bar-item-model'
 import type { TabBarProps } from '../tab-bar-props'
@@ -43,6 +51,7 @@ export type TabBarItemActions = {
     pinned: boolean,
     home: boolean
   ) => { visibleTabId: string; unifiedTabId: string; side: 'left' | 'right' }
+  activateOtherGroupTab: (tabId: string) => void
   activateTerminal: (tabId: string) => void
   activateFile: (fileId: string) => void
   activateBrowserTab: (tabId: string) => void
@@ -97,6 +106,41 @@ export function useTabBarItemActions(source: TabBarItemActionSource): TabBarItem
           unifiedTabId: edge.unifiedTabId,
           side: after ? 'right' : 'left'
         }
+      },
+      // Strip callbacks only know their own group. Resolve the destination again at selection time.
+      activateOtherGroupTab: (tabId) => {
+        const { worktreeId } = latest.current.props
+        const state = useAppStore.getState()
+        const tab = state.unifiedTabsByWorktree[worktreeId]?.find((item) => item.id === tabId)
+        if (!tab) {
+          return
+        }
+        activateRealTab(() => {
+          if (tab.contentType === 'agent-session') {
+            activateStructuredAgentSessionTab({ worktreeId, tabId })
+            return
+          }
+          appStoreActions.focusGroup(worktreeId, tab.groupId)
+          const type = toVisibleTabType(tab.contentType)
+          const entity = tab.entityId
+          if (type === 'terminal') {
+            appStoreActions.setActiveTab(entity)
+          } else if (type === 'browser') {
+            appStoreActions.setActiveBrowserTab(entity, worktreeId)
+          } else if (type === 'editor') {
+            appStoreActions.setActiveFile(entity, worktreeId)
+          }
+          // Selecting an entity can pick another split copy. Finish on the exact unified tab.
+          appStoreActions.activateTab(tabId, { worktreeId })
+          appStoreActions.setActiveTabType(type, worktreeId)
+          if (type === 'terminal') {
+            const leaf = state.terminalLayoutsByTabId[entity]?.activeLeafId ?? null
+            activateTerminalTabOnOwner(worktreeId, entity, leaf)
+            focusTerminalTabSurface(entity, leaf)
+          } else if (type === 'browser') {
+            activateBrowserTabOnOwner(worktreeId, tabId, entity)
+          }
+        })
       },
       activateTerminal: (tabId) => activateRealTab(() => latest.current.props.onActivate(tabId)),
       activateFile: (fileId) =>

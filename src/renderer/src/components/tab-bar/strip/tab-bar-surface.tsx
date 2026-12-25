@@ -6,6 +6,7 @@ import type { Translate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { WorkspaceTabPicker } from './WorkspaceTabPicker'
 import { TabStripScrollIndicator } from './TabStripScrollIndicator'
 import type { useTabStripOverflowNavigation } from './tab-strip-overflow-navigation'
 import type { useTabStripDragScrollHandlers } from './tab-strip-drag-scroll'
@@ -120,7 +121,11 @@ export function renderTabBarSurface(
     })
 
   return (
-    <div ref={surfaceRef} className="flex items-stretch h-full overflow-hidden flex-1 min-w-0">
+    // Measure the space left after the pane actions and drag handle take their share.
+    <div
+      ref={surfaceRef}
+      className="@container/tab-space flex items-stretch h-full overflow-hidden flex-1 min-w-0"
+    >
       {pinnedCount > 0 ? (
         <PinnedHomeTabSlot sortableIds={strip.pinnedSortableIds} withStrip={strip.stripHasTabs}>
           {renderItems([{ kind: 'tabs', start: 0, end: pinnedCount }], 0)}
@@ -132,7 +137,7 @@ export function renderTabBarSurface(
             <Button
               variant="ghost"
               size="icon-xs"
-              className="mx-0.5 my-auto h-pill w-5 @max-[260px]/tab-strip:hidden"
+              className="mx-0.5 my-auto h-pill w-5 @max-[260px]/tab-strip:hidden @max-[228px]/tab-space:hidden"
               style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
               aria-label={t('auto.components.tab.bar.TabBar.7a9b4af2af', 'Scroll tabs left')}
               aria-disabled={!tabStripOverflowState.canScrollStart}
@@ -192,7 +197,7 @@ export function renderTabBarSurface(
               subscribeToStripResize={subscribeToStripResize}
               disabled={tabStripDragScroll.isTabDragActive}
               // Why: the thumb signals overflow when the chevrons are hidden.
-              idleClassName="@max-[260px]/tab-strip:opacity-100"
+              idleClassName="@max-[260px]/tab-strip:opacity-100 @max-[228px]/tab-space:opacity-100"
             />
           </div>
         )}
@@ -203,7 +208,7 @@ export function renderTabBarSurface(
             <Button
               variant="ghost"
               size="icon-xs"
-              className="mx-0.5 my-auto h-pill w-5 @max-[260px]/tab-strip:hidden"
+              className="mx-0.5 my-auto h-pill w-5 @max-[260px]/tab-strip:hidden @max-[228px]/tab-space:hidden"
               style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
               aria-label={t('auto.components.tab.bar.TabBar.232e075b07', 'Scroll tabs right')}
               aria-disabled={!tabStripOverflowState.canScrollEnd}
@@ -220,6 +225,15 @@ export function renderTabBarSurface(
           </TooltipContent>
         </Tooltip>
       ) : null}
+      <WorkspaceTabPicker
+        worktreeId={worktreeId}
+        runtime={runtime}
+        projection={itemProjection}
+        strip={strip}
+        actions={itemActions}
+        activeBrowserRow={activeClientHostedBrowserRowId}
+        groupActiveTabId={props.groupActiveTabId ?? null}
+      />
       <DropdownMenu
         open={newTabMenuOpen}
         onOpenChange={setNewTabMenuOpen}
@@ -229,6 +243,7 @@ export function renderTabBarSurface(
         <DropdownMenuTrigger asChild>
           {/* Why: "+" hides whole rather than clip, so Tab never lands on it (rendered-tab-strip.ts). */}
           <button
+            ref={createMenu.newTabTriggerRef}
             className={`my-auto flex h-pill w-pill shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-pill-hover-bg hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring forced-colors:focus-visible:outline-solid! forced-colors:focus-visible:outline-2! forced-colors:focus-visible:outline-offset-1! forced-colors:focus-visible:outline-[Highlight]! ${
               !strip.stripHasTabs
                 ? 'ml-tab-strip-inset'
