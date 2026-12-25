@@ -191,6 +191,10 @@ export function NativeChatEffortSegments({
           )
         })}
       </ToggleGroup>
+      {/* Keep committed changes audible even when the toolbar hides the visual label. */}
+      <span className="sr-only" aria-live="polite" aria-atomic="true">
+        {selected === -1 ? label : nativeChatSessionChoiceLabel(levels[selected], say, 'effort')}
+      </span>
       {/* Reserve the widest name so switching levels never shifts the drag target. */}
       <span
         className={cn(
@@ -201,7 +205,7 @@ export function NativeChatEffortSegments({
               ? 'group-data-[compact=false]/toolbar:absolute group-data-[compact=false]/toolbar:bottom-full group-data-[compact=false]/toolbar:right-0 group-data-[compact=false]/toolbar:bg-popover'
               : 'group-data-[compact=false]/toolbar:hidden')
         )}
-        aria-live="polite"
+        aria-hidden
       >
         {levels.map((level, index) => (
           <span

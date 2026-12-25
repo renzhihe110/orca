@@ -1,5 +1,5 @@
 import type { BranchContext } from './worktree-agent-branch-context'
-import React, { useCallback } from 'react'
+import React, { useCallback, useState } from 'react'
 import { agentListStatusNeedsYou } from '../../../../../../shared/agent-status/presentation/agent-list-status'
 import { useAppStoreEntry } from '@/store/use-app-store-keys'
 import DashboardAgentRow from '@/components/dashboard/DashboardAgentRow'
@@ -11,8 +11,29 @@ import { CompactAgentRow } from './worktree-card-compact-agent-row'
 import { useTranslate } from '@/i18n/use-translate'
 import { opensClaudeParentConversation } from '@/lib/agent-session/navigation/claude-agent-row-view'
 import { IdleChildAgentGroupRow } from './worktree-card-idle-child-agents'
-import type { AgentChildren } from '@/store/slices/agent-status/projection/agent-row-display-model'
+import {
+  sameKeys,
+  type AgentChildren
+} from '@/store/slices/agent-status/projection/agent-row-display-model'
 import type { DashboardAgentRow as AgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
+
+// Keep targets under the pointer stable while eligibility and activity continue to update.
+function useSendTargetOrder(keys: readonly string[], picking: boolean): readonly string[] {
+  const [order, setOrder] = useState<readonly string[] | null>(null)
+  if (!picking) {
+    if (order) {
+      setOrder(null)
+    }
+    return keys
+  }
+  const remaining = new Set(keys)
+  const retained = order?.filter((key) => remaining.delete(key)) ?? []
+  const next = [...retained, ...remaining]
+  if (!order || !sameKeys(order, next)) {
+    setOrder(next)
+  }
+  return next
+}
 
 // Render the same recursive branches for the full list and its compact task subset.
 export const AgentBranches = React.memo(function AgentBranches({
@@ -26,9 +47,10 @@ export const AgentBranches = React.memo(function AgentBranches({
   timerActive: boolean
   root?: boolean
 }) {
+  const orderedKeys = useSendTargetOrder(keysToRender, Boolean(context.targets))
   return (
     <>
-      {keysToRender.map((key) => (
+      {orderedKeys.map((key) => (
         <AgentBranch
           key={key}
           paneKey={key}
