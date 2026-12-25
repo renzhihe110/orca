@@ -58,3 +58,10 @@ Every change must consider these areas:
 ## Git / GitHub
 
 If changing code around `git`, `gh`, source-control, or review behavior read [`docs/agents-md-refs/git-workflow.md`](./docs/agents-md-refs/git-workflow.md).
+
+## Updating the custom Orca fork
+
+- Keep `custom/orca` as the long-lived branch on `origin`. Follow [the upgrade guide](./docs/custom-orca-upstream-sync.md) and [customization checklist](./CUSTOMIZATIONS.md). Merge the requested official release tag from `upstream` with `--no-ff --no-commit`. Use `upstream/main` only when explicitly requested.
+- Start with a clean worktree, record the current commit and create a unique local backup branch before merging. Stop on divergent fork history. Preserve existing commits. Avoid rebasing, squashing or force-pushing this branch during upgrades.
+- Enable `git config --local rerere.enabled true` in each clone. Review every reused resolution before staging, including changes Git merged cleanly. Confirm both the backup and the target are ancestors after the merge.
+- Keep `CUSTOMIZATIONS.md` current as features change. Report what was verified and what remains unverified. An upgrade does not authorize a push.

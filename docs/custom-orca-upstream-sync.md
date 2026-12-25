@@ -1,56 +1,78 @@
 # 同步 Orca 定制分支
 
-本项目在 `custom/orca` 上维护定制提交。`upstream` 指向官方仓库 `stablyai/orca`，`origin` 指向 Fork `renzhihe110/orca`。变基时将定制提交重放到官方 `upstream/main` 上。
+`custom/orca` 长期保留定制提交。`upstream` 指向官方仓库 `stablyai/orca`，`origin` 指向个人 Fork `renzhihe110/orca`。默认合并指定的官方发布标签，保留合并节点。升级时不变基、不压缩既有提交、不强推。
 
-## 更新并变基
+## 1. 核对目标并备份
 
-在项目根目录切换到定制分支，确认 `git status --short` 没有输出。后续步骤在同一个终端执行，以保留记录的提交点和备份分支名称。
+先读 [定制功能清单](../CUSTOMIZATIONS.md)。以下命令适用于同一个 Bash 或 Zsh 会话。把 `vX.Y.Z` 换成要升级的官方版本。任一步失败就停在该步，先检查原因。工作区有改动时先保留现场，不自动暂存、丢弃或覆盖。
 
 ```sh
-git switch custom/orca
-git status --short
+orca_release=vX.Y.Z
+git remote -v
+git status --short --branch
+git config --local rerere.enabled true
+git config --show-origin --get rerere.enabled
 ```
 
-获取上游和 Fork 的分支引用，先用快进方式纳入 Fork 上已有的提交，再记录远端提交点和本地备份。快进检查失败时，先查看本地和 Fork 各自新增的提交。
+`rerere` 将以后的冲突解决记录保存在本地仓库，其他克隆需单独开启。它不会从旧提交自动恢复所有解决记录。保留人工暂存，合并命令用 `--no-rerere-autoupdate` 防止复用结果被直接暂存。
 
 ```sh
 test "$(git branch --show-current)" = custom/orca &&
   test -z "$(git status --porcelain)" &&
-  git fetch upstream &&
-  git fetch origin &&
-  git merge --ff-only origin/custom/orca &&
-  orca_origin_before_rebase=$(git rev-parse refs/remotes/origin/custom/orca) &&
-  orca_upstream_tip=$(git rev-parse refs/remotes/upstream/main) &&
-  orca_backup_branch="codex/backup-custom-orca-$(date +%Y%m%d-%H%M%S)" &&
-  git branch "$orca_backup_branch" &&
-  printf '上游目标 %s\n推送前的远端提交 %s\n本地备份 %s\n' \
-    "$orca_upstream_tip" "$orca_origin_before_rebase" "$orca_backup_branch" &&
-  git rebase "$orca_upstream_tip"
+  git fetch --no-tags origin refs/heads/custom/orca:refs/remotes/origin/custom/orca &&
+  git fetch --no-tags upstream "refs/tags/$orca_release:refs/tags/$orca_release" &&
+  orca_target=$(git rev-parse --verify "refs/tags/$orca_release^{commit}") &&
+  orca_before=$(git rev-parse HEAD) &&
+  orca_backup="backup/custom-orca-$(date +%Y%m%d-%H%M%S)-$(git rev-parse --short HEAD)" &&
+  git branch "$orca_backup" "$orca_before" &&
+  printf '备份 %s %s\n目标 %s %s\n' "$orca_backup" "$orca_before" "$orca_release" "$orca_target" &&
+  git merge --ff-only origin/custom/orca
 ```
 
-如果本轮已核对过指定的上游版本，将 `orca_upstream_tip` 赋值改为该版本的完整提交 SHA。
+记录备份名、原始 SHA、目标标签及 SHA。若 Fork 分叉，执行 `git log --left-right --oneline HEAD...origin/custom/orca` 核对双方提交，先处理分叉。若标签冲突，核对官方来源，不强行移动本地标签。仅当用户明确要求跟随主线时，改为抓取 `upstream/main` 并将 `orca_target` 固定为该远端分支的提交，同时保留上述检查和备份。
 
-若出现冲突，运行 `git status` 找出冲突文件。解决后用 `git add -- 文件路径` 暂存，再执行 `git rebase --continue`，直到变基完成。需要取消进行中的变基时，运行 `git rebase --abort`。
+## 2. 合并并复核
 
-## 核对定制提交并运行检查
-
-使用仓库要求的 Node、pnpm 和 Bun 工具链。`git range-diff` 用于核对变基前后的定制提交，哈希会随着变基更新。
+先用 `git show -s --oneline "$orca_target"` 核对目标。若 `git merge-base --is-ancestor "$orca_target" HEAD` 返回成功，当前分支已包含目标，跳过合并和合并提交。
 
 ```sh
-git merge-base --is-ancestor "$orca_upstream_tip" custom/orca &&
-  git range-diff "$orca_upstream_tip..$orca_backup_branch" "$orca_upstream_tip..custom/orca" &&
-  ORCA_BACKGROUND_LAUNCH=1 timeout 900 pnpm check:changed --base="$orca_upstream_tip" --maxWorkers=2
+git merge --no-ff --no-commit --no-rerere-autoupdate "${orca_target:?请先核对升级目标}"
 ```
 
-## 发布到 Fork
-
-检查通过且需要发布时，使用变基前记录的 Fork 提交作为推送租约。远端分支在此期间有任何更新，推送都会被拒绝。
+出现冲突时，用 `git status`、`git rerere status`、`git rerere diff` 和 `git diff` 查看结果。逐文件对照官方实现与定制需求，确认复用结果正确后执行 `git add -- <路径>`。若某个尚未暂存的复用结果不正确，先保存需要保留的手工编辑，再用 `git rerere forget -- <路径>` 忘记该冲突的旧解法，重新处理。合并进行中如需取消，使用 `git merge --abort`，它只撤销本次合并，不撤销之前纳入 Fork 的快进。
 
 ```sh
-git push --force-with-lease="refs/heads/custom/orca:${orca_origin_before_rebase:?请先记录变基前的远端提交}" \
-  origin refs/heads/custom/orca:refs/heads/custom/orca &&
+git diff --name-only --diff-filter=U
+git diff --cached --check
+git diff --cached --stat HEAD
+git diff --cached --stat "$orca_target"
+```
+
+第一条应无输出。后两条分别检查升级带来的变化和相对官方版本保留的定制。按清单核对自动合并的文件、已迁移的入口及行为。更新清单基线，单独暂存文档。遵守 [项目规则](../AGENTS.md) 中的验证范围和授权要求，记录未验证项。
+
+## 3. 保存合并结果
+
+确认合并仍在进行、冲突已解决且获准提交后执行。两个祖先检查都应成功。
+
+```sh
+test "$(git rev-parse --verify MERGE_HEAD)" = "$orca_target" &&
+  git commit -m "Merge upstream $orca_release into custom/orca" &&
+  git merge-base --is-ancestor "$orca_backup" HEAD &&
+  git merge-base --is-ancestor "$orca_target" HEAD &&
+  git status --short --branch
+```
+
+保留备份分支供回查。若合并已提交并发布，先评估回退影响，经确认后可使用 `git revert -m 1 <合并提交SHA>` 创建反向提交。回退不会移除合并历史，再次引入同一版本前需检查回退记录。
+
+## 4. 仅在明确要求发布时推送
+
+推送前按仓库规定执行一次检查。推送被拒绝时重新获取 Fork 状态并检查分叉，不绕过钩子。
+
+```sh
+ORCA_BACKGROUND_LAUNCH=1 pnpm check:changed &&
+  git push origin refs/heads/custom/orca:refs/heads/custom/orca &&
   git ls-remote --heads origin refs/heads/custom/orca &&
   git rev-parse custom/orca
 ```
 
-推送完成后，远端与本地应显示相同的提交 SHA。租约被拒绝时，先用 `git fetch origin` 和 `git log --left-right --oneline custom/orca...origin/custom/orca` 检查分支差异。
+核对最后两条输出的提交 SHA 一致。
