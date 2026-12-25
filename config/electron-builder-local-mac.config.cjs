@@ -9,6 +9,14 @@ if (!identity || !/^[A-F0-9]{40}$/.test(identity)) {
 
 module.exports = {
   ...config,
+  // Local staging may contain system symlinks, old installers and private dev state.
+  files: [
+    ...config.files,
+    '!.planning-with-files{,/**/*}',
+    '!dist{,/**/*}',
+    '!out/dev-instance.json',
+    '!update-mac.py'
+  ],
   // Reuse the bundle identifier of installed local builds.
   appId: 'local.orca.custom',
   forceCodeSigning: true,

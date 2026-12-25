@@ -35,6 +35,12 @@
 | 活动和版本控制视图      | [活动列表](src/renderer/src/components/activity/inbox/ActivityInboxRow.tsx)、[文件列](src/renderer/src/components/right-sidebar/source-control/listing/file-row-columns.tsx)、[变更计数](src/renderer/src/components/right-sidebar/source-control/listing/diff-line-counts.tsx) | 用长路径和大量变更检查折叠、行数增减、对齐和待处理状态。                                                                        |
 | macOS 定制包与签名      | [打包说明](README.md#custom-macos-packages)、[本地构建](config/scripts/desktop-distribution/macos/build-mac-local.mjs)、[签名检查](config/scripts/desktop-distribution/macos/verify-macos-release-env.mjs)                                                                      | 核对应用名 `Orca`、包标识 `local.orca.custom` 和本机 `orca.macSigningIdentity` 配置。发布前检查签名和产物名，勿提交证书或私钥。 |
 
+## macOS 本机更新
+
+在 Apple 芯片 Mac 仓库根目录执行 `./update-mac.py`，用当前工作区源码生成 arm64 DMG 和 ZIP，再更新本机。另一台 Apple 芯片 Mac 只需拷贝 DMG。只出包用 `./update-mac.py --package-only`，只更新本机用 `./update-mac.py --local-only`。复用工作区缓存并保留类型检查。构建期间避免同时修改源码或运行其他构建。
+
+仅更新已安装、使用同一证书的 `/Applications/Orca.app`。本地签名不请求在线时间戳，不公证、不发布。构建结果和旧版备份 `Orca-before-update.zip` 保存在每次新建的 `dist/local-*` 目录。安装后手动退出并重新打开 Orca。需要回退时退出 Orca，解压备份并恢复至应用程序目录。
+
 ## 升级记录
 
 每次升级在合并说明中记录官方标签和 SHA、备份分支、冲突及复用结果、已验证项、未验证项和遗留风险。若官方已提供等价功能，先核对行为，再记录替代入口和移除原因。
