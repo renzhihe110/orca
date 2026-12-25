@@ -7307,6 +7307,12 @@
             "efb33546ff": "Git Bash",
             "1a8af49530": "CMD Prompt",
             "2148f65e04": "PowerShell",
+            "allTabs": "All tabs",
+            "searchTabs": "Search tasks or tabs…",
+            "noTabs": "No matching tabs",
+            "runningTabs": "Running",
+            "attentionTabs": "Needs attention",
+            "recentTabs": "Recently updated",
             "7a9b4af2af": "Scroll tabs left",
             "232e075b07": "Scroll tabs right"
           },
@@ -9603,6 +9609,8 @@
         "WorktreeCardAgents": {
           "1b0a156717": "Agents",
           "agentUnavailable": "Agent is not available",
+          "collapse": "Show less",
+          "moreTasks": "{{count}} more",
           "sendingTarget": "Sending..."
         },
         "WorktreeCardMeta": {

@@ -6163,6 +6163,12 @@
             "efb33546ff": "git bash",
             "1a8af49530": "命令提示符",
             "2148f65e04": "PowerShell",
+            "allTabs": "全部标签页",
+            "searchTabs": "搜索任务或标签页…",
+            "noTabs": "没有匹配的标签页",
+            "runningTabs": "正在运行",
+            "attentionTabs": "等待处理",
+            "recentTabs": "最近更新",
             "7a9b4af2af": "向左滚动标签页",
             "232e075b07": "向右滚动标签页"
           },
@@ -8408,6 +8414,8 @@
         "WorktreeCardAgents": {
           "1b0a156717": "智能体",
           "agentUnavailable": "智能体不可用",
+          "collapse": "收起",
+          "moreTasks": "还有 {{count}} 个任务",
           "sendingTarget": "正在发送..."
         },
         "WorktreeCardMeta": {

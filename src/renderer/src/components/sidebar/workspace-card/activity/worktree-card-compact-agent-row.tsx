@@ -118,6 +118,7 @@ type CompactAgentRowProps = {
   sendTargetStatus?: 'eligible' | 'disabled' | 'sending'
   sendTargetDisabledReason?: string
   onSendTargetClick?: (paneKey: string) => void
+  hasRunningChildren?: boolean
   childAgentCount?: number
   childAgentsExpanded?: boolean
   // Shown beside the collapsed count so hidden sub-agent work stays visible.
@@ -138,6 +139,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
   sendTargetStatus,
   sendTargetDisabledReason,
   onSendTargetClick,
+  hasRunningChildren,
   childAgentCount,
   childAgentsExpanded = false,
   collapsedChildAgentsState,
@@ -159,6 +161,9 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
   const hideIcon = hideIdentityIcon || agent.rowSource === 'subagent'
   const { presentation, dotStateOverride } = resolveRowProgramStatus(agent)
   const dotState = dotStateOverride ?? getAgentDotState(agent)
+  // When collapsed, mark the branch without replacing the parent's own verdict or attention badge.
+  const childRunning = hasRunningChildren && !childAgentsExpanded && dotState !== 'working'
+  const running = (dotState === 'working' || childRunning) && !sendTargetStatus
   const attention = getAgentRowAttention(dotState, isUnvisited)
   const { name: conversationName, forked } = useAgentRowConversationNaming(agent)
   const primary = getCompactAgentPrimary(agent, conversationName)
@@ -223,7 +228,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
 
   // Focused fills wash out muted text; brighten the lead while preserving unread emphasis.
   const leadClassName = cn(
-    isUnvisited ? 'font-semibold text-foreground' : 'font-normal text-foreground/80',
+    running || isUnvisited ? 'font-semibold text-foreground' : 'font-normal text-foreground/80',
     highlighted && !isUnvisited && 'text-foreground'
   )
 
@@ -272,6 +277,9 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
         >
           {collapsedChildAgentsState && (
             <AgentStateDot state={collapsedChildAgentsState} size="sm" tooltipSide="right" />
+          )}
+          {childRunning && collapsedChildAgentsState !== 'working' && (
+            <AgentStateDot state="working" size="sm" tooltipSide="right" />
           )}
           +{childAgentCount}
         </span>
@@ -381,6 +389,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
         onPointerDown={(e) => e.stopPropagation()}
         onDragStart={(e) => e.stopPropagation()}
         data-workspace-agent-row=""
+        data-agent-running={running || undefined}
         {...menuTrigger}
         data-agent-row-attention={attention ?? undefined}
         data-focused-agent-pane={highlighted ? 'true' : undefined}

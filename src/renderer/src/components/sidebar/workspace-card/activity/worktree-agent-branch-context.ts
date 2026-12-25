@@ -1,3 +1,4 @@
+import type { AgentDotState } from '@/components/agent/status/AgentStateDot'
 import type { useWorktreeAgentDisplay } from './use-worktree-agent-display'
 
 import type { useWorktreeAgentExpansionState } from './worktree-card-agents-expansion-state'
@@ -5,6 +6,9 @@ import type { useWorktreeAgentExpansionState } from './worktree-card-agents-expa
 export type SendTarget = { status: 'eligible' | 'disabled' | 'sending'; disabledReason?: string }
 
 export type BranchContext = {
+  // Compact rows keep attention and running descendants visible independently.
+  childSignals?: ReadonlyMap<string, AgentDotState>
+  runningParents?: ReadonlySet<string>
   worktreeId: string
   agentActivityDisplayMode: ReturnType<typeof useWorktreeAgentDisplay>['agentActivityDisplayMode']
   showAgentModels: boolean

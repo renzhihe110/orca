@@ -1,19 +1,24 @@
 import type { BranchContext } from './worktree-agent-branch-context'
 import React, { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
+import { ChevronUp, Ellipsis } from 'lucide-react'
+import type { AgentDotState } from '@/components/agent/status/AgentStateDot'
+import { shallow } from '@/store/shallow'
+import { SUMMARY_STATE_ORDER } from './worktree-card-agent-summary'
+import { Button } from '@/components/ui/button'
+import type { AgentStatusProjection } from '@/store/slices/agent-status/projection/agent-status-projection'
+import { resolveRowProgramStatus } from '@/lib/program-status/agent-row-presentation'
+import { agentRowDisplayDotState } from '../../../../../../shared/agent-row-dot-state'
+import { taskActivityTime } from './worktree-title-derived-agent-rows'
 import { useAppStore } from '@/store/index'
-import { useAppStoreEntry } from '@/store/use-app-store-keys'
-import DashboardAgentRow from '@/components/dashboard/DashboardAgentRow'
 import { useNow } from '@/lib/window-activity/use-now'
-import { useAgentPresentation, useWorktreeAgentRow } from './useWorktreeAgentRows'
+import { useAgentPresentation } from './useWorktreeAgentRows'
 import { useHostRootKeys } from './use-worktree-agent-host-roots'
 import { KeyedSummary } from './worktree-card-agent-keyed-summary'
-import { isAgentRowUnvisited } from './worktree-card-agent-ack-inputs'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { useWorktreeAgentDisplay } from './use-worktree-agent-display'
 import { cn } from '@/lib/class-names'
 import { useFocusedAgentPaneKey } from './focused-agent-row-highlight'
 import { CompactAgentExpansion } from './worktree-card-compact-agents'
-import { CompactAgentRow } from './worktree-card-compact-agent-row'
 import { revealCompactAgentCard } from '../../worktree-list/navigation/worktree-sidebar-reveal'
 import { useWorktreeAgentExpansionState } from './worktree-card-agents-expansion-state'
 import { useTranslate } from '@/i18n/use-translate'
@@ -22,10 +27,7 @@ import {
   useIsWorktreePickingSendTarget,
   useWorktreeAgentSendTargets
 } from './use-worktree-agent-send-targets'
-import { opensClaudeParentConversation } from '@/lib/agent-session/navigation/claude-agent-row-view'
-import { IdleChildAgentGroupRow } from './worktree-card-idle-child-agents'
-import type { AgentChildren } from '@/store/slices/agent-status/projection/agent-row-display-model'
-import type { DashboardAgentRow as AgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
+import { AgentBranches } from './worktree-card-agent-branches'
 
 const stopBubble = (event: React.SyntheticEvent) => event.stopPropagation()
 type Props = {
@@ -168,6 +170,16 @@ function WorktreeCardAgentsBody({
     ]
   )
   const summary = !newCardStyle && compact && roots.length > 1 && !targets
+  const branches =
+    compact && !targets ? (
+      <CompactTaskList
+        roots={roots}
+        context={context}
+        timerActive={!summary || expansion.compactRootListExpanded}
+      />
+    ) : (
+      <AgentBranches keysToRender={roots} context={context} timerActive root />
+    )
   return (
     <div
       ref={rootRef}
@@ -196,208 +208,168 @@ function WorktreeCardAgentsBody({
             onToggle={expansion.toggleCompactRootList}
           />
           <CompactAgentExpansion expanded={expansion.compactRootListExpanded}>
-            <AgentBranches
-              keysToRender={roots}
-              context={context}
-              timerActive={expansion.compactRootListExpanded}
-              root
-            />
+            {branches}
           </CompactAgentExpansion>
         </div>
       ) : (
-        <AgentBranches keysToRender={roots} context={context} timerActive root />
+        branches
       )}
     </div>
   )
 }
-const AgentBranches = React.memo(function AgentBranches({
-  keysToRender,
+
+const DEFAULT_TASK_COUNT = 6
+
+type TaskBranch = { key: string; running: boolean; time: number; signal?: AgentDotState }
+
+function strongerSignal(a?: AgentDotState, b?: AgentDotState): AgentDotState | undefined {
+  if (!b || b === 'idle' || b === 'done' || b === 'unverifiable') {
+    return a
+  }
+  return !a || SUMMARY_STATE_ORDER.indexOf(b) < SUMMARY_STATE_ORDER.indexOf(a) ? b : a
+}
+
+function createTaskOrderSelector(worktreeId: string, roots: readonly string[]) {
+  let projection: AgentStatusProjection | undefined
+  let revision = -1
+  let previous: TaskBranch[] = []
+  let ordered: Pick<TaskBranch, 'key' | 'running'>[] = []
+  let snapshot = {
+    tasks: ordered,
+    childSignals: new Map<string, AgentDotState>(),
+    runningParents: new Set<string>()
+  }
+  return (p: AgentStatusProjection) => {
+    // React can read one published workspace revision multiple times before committing.
+    const current = p.revision(worktreeId)
+    if (p === projection && current === revision) {
+      return snapshot
+    }
+    const seen = new Set<string>()
+    const childSignals = new Map<string, AgentDotState>()
+    const runningParents = new Set<string>()
+
+    // Derive each parent's badges in the same pass as ordering, using the visible row's permission override.
+    function taskBranch(key: string): TaskBranch {
+      seen.add(key)
+      const row = p.row(key)
+      const state = row
+        ? (resolveRowProgramStatus(row).dotStateOverride ?? agentRowDisplayDotState(row))
+        : undefined
+      let time = row ? taskActivityTime(row) : 0
+      let signal: AgentDotState | undefined
+      for (const child of p.display.children(key).keys) {
+        if (seen.has(child)) {
+          continue
+        }
+        const branch = taskBranch(child)
+        signal = strongerSignal(signal, branch.signal)
+        if (branch.running) {
+          runningParents.add(key)
+        }
+        time = Math.max(time, branch.time)
+      }
+      if (signal) {
+        childSignals.set(key, signal)
+      }
+      return {
+        key,
+        running: state === 'working' || runningParents.has(key),
+        time,
+        signal: strongerSignal(signal, state)
+      }
+    }
+
+    const next = roots.map(taskBranch)
+    projection = p
+    revision = current
+    if (
+      next.length !== previous.length ||
+      next.some((task, i) => task.running !== previous[i].running || task.time !== previous[i].time)
+    ) {
+      previous = next
+      const sorted = [...next].sort(
+        (a, b) => Number(b.running) - Number(a.running) || b.time - a.time
+      )
+      if (
+        sorted.length !== ordered.length ||
+        sorted.some((task, i) => task.key !== ordered[i].key || task.running !== ordered[i].running)
+      ) {
+        ordered = sorted
+      }
+    }
+    // Nested status changes can leave both root order and root activity unchanged.
+    if (
+      !shallow(childSignals, snapshot.childSignals) ||
+      !shallow(runningParents, snapshot.runningParents)
+    ) {
+      snapshot = { tasks: ordered, childSignals, runningParents }
+    } else if (ordered !== snapshot.tasks) {
+      snapshot = { ...snapshot, tasks: ordered }
+    }
+    return snapshot
+  }
+}
+
+function CompactTaskList({
+  roots,
   context,
-  timerActive,
-  root = false
+  timerActive
 }: {
-  keysToRender: readonly string[]
+  roots: readonly string[]
   context: BranchContext
   timerActive: boolean
-  root?: boolean
 }) {
+  const t = useTranslate()
+  const { allTasksExpanded: expanded, toggleAllTasks } = context.expansion
+  const selectOrder = useMemo(
+    () => createTaskOrderSelector(context.worktreeId, roots),
+    [context.worktreeId, roots]
+  )
+  const { tasks, childSignals, runningParents } = useAgentPresentation(
+    `list\0${context.worktreeId}`,
+    selectOrder,
+    timerActive
+  )
+  const branchContext = useMemo(
+    () => ({ ...context, childSignals, runningParents }),
+    [context, childSignals, runningParents]
+  )
+  const limit = Math.max(DEFAULT_TASK_COUNT, tasks.filter((task) => task.running).length)
+  const hidden = tasks.length - limit
+  const visible = expanded || hidden <= 0 ? tasks : tasks.slice(0, limit)
   return (
     <>
-      {keysToRender.map((key) => (
-        <AgentBranch
-          key={key}
-          paneKey={key}
-          context={context}
-          timerActive={timerActive}
-          root={root}
-        />
-      ))}
+      <AgentBranches
+        keysToRender={visible.map((task) => task.key)}
+        context={branchContext}
+        timerActive={timerActive}
+        root
+      />
+      {hidden > 0 && (
+        <Button
+          type="button"
+          variant="ghost-inset"
+          size="xs"
+          className="ms-2 justify-center text-muted-foreground hover:bg-worktree-sidebar-accent"
+          aria-expanded={expanded}
+          onClick={toggleAllTasks}
+        >
+          {expanded ? (
+            <>
+              {t('auto.components.sidebar.WorktreeCardAgents.collapse', 'Show less')}
+              <ChevronUp aria-hidden="true" />
+            </>
+          ) : (
+            <>
+              <Ellipsis aria-hidden="true" />
+              {t('auto.components.sidebar.WorktreeCardAgents.moreTasks', '{{count}} more', {
+                count: hidden
+              })}
+            </>
+          )}
+        </Button>
+      )}
     </>
   )
-})
-const AgentBranch = React.memo(function AgentBranch({
-  paneKey,
-  context,
-  timerActive,
-  root
-}: {
-  paneKey: string
-  context: BranchContext
-  timerActive: boolean
-  root: boolean
-}) {
-  const row = useWorktreeAgentRow(paneKey)
-  const children = useAgentPresentation(
-    `children\0${paneKey}`,
-    useCallback((p) => p.display.children(paneKey), [paneKey])
-  )
-  const focusedDescendant = useAgentPresentation(
-    `children\0${paneKey}`,
-    useCallback(
-      (p) => {
-        const seen = new Set<string>()
-        for (
-          let key = context.focusedPaneKey;
-          key && !seen.has(key);
-          key = p.row(key)?.lineage?.parentPaneKey ?? null
-        ) {
-          if (key === paneKey) {
-            return true
-          }
-          seen.add(key)
-        }
-        return false
-      },
-      [context.focusedPaneKey, paneKey]
-    )
-  )
-  const acknowledgedAt = useAppStoreEntry('acknowledgedAgentsByPaneKey', paneKey) ?? 0
-  const t = useTranslate()
-  if (!row) {
-    return null
-  }
-  const compact = context.agentActivityDisplayMode === 'compact',
-    expanded = Boolean(context.targets) || context.expansion.expandedLineageParents.has(paneKey)
-  const hasChildren = children.keys.length > 0,
-    idleExpanded = context.expansion.expandedIdleChildGroups.has(paneKey)
-  const target = context.targets
-    ? (context.targets.get(paneKey) ?? {
-        status: 'disabled' as const,
-        disabledReason: t(
-          'auto.components.sidebar.WorktreeCardAgents.agentUnavailable',
-          'Agent is not available'
-        )
-      })
-    : undefined
-  const common = {
-    agent: row,
-    showModel: context.showAgentModels,
-    now: context.now,
-    isUnvisited: isAgentRowUnvisited(row, acknowledgedAt),
-    onActivate: context.onActivate,
-    childAgentCount: hasChildren ? children.keys.length : undefined,
-    childAgentsExpanded: expanded,
-    collapsedChildAgentsState: hasChildren && !expanded ? children.signal : undefined,
-    onToggleChildAgents:
-      hasChildren && !context.targets ? () => context.toggleLineage(paneKey) : undefined,
-    isFocusedPane: paneKey === context.focusedPaneKey || (!expanded && focusedDescendant),
-    sendTargetStatus: target?.status,
-    sendTargetDisabledReason: target?.disabledReason,
-    onSendTargetClick: context.targets ? context.onSend : undefined
-  }
-  const childList = (
-    <AgentBranchChildren
-      row={row}
-      childState={children}
-      context={context}
-      timerActive={timerActive && expanded}
-      idleExpanded={idleExpanded}
-    />
-  )
-  return (
-    <div className={compact ? cn('min-w-0', root && 'ms-2') : undefined}>
-      {compact ? (
-        <CompactAgentRow
-          {...common}
-          parentConversationDescription={
-            opensClaudeParentConversation(row)
-              ? t('auto.lib.claudeAgentRowView.openParentConversation', 'Open parent conversation')
-              : undefined
-          }
-          cacheTimerActive={timerActive}
-        />
-      ) : (
-        <DashboardAgentRow
-          {...common}
-          onDismiss={context.onDismiss}
-          stateDotSize="sm"
-          showAttentionHighlight
-          hideExpand
-          hideLineageConnectors
-        />
-      )}
-      {hasChildren ? (
-        compact ? (
-          <CompactAgentExpansion expanded={expanded}>
-            <div className="worktree-agent-lineage-children flex flex-col gap-0.5">{childList}</div>
-          </CompactAgentExpansion>
-        ) : expanded ? (
-          <div className="worktree-agent-lineage-children">{childList}</div>
-        ) : null
-      ) : null}
-    </div>
-  )
-})
-const AgentBranchChildren = React.memo(
-  function AgentBranchChildren({
-    row,
-    childState: children,
-    context,
-    timerActive,
-    idleExpanded
-  }: {
-    row: AgentRow
-    childState: AgentChildren
-    context: BranchContext
-    timerActive: boolean
-    idleExpanded: boolean
-  }) {
-    const compact = context.agentActivityDisplayMode === 'compact',
-      active = context.targets ? children.keys : children.active,
-      idle = context.targets ? [] : children.idle
-    return (
-      <>
-        <AgentBranches keysToRender={active} context={context} timerActive={timerActive} />
-        {idle.length > 0 ? (
-          <>
-            <IdleChildAgentGroupRow
-              count={idle.length}
-              expanded={idleExpanded}
-              onToggle={() => context.toggleIdle(row.paneKey)}
-              layout={compact ? 'compact' : 'full'}
-              ariaLevel={(row.lineage?.depth ?? 0) + 2}
-            />
-            {compact ? (
-              <CompactAgentExpansion expanded={idleExpanded}>
-                <AgentBranches
-                  keysToRender={idle}
-                  context={context}
-                  timerActive={timerActive && idleExpanded}
-                />
-              </CompactAgentExpansion>
-            ) : idleExpanded ? (
-              <AgentBranches keysToRender={idle} context={context} timerActive={timerActive} />
-            ) : null}
-          </>
-        ) : null}
-      </>
-    )
-  },
-  (before, after) =>
-    before.row.paneKey === after.row.paneKey &&
-    before.row.lineage === after.row.lineage &&
-    before.childState === after.childState &&
-    before.context === after.context &&
-    before.timerActive === after.timerActive &&
-    before.idleExpanded === after.idleExpanded
-)
+}

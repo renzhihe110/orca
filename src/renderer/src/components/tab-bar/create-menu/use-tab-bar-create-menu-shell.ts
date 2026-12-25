@@ -9,6 +9,7 @@ const NEW_TAB_MENU_TERMINAL_FOCUS_RETRY_MS = 50
 const NEW_TAB_MENU_TERMINAL_FOCUS_TIMEOUT_MS = 5000
 
 export type TabBarCreateMenuShell = {
+  newTabTriggerRef: React.RefObject<HTMLButtonElement | null>
   newTabMenuOpen: boolean
   setNewTabMenuOpen: (open: boolean) => void
   runPendingNewTabMenuFocusAfterClose: () => void
@@ -22,6 +23,7 @@ export type TabBarCreateMenuShell = {
 export function useTabBarCreateMenuShell(): TabBarCreateMenuShell {
   // Why: <webview> clicks are out-of-process, so Radix's document-pointerdown outside-click check misses them; use window blur.
   const [newTabMenuOpen, setNewTabMenuOpen] = useState(false)
+  const newTabTriggerRef = useRef<HTMLButtonElement>(null)
   useTabCreateMenuOpenBodyFlag(newTabMenuOpen)
 
   const pendingNewTabMenuFocusRef = useRef<{ focus: () => void; synchronous?: true } | null>(null)
@@ -137,12 +139,29 @@ export function useTabBarCreateMenuShell(): TabBarCreateMenuShell {
       return
     }
     const dismiss = (): void => setNewTabMenuOpen(false)
+    // Container queries can hide the "+" while its portaled menu stays mounted.
+    const trigger = newTabTriggerRef.current
+    const dismissIfHidden = (): void => {
+      if (trigger && trigger.getClientRects().length === 0) {
+        dismiss()
+      }
+    }
+    const observer =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(dismissIfHidden)
+    if (trigger) {
+      dismissIfHidden()
+      observer?.observe(trigger)
+    }
     window.addEventListener('blur', dismiss)
-    return () => window.removeEventListener('blur', dismiss)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('blur', dismiss)
+    }
   }, [newTabMenuOpen])
 
   return useMemo(
     () => ({
+      newTabTriggerRef,
       newTabMenuOpen,
       setNewTabMenuOpen,
       runPendingNewTabMenuFocusAfterClose,

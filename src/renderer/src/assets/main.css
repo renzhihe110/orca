@@ -4265,6 +4265,18 @@ svg.stale-review-shimmer {
   background: var(--worktree-sidebar-accent);
 }
 
+/* Keep the running indicator green even when the focused row has its blue selection fill. */
+[data-tab-strip-slot] [data-tab-activity-mark][data-agent-activity-status='working'],
+[data-worktree-card-conversations] .compact-agent-row[data-agent-running] {
+  --agent-working: var(--s4-success, var(--color-emerald-600));
+  --agent-working-text: var(--agent-working);
+}
+
+[data-worktree-card-conversations]
+  .compact-agent-row[data-agent-running]:not([data-focused-agent-pane]) {
+  background-color: color-mix(in srgb, var(--agent-working) 16%, transparent);
+}
+
 [data-worktree-sidebar]
   [data-worktree-card-conversations]
   .worktree-agent-row-hover[data-workspace-agent-row][data-focused-agent-pane='true'] {

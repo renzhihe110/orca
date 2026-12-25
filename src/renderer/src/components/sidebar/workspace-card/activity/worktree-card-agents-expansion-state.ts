@@ -10,6 +10,7 @@ export type WorktreeAgentExpansionState = {
   expandedLineageParents: ReadonlySet<string>
   expandedIdleChildGroups: ReadonlySet<string>
   compactRootListExpanded: boolean
+  allTasksExpanded?: boolean
 }
 
 const EMPTY_PANE_KEYS: ReadonlySet<string> = new Set()
@@ -58,6 +59,7 @@ function persistExpansionState(
   expansionByKey.delete(key)
   if (
     state.compactRootListExpanded ||
+    state.allTasksExpanded ||
     state.expandedLineageParents.size > 0 ||
     state.expandedIdleChildGroups.size > 0
   ) {
@@ -117,6 +119,8 @@ export type WorktreeAgentExpansionControls = {
   compactRootListExpanded: boolean
   toggleLineageParent: (paneKey: string) => void
   toggleIdleChildGroup: (parentPaneKey: string) => void
+  allTasksExpanded: boolean
+  toggleAllTasks: () => void
   toggleCompactRootList: () => void
 }
 
@@ -171,7 +175,15 @@ export function useWorktreeAgentExpansionState(
     commit({ ...base, compactRootListExpanded: !base.compactRootListExpanded })
   }, [commit, key])
 
+  // Keep the six-task disclosure independent of the outer workspace disclosure.
+  const toggleAllTasks = useCallback(() => {
+    const base = readExpansionState(key)
+    commit({ ...base, allTasksExpanded: !base.allTasksExpanded })
+  }, [commit, key])
+
   return {
+    allTasksExpanded: current.allTasksExpanded ?? false,
+    toggleAllTasks,
     expandedLineageParents: current.expandedLineageParents,
     expandedIdleChildGroups: current.expandedIdleChildGroups,
     compactRootListExpanded: current.compactRootListExpanded,
