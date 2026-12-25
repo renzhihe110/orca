@@ -97,19 +97,21 @@ export function WorkspaceTabPicker(props: Props): React.JSX.Element | null {
           ref={triggerRef}
           variant="ghost"
           size="xs"
-          className={`titlebar-no-drag my-auto h-pill shrink-0 gap-1 px-1.5 tabular-nums @max-[200px]/tab-space:w-6 ${narrow}`}
+          style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+          className={`my-auto h-pill shrink-0 @max-[200px]/tab-space:w-6 ${narrow}`}
           aria-label={`${label} (${count})`}
           title={label}
         >
           {/* Keep search discoverable when the tab count no longer fits. */}
           <Search aria-hidden className="hidden @max-[200px]/tab-space:block" />
           <ChevronDown aria-hidden className="@max-[200px]/tab-space:hidden" />
-          <span className="@max-[200px]/tab-space:hidden">{count}</span>
+          <span className="tabular-nums @max-[200px]/tab-space:hidden">{count}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        className="w-96 max-w-[calc(100vw-2rem)] p-0"
+        tone="panel"
+        className="w-96 max-w-[calc(100vw-2rem)]"
         onCloseAutoFocus={(event) => {
           // A selected tab takes focus. Escape should still return to the trigger.
           if (switching.current) {

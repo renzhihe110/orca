@@ -216,7 +216,7 @@ function WorktreeCardAgentsBody({
   )
   const summary = !threads && !newCardStyle && compact && roots.length > 1 && !targets
   const branches =
-    !threads && compact && !targets ? (
+    !threads && compact ? (
       <CompactTaskList
         roots={roots}
         context={context}
@@ -385,7 +385,8 @@ function CompactTaskList({
     [context, childSignals, runningParents]
   )
   const limit = Math.max(DEFAULT_TASK_COUNT, tasks.filter((task) => task.running).length)
-  const hidden = tasks.length - limit
+  // Keep rows mounted when entering send mode and expose every target.
+  const hidden = context.targets ? 0 : tasks.length - limit
   const visible = expanded || hidden <= 0 ? tasks : tasks.slice(0, limit)
   return (
     <>
@@ -400,7 +401,7 @@ function CompactTaskList({
           type="button"
           variant="ghost-inset"
           size="xs"
-          className="ms-2 justify-center text-muted-foreground hover:bg-worktree-sidebar-accent"
+          className="ms-2 justify-center"
           aria-expanded={expanded}
           onClick={toggleAllTasks}
         >

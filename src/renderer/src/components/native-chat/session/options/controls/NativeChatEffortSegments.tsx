@@ -102,11 +102,12 @@ export function NativeChatEffortSegments({
   return (
     <NativeChatSessionOptionWriteGroup
       busy={busy}
-      className="flex min-w-0 items-center gap-1.5 border-l border-border pl-1.5 group-data-[terminal=true]/toolbar:order-first group-data-[terminal=true]/toolbar:basis-full group-data-[terminal=true]/toolbar:justify-end group-data-[terminal=true]/toolbar:border-l-0 group-data-[terminal=true]/toolbar:pl-0"
+      className="relative flex min-w-0 items-center gap-1.5 border-l border-border pl-1.5 group-data-[terminal=true]/toolbar:order-first group-data-[terminal=true]/toolbar:basis-full group-data-[terminal=true]/toolbar:justify-end group-data-[terminal=true]/toolbar:border-l-0 group-data-[terminal=true]/toolbar:pl-0"
     >
       <ToggleGroup
         ref={track}
         type="single"
+        variant="meter"
         size="xs"
         className="w-30 min-w-0 touch-pan-y select-none group-data-[compact=true]/toolbar:w-25"
         aria-label={label}
@@ -160,7 +161,7 @@ export function NativeChatEffortSegments({
                   aria-label={name}
                   data-effort-digit={digit}
                   aria-keyshortcuts={digit ? `${mac ? 'Alt' : 'Alt+Shift'}+${digit}` : undefined}
-                  className="group/segment min-w-0 flex-1 cursor-pointer hover:bg-transparent data-[size=xs]:px-0 data-[state=on]:bg-transparent"
+                  className="group/segment min-w-0 flex-1 cursor-pointer"
                 >
                   <span
                     aria-hidden
@@ -175,21 +176,33 @@ export function NativeChatEffortSegments({
                   />
                 </ToggleGroupItem>
               </TooltipTrigger>
-              <TooltipContent className="flex items-center gap-2">
-                {name}
-                {digit ? (
-                  <ShortcutKeyCombo
-                    keys={mac ? ['⌥', digit] : ['Alt', 'Shift', digit]}
-                    size="compact"
-                  />
-                ) : null}
+              <TooltipContent>
+                <span className="flex items-center gap-2">
+                  {name}
+                  {digit ? (
+                    <ShortcutKeyCombo
+                      keys={mac ? ['⌥', digit] : ['Alt', 'Shift', digit]}
+                      size="compact"
+                    />
+                  ) : null}
+                </span>
               </TooltipContent>
             </Tooltip>
           )
         })}
       </ToggleGroup>
       {/* Reserve the widest name so switching levels never shifts the drag target. */}
-      <span className="grid max-w-24 text-xs font-medium text-chat-foreground" aria-live="polite">
+      <span
+        className={cn(
+          'grid max-w-24 text-xs font-medium text-chat-foreground',
+          // The expanded trigger already names the level. Float previews to avoid moving the track.
+          selected !== -1 &&
+            (drag
+              ? 'group-data-[compact=false]/toolbar:absolute group-data-[compact=false]/toolbar:bottom-full group-data-[compact=false]/toolbar:right-0 group-data-[compact=false]/toolbar:bg-popover'
+              : 'group-data-[compact=false]/toolbar:hidden')
+        )}
+        aria-live="polite"
+      >
         {levels.map((level, index) => (
           <span
             key={level.value}
