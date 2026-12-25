@@ -22,10 +22,17 @@ import {
 } from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-labels'
 import { sayNativeChatSessionOptionTranslated as say } from './native-chat-session-option-labels-text'
 import type { NativeChatOptionPickerRequest } from './native-chat-option-picker-request'
-import { runSessionOptionSurfaceCall } from './native-chat-session-option-surface-call'
+import {
+  NO_PENDING_PICKS,
+  type PendingPick,
+  runSessionOptionSurfaceCall,
+  withPendingValue
+} from './native-chat-session-option-surface-call'
 import { NativeChatModelCombobox } from './NativeChatModelCombobox'
 import { useNativeChatPickerFocusReturn } from '../../../composer/focus/native-chat-picker-focus-return'
 import { NativeChatSessionOptionRows } from './NativeChatSessionOptionRows'
+import { NativeChatEffortSegments } from './NativeChatEffortSegments'
+import { effortSliderLevels } from './native-chat-effort-levels'
 import { NativeChatSessionOptionWriteGroup } from './NativeChatSessionOptionWriteGroup'
 import { NativeChatSessionOptionPickerTrigger } from './NativeChatSessionOptionPickerTrigger'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
@@ -52,36 +59,6 @@ export type NativeChatSessionOptionPickersProps = {
   agent?: string
   /** Fixtures only: open the popover on initial mount. */
   defaultOpen?: boolean
-}
-
-/** A descriptor write in flight; its value shows until it settles. */
-type PendingPick = { id: string; value?: SessionOptionValue }
-const NO_PENDING_PICKS: ReadonlyMap<string, PendingPick> = new Map()
-
-// Show pending picks in place while open; refusal restores the host snapshot.
-function withPendingValue(
-  descriptor: SessionOptionDescriptor,
-  pending: PendingPick | null
-): SessionOptionDescriptor {
-  if (pending?.id !== descriptor.id) {
-    return descriptor
-  }
-  const { kind } = descriptor
-  if (kind.type === 'select' && typeof pending.value === 'string') {
-    return {
-      ...descriptor,
-      valueSource: 'dispatched',
-      kind: { ...kind, currentValue: pending.value }
-    }
-  }
-  if (kind.type === 'boolean' && typeof pending.value === 'boolean') {
-    return {
-      ...descriptor,
-      valueSource: 'dispatched',
-      kind: { ...kind, currentValue: pending.value }
-    }
-  }
-  return descriptor
 }
 
 function SessionOptionPopover(props: {
@@ -152,7 +129,16 @@ function SessionOptionPopover(props: {
     harnessSwitch?.targetModelLabel ??
     targetSelection?.options?.model ??
     (pendingSwitch ? (pendingSwitch.model ?? shownAgentLabel ?? liveModelLabel) : liveModelLabel)
-  const liveOptionsLabel = nativeChatOptionValuesLabel(options, say)
+  // A staged agent has its own catalog. Never apply the live agent's levels to that pick.
+  const levels =
+    !pendingSwitch && !targetSelection && effort?.kind.type === 'select' && !effort.action
+      ? effortSliderLevels(effort.kind.choices).stops
+      : []
+  const selectedLevel = levels.find((level) => level.value === effortChoice?.value)
+  const liveOptionsLabel = nativeChatOptionValuesLabel(
+    selectedLevel ? options.filter((option) => option !== effort) : options,
+    say
+  )
   const optionsLabel = harnessSwitch
     ? harnessSwitchOptionsLabel(pendingSwitch, liveOptionsLabel, say)
     : liveOptionsLabel
@@ -245,6 +231,15 @@ function SessionOptionPopover(props: {
           }
         }}
       />
+      {effort && levels.length > 0 ? (
+        <NativeChatEffortSegments
+          levels={levels}
+          value={selectedLevel?.value}
+          disabled={!effort.settable || (props.isWorking && effort.transport !== 'agent-session')}
+          busy={pendingIds.has(effort.id) || pendingIds.has(model.id) || !!harnessSwitch?.switching}
+          onSelect={(value) => props.onSet(effort, value)}
+        />
+      ) : null}
       <PopoverContent
         // Why end: the pill's label changes under an open picker; only its right edge stays put.
         align="end"
@@ -391,7 +386,7 @@ function NativeChatSessionOptionPickersInner({
     })
 
   return (
-    <div className="flex min-w-0 items-center text-chat-foreground-faint">
+    <div className="flex min-w-0 flex-wrap items-center gap-1 text-chat-foreground-faint group-data-[terminal=true]/toolbar:contents">
       <SessionOptionPopover
         demandModelCatalog={surface.demandModelCatalog}
         checkCliUpdate={surface.checkCliUpdate}

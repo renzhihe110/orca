@@ -23,6 +23,7 @@ import {
 } from './native-chat-prompt-suggestion-accept'
 import { NativeChatPromptSuggestionBadge } from './NativeChatPromptSuggestionBadge'
 import { useNativeChatDockJoinedCard } from '../../pane/dock/native-chat-dock-joined-card'
+import { handleEffortShortcut } from '../../pane/routing/native-chat-shortcut'
 
 function noop(): void {}
 
@@ -135,6 +136,7 @@ export function NativeChatComposerField({
   const showsIdleHint = canShowHint && idleHint != null && suggestion == null
   const editorKeyDownCapture = useLatestHandler((event: React.KeyboardEvent<HTMLDivElement>) => {
     if (
+      !handleEffortShortcut(event, imeEnterGesture.isComposing) &&
       !imeEnterGesture.ownsKeyDown(event) &&
       !acceptNativeChatPromptSuggestion(
         event,

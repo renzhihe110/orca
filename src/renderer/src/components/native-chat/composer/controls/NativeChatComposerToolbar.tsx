@@ -3,6 +3,7 @@ import { Ellipsis } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useTranslate } from '@/i18n/use-translate'
+import { cn } from '@/lib/class-names'
 import { useNativeChatPickerFocusReturn } from '../focus/native-chat-picker-focus-return'
 
 export type NativeChatComposerControl = {
@@ -93,6 +94,13 @@ export function NativeChatComposerToolbar({
         }
         next.terminal = required(next.hidden) > bar.clientWidth
         bar.dataset.terminal = String(next.terminal)
+        // The effort row wraps independently. Only the model trigger needs an unbroken gutter.
+        if (next.terminal) {
+          const trigger = bar.querySelector<HTMLElement>('[data-composer-control="model"] button')
+          if (trigger) {
+            widths.set('model', trigger.getBoundingClientRect().width)
+          }
+        }
         const atomicWidth = Math.max(
           primaryRef.current?.getBoundingClientRect().width ?? 0,
           moreWidth,
@@ -170,7 +178,11 @@ export function NativeChatComposerToolbar({
         data-composer-control={item.id}
         aria-hidden={hidden || undefined}
         inert={hidden || undefined}
-        className={`inline-flex w-max shrink-0 ${hidden ? 'pointer-events-none invisible absolute' : ''}`}
+        className={cn(
+          'inline-flex w-max shrink-0',
+          item.id === 'model' && 'group-data-[terminal=true]/toolbar:contents',
+          hidden && 'pointer-events-none invisible absolute'
+        )}
       >
         {item.content}
       </div>
