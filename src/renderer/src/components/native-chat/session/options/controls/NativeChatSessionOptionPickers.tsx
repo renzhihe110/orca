@@ -135,10 +135,7 @@ function SessionOptionPopover(props: {
       ? effortSliderLevels(effort.kind.choices).stops
       : []
   const selectedLevel = levels.find((level) => level.value === effortChoice?.value)
-  const liveOptionsLabel = nativeChatOptionValuesLabel(
-    selectedLevel ? options.filter((option) => option !== effort) : options,
-    say
-  )
+  const liveOptionsLabel = nativeChatOptionValuesLabel(options, say)
   const optionsLabel = harnessSwitch
     ? harnessSwitchOptionsLabel(pendingSwitch, liveOptionsLabel, say)
     : liveOptionsLabel
