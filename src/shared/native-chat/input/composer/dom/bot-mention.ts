@@ -17,7 +17,8 @@ export function botMentionText(attrs: Readonly<Record<string, unknown>> | undefi
   return botMentionToken(bot, chatId, server)
 }
 
-export const botMentionSpec = {
+// Keep generated declarations independent of the local ProseMirror install path.
+export const botMentionSpec: NodeConfig = {
   name: BOT_MENTION_NODE,
   group: 'inline',
   inline: true,
@@ -36,7 +37,7 @@ export const botMentionSpec = {
     { 'data-native-chat-bot-mention': node.attrs.id },
     botMentionText(node.attrs)
   ]
-} satisfies NodeConfig
+}
 
 export function botMentionContent(text: string): JSONContent[] {
   return splitBotMentions(text).map((part) =>
