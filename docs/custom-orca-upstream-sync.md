@@ -1,4 +1,4 @@
-# 同步 Orca 定制分支
+# 升级 Orca 定制分支（Merge Tag + Git rerere）
 
 `custom/orca` 长期保留定制提交。`upstream` 指向官方仓库 `stablyai/orca`，`origin` 指向个人 Fork `renzhihe110/orca`。默认合并指定的官方发布标签，保留合并节点。升级时不变基、不压缩既有提交、不强推。
 
@@ -29,7 +29,14 @@ test "$(git branch --show-current)" = custom/orca &&
   git merge --ff-only origin/custom/orca
 ```
 
-记录备份名、原始 SHA、目标标签及 SHA。若 Fork 分叉，执行 `git log --left-right --oneline HEAD...origin/custom/orca` 核对双方提交，先处理分叉。若标签冲突，核对官方来源，不强行移动本地标签。仅当用户明确要求跟随主线时，改为抓取 `upstream/main` 并将 `orca_target` 固定为该远端分支的提交，同时保留上述检查和备份。
+记录备份名、原始 SHA、目标标签及 SHA。若 `--ff-only` 因 Fork 分叉而失败，立即停止升级。用以下命令核对双方独有的提交，左侧为本地，右侧为 Fork。解决分叉后从第 1 步重新开始，不用强推覆盖任一侧历史。
+
+```sh
+git rev-list --left-right --count HEAD...origin/custom/orca
+git log --left-right --oneline --max-count=30 HEAD...origin/custom/orca
+```
+
+若标签冲突，核对官方来源，不强行移动本地标签。仅当用户明确要求跟随主线时，改为抓取 `upstream/main` 并将 `orca_target` 固定为该远端分支的提交，同时保留上述检查和备份。
 
 ## 2. 合并并复核
 
@@ -39,7 +46,24 @@ test "$(git branch --show-current)" = custom/orca &&
 git merge --no-ff --no-commit --no-rerere-autoupdate "${orca_target:?请先核对升级目标}"
 ```
 
-出现冲突时，用 `git status`、`git rerere status`、`git rerere diff` 和 `git diff` 查看结果。逐文件对照官方实现与定制需求，确认复用结果正确后执行 `git add -- <路径>`。若某个尚未暂存的复用结果不正确，先保存需要保留的手工编辑，再用 `git rerere forget -- <路径>` 忘记该冲突的旧解法，重新处理。合并进行中如需取消，使用 `git merge --abort`，它只撤销本次合并，不撤销之前纳入 Fork 的快进。
+### 复核并记录冲突解决方案
+
+合并遇到冲突时，Git 会尝试复用本地记录。由于禁用了自动暂存，即使工作区中的冲突标记已消失，文件仍可能显示为未合并。先检查工作区，再逐个文件暂存。
+
+```sh
+git status --short
+git rerere status
+git rerere diff
+git diff
+```
+
+1. **首次遇到的冲突**：对照官方实现和定制清单手工解决。
+2. **已复用的冲突**：逐处核对结果。若复用错误，在暂存前先保存需要保留的手工编辑，再用 `git rerere forget -- <路径>` 忘记该冲突的旧解法，重新处理。
+3. **确认解决后**：逐文件执行 `git add -- <路径>`。全部解决后运行 `git rerere`，让 Git 记录本次解法，供同一克隆后续升级复用。
+
+合并进行中如需取消，使用 `git merge --abort`。它只撤销本次合并，不撤销之前纳入 Fork 的快进。
+
+### 检查合并内容
 
 ```sh
 git diff --name-only --diff-filter=U
@@ -48,7 +72,7 @@ git diff --cached --stat HEAD
 git diff --cached --stat "$orca_target"
 ```
 
-第一条应无输出。后两条分别检查升级带来的变化和相对官方版本保留的定制。按清单核对自动合并的文件、已迁移的入口及行为。更新清单基线，单独暂存文档。遵守 [项目规则](../AGENTS.md) 中的验证范围和授权要求，记录未验证项。
+前两条应无输出。后两条分别列出升级带来的变化和相对官方版本保留的定制。按清单逐项用 `git diff --cached "$orca_target" -- <定制文件路径>` 核对实际内容，包括 Git 自动合并的文件。检查已迁移的入口及行为，更新清单基线，单独暂存文档。遵守 [项目规则](../AGENTS.md) 中的验证范围和授权要求，记录未验证项。
 
 ## 3. 保存合并结果
 
