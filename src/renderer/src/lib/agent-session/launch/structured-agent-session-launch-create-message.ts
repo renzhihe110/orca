@@ -1,3 +1,4 @@
+import { trackChatModelSend } from '@/lib/agent-session/messaging/recent-chat-models'
 import { StructuredAgentSessionCreateUnknownOutcomeError } from './structured-agent-session-launch-errors'
 import {
   structuredLaunchCompatibleOptions,
@@ -86,6 +87,16 @@ export function prepareStructuredLaunchCreateMessage(
       : {}),
     ...(options ? { options } : {}),
     ...(optionsMode ? { optionsMode } : {})
+  }
+  // The first message travels on create, outside the normal composer send.
+  if (params.firstMessage) {
+    trackChatModelSend(
+      intent.target,
+      intent.sessionId,
+      params.firstMessage.clientMessageId,
+      intent.agent,
+      params.firstMessage.selection ?? params.options
+    )
   }
   intent.params = {
     ...params,

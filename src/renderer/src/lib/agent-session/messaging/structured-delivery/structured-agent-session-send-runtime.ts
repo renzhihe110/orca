@@ -1,3 +1,7 @@
+import {
+  forgetChatModelSend,
+  observeChatModelSends
+} from '@/lib/agent-session/messaging/recent-chat-models'
 import type { AgentSessionQueuedSendReceipt } from '#shared/agent-session/agent-session-wire'
 import type { AgentJournalCursor } from '../../../../../../shared/agent-session/journal/agent-session-journal-identity'
 import type { AgentJournalSubmission } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
@@ -146,6 +150,9 @@ export function finish(
 ): void {
   const runtime = runtimes.get(entry.clientMessageId)
   if (runtime) {
+    if (outcome === 'returned' || outcome === 'dropped') {
+      forgetChatModelSend(runtime.target, entry.sessionId, entry.clientMessageId)
+    }
     runtime.activity.settle(false)
     clearTimeout(runtime.deadline)
     runtimes.delete(entry.clientMessageId)
@@ -218,6 +225,11 @@ export function settleRecorded(
     queuedState?: AgentSessionQueuedSendReceipt['state'] | null
   }
 ): void {
+  // A response can confirm delivery before a transcript has mounted.
+  const target = reply?.target ?? runtimes.get(entry.clientMessageId)?.target
+  if (target && submission) {
+    observeChatModelSends(target, entry.sessionId, [submission])
+  }
   const disposition: StructuredAgentSessionSendDisposition = submission ? 'dispatched' : 'queued'
   // Stop-withdrawn messages stay in host history; a replayed withdrawn or dispatched card has already left the queue.
   const keep =

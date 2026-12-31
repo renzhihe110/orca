@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode, type Ref } from 'react'
 import { Button } from '@/components/ui/button'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
+import type { RecentModelRow } from './AgentPickerRecentModels'
 import { AgentLaunchPickerPane } from './AgentLaunchPickerPane'
 import { useScrollRevealScrollbar } from './agent-picker-rail-scroll'
 import {
@@ -73,6 +74,7 @@ export type AgentLaunchPickerDropdownProps = {
   onSearchQueryChange?: (query: string) => void
   suppressEmptySearch?: boolean
   modelListHeader?: ReactNode
+  recentModels?: readonly RecentModelRow[]
   onPick: AgentLaunchPickerDropdownPick
   onClose: () => void
   /** Rows under the card that are not agents; `leading` ones go over the agent rail instead. */
@@ -97,6 +99,9 @@ export function AgentLaunchPickerDropdown(props: AgentLaunchPickerDropdownProps)
   const t = useTranslate()
   const { entries, agent, draftScope, onPaneChange, blankTerminal, variant = 'launch' } = props
   const isSwitcher = variant === 'switcher'
+  // The clock is a view over the committed agent, never a synthetic agent or draft.
+  const [recent, setRecent] = useState(() => props.recentModels !== undefined)
+  const [recentSearchReset, setRecentSearchReset] = useState(0)
   const leadingChoices = props.choices?.filter((choice) => choice.leading)
   const underChoices = props.choices?.filter((choice) => !choice.leading && !choice.searchOnly)
   const searchChoices = props.choices?.filter((choice) => choice.leading || choice.searchOnly)
@@ -168,11 +173,12 @@ export function AgentLaunchPickerDropdown(props: AgentLaunchPickerDropdownProps)
     )
   }
   const showPane = (next: Agent, fromSearch: boolean, picked?: AgentPickerDraft) => {
+    setRecent(false)
     setFocusSearch(fromSearch)
     setSearchPick(picked)
     setPaneAgent(next)
     setSwitched(true)
-    if (next !== pane.agent) {
+    if (recent || next !== pane.agent) {
       setSearching(false)
       props.onSearchQueryChange?.('')
     }
@@ -186,7 +192,24 @@ export function AgentLaunchPickerDropdown(props: AgentLaunchPickerDropdownProps)
     : listedEntries
   const rail: AgentPickerAgentRailProps = {
     entries: props.loadingAgents ? [] : railEntries,
-    pane: terminalPane ? null : pane.agent,
+    pane: terminalPane || recent ? null : pane.agent,
+    onRecent: props.recentModels
+      ? () => {
+          if (recent && !searching) {
+            return
+          }
+          if (recent && searching) {
+            setRecentSearchReset((reset) => reset + 1)
+          }
+          showPane(
+            agent ?? pane.agent,
+            Boolean(railPane.searchSlot?.contains(document.activeElement))
+          )
+          setRecent(true)
+          setSearching(false)
+          props.onSearchQueryChange?.('')
+        }
+      : undefined,
     blankTerminal,
     defaultAgent: props.defaultAgent,
     onSetDefault: props.onSetDefault,
@@ -273,8 +296,9 @@ export function AgentLaunchPickerDropdown(props: AgentLaunchPickerDropdownProps)
       ) : (
         // Why keyed: each agent's pane owns its own kept setup and search.
         <AgentLaunchPickerPane
-          key={pane.agent}
+          key={recent ? `recent:${pane.agent}:${recentSearchReset}` : pane.agent}
           {...props}
+          recentModels={recent ? props.recentModels : undefined}
           choices={underChoices}
           leadingChoices={searchChoices}
           initialQuery={switched ? '' : props.initialQuery}

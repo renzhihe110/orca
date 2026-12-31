@@ -1,3 +1,4 @@
+import { observeChatModelSends } from '@/lib/agent-session/messaging/recent-chat-models'
 import { tellChatReadListeners } from './chat-read-listener-guard'
 import { createReadOwnerTransport } from './structured-agent-session-read-owner-transport'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
@@ -43,7 +44,13 @@ export function createReadOwner(
   let shownAsTranscript = initialSnapshot?.state.epoch !== null && initialSnapshot !== undefined
   const store = createStructuredAgentSessionReadSnapshotStore({
     emit: () => tellChatReadListeners('transcript', listeners),
-    observeActivity: (state) => activity.observe(state),
+    observeActivity: (state) => {
+      activity.observe(state)
+      // Queue handoffs can arrive after the composer released its pending send.
+      if (target) {
+        observeChatModelSends(target, sessionId, state.submissions)
+      }
+    },
     canTrim: () => !disposed && !parked && historyReaders.size === 0,
     initialSnapshot
   })

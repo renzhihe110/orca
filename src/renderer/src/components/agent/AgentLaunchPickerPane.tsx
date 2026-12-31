@@ -166,6 +166,7 @@ export function AgentLaunchPickerPane(
       onSearchQueryChange={props.onSearchQueryChange}
       suppressEmptySearch={props.suppressEmptySearch}
       modelListHeader={props.modelListHeader}
+      recentModels={props.recentModels}
       frame={props.frame}
       searchSlot={props.searchSlot}
       effortSlot={props.effortSlot}

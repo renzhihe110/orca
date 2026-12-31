@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode, type Ref } from 'react'
 import { createPortal } from 'react-dom'
 import { AgentLaunchTextModelDefault } from './AgentLaunchTextModelDefault'
 import { piModelProviderDetail } from './agent-launch-model-label'
+import { AgentPickerRecentModels, type RecentModelRow } from './AgentPickerRecentModels'
 import { AgentPickerModelRow } from './AgentPickerModelRow'
 import {
   agentLaunchSetupModelFilter,
@@ -63,6 +64,7 @@ export type AgentLaunchSetupPanelProps = {
   onSearchQueryChange?: (query: string) => void
   suppressEmptySearch?: boolean
   modelListHeader?: ReactNode
+  recentModels?: readonly RecentModelRow[]
   /** The bottom section, under the effort row. */
   children?: ReactNode
   /** Frames search and models, e.g. beside the agent rail; the rows under them stay full width. */
@@ -127,6 +129,7 @@ export function AgentLaunchSetupPanel(props: AgentLaunchSetupPanelProps) {
   const installed = entry.surfaces.length > 0
   const { searching, results, agentResults, choices, choiceResults, startKey } =
     useAgentPickerSearch(search, modelQuery)
+  const recent = searching ? undefined : props.recentModels
   const emptyMode = props.suppressEmptySearch
     ? 'none'
     : searching && !results.length && !agentResults.length && !choiceResults.length
@@ -151,9 +154,13 @@ export function AgentLaunchSetupPanel(props: AgentLaunchSetupPanelProps) {
   const listScrollReveal = useScrollRevealScrollbar()
   const highlight = useSetupModelHighlight(
     modelList,
-    searching ? startKey : modelRows.start,
+    searching
+      ? startKey
+      : recent
+        ? (recent.find((row) => row.current)?.key ?? recent[0]?.key)
+        : modelRows.start,
     searching ? '' : modelQuery,
-    models.length,
+    recent?.length ?? models.length,
     searching
   )
   const use = (surface: AgentPickerSurface) => {
@@ -195,7 +202,9 @@ export function AgentLaunchSetupPanel(props: AgentLaunchSetupPanelProps) {
       hasGlobalSearch={Boolean(search)}
     />
   )
-  const catalogBannerOutsideList = Boolean(isSwitcher && catalogMessage && !searching && hasModels)
+  const catalogBannerOutsideList = Boolean(
+    !recent && isSwitcher && catalogMessage && !searching && hasModels
+  )
   const catalogStatus = !catalogMessage ? null : isSwitcher && catalogPending ? (
     <AgentPickerModelSkeleton label={catalogMessage} />
   ) : (
@@ -240,6 +249,7 @@ export function AgentLaunchSetupPanel(props: AgentLaunchSetupPanelProps) {
               !props.optionWriteInFlight &&
               installed &&
               !searching &&
+              !recent &&
               !isImeOwnedKeyboardEvent(event) &&
               enter &&
               event.currentTarget.querySelector(
@@ -286,16 +296,26 @@ export function AgentLaunchSetupPanel(props: AgentLaunchSetupPanelProps) {
               data-focus-behavior="page"
               aria-busy={props.optionWriteInFlight}
             >
-              {!searching && !catalogBannerOutsideList ? catalogStatus : null}
+              {!recent && !searching && !catalogBannerOutsideList ? catalogStatus : null}
               <AgentPickerEmptySearch
                 mode={emptyMode}
                 switcher={isSwitcher}
                 label={t('agentPicker.noModels', 'No models match your search.')}
               />
-              {props.modelListHeader}
+              {!recent && props.modelListHeader}
               <NativeChatSessionOptionWriteGroup busy={Boolean(props.optionWriteInFlight)}>
                 <CommandGroup>
-                  {searching ? (
+                  {recent ? (
+                    <AgentPickerRecentModels
+                      rows={recent}
+                      disabled={disabled}
+                      onPick={(row) => {
+                        if (!props.optionWriteInFlight && !disabled) {
+                          search?.onPick(row, true)
+                        }
+                      }}
+                    />
+                  ) : searching ? (
                     <AgentPickerSearchResults
                       {...{ results, agents: agentResults, choices: choiceResults }}
                       current={search?.current}

@@ -1,3 +1,5 @@
+import { trackChatModelSend } from '@/lib/agent-session/messaging/recent-chat-models'
+import { getStructuredLaunchStateBySessionId } from './structured-agent-session-launch-state-store'
 import type { StructuredAgentLaunchReceipt as LaunchReceipt } from './structured-agent-session-launch-recovery'
 import { StructuredAgentSessionCreateRefusalError } from './structured-agent-session-launch-errors'
 import { agentSessionThrownFailure } from '../../../../../shared/agent-session/failures/agent-session-write-failure'
@@ -82,6 +84,17 @@ function sendStagedPrompt(
       // Another send of the chat holds its slot: the launch text waits in the composer instead.
       unstageStructuredLaunchPrompt(prompt)
       return { delivered: false, inComposer: handBackStagedLaunchPrompt(prompt), busy: true }
+    }
+    // Uploads and legacy hosts can deliver the first prompt separately after create.
+    const intent = getStructuredLaunchStateBySessionId(prompt.sessionId)?.intent
+    if (intent) {
+      trackChatModelSend(
+        target,
+        prompt.sessionId,
+        sent.clientMessageId,
+        intent.agent,
+        intent.params.options
+      )
     }
     try {
       const outcome = await sent.outcome

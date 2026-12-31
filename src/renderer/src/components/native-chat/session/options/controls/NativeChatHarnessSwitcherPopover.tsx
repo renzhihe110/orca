@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { agentCliProductName } from '@/components/agent-cli-update/agent-cli-product-name'
 import { openAgentSettingsAction } from '@/components/settings/navigation/open-agent-settings'
 import { Button } from '@/components/ui/button'
@@ -14,7 +14,18 @@ import {
   AgentLaunchPickerDropdown,
   type AgentLaunchPickerDropdownPick
 } from '../../../../agent/AgentLaunchPickerDropdown'
-import { retryAgentPickerCatalog } from '../../../../agent/agent-launch-picker-acquisition'
+import {
+  recentChatModels,
+  subscribeRecentChatModels
+} from '@/lib/agent-session/messaging/recent-chat-models'
+import { structuredModelEfforts } from '#shared/agent-session/options/model-catalog/structured-agent-session-discovered-model'
+import { agentPickerModels } from '#shared/agent-launch/picker/agent-launch-picker-catalog'
+import { agentPickerSurfaceReady } from '#shared/agent-launch/picker/agent-launch-picker-rows'
+import type { RecentModelRow } from '../../../../agent/AgentPickerRecentModels'
+import {
+  demandAgentPickerModelEfforts,
+  retryAgentPickerCatalog
+} from '../../../../agent/agent-launch-picker-acquisition'
 import { useAgentPickerDraftScope } from '../../../../agent/agent-launch-picker-drafts'
 import { agentLaunchSetupShownChoices } from '../../../../agent/agent-launch-setup-state'
 import { agentPickerOpeningAgent } from '../../../../../../../shared/agent-launch/picker/agent-launch-picker-listing'
@@ -282,6 +293,81 @@ function HarnessSwitcherBody({
     () => harnessSwitcherValue(pickedTargetSelection, activeAgent, live),
     [pickedTargetSelection, activeAgent, live]
   )
+  const history = useSyncExternalStore(subscribeRecentChatModels, () =>
+    target ? recentChatModels(target) : undefined
+  )
+  // Resolve IDs against this host's current catalogs. Never restore a removed level as a default.
+  const recentModels = useMemo(() => {
+    const rows: RecentModelRow[] = []
+    const catalogs = new Map<AgentPickerEntry, ReturnType<typeof agentPickerModels>>()
+    for (const pick of history ?? []) {
+      const entry = chatEntries.find((candidate) => candidate.agent === pick.agent)
+      if (
+        !entry ||
+        agentDisabledReason?.(entry) ||
+        entry.structuredDefaultsPending ||
+        !entry.surfaces.includes('chat') ||
+        !agentPickerSurfaceReady(entry, 'chat') ||
+        entry.catalog.origin === 'unknown' ||
+        entry.catalog.unavailable ||
+        entry.catalogRead === 'failed'
+      ) {
+        continue
+      }
+      const models = catalogs.get(entry) ?? agentPickerModels(entry, 'chat')
+      catalogs.set(entry, models)
+      const listed = models.find(
+        (item) => item.id === pick.model && !item.hidden && !item.runningOnly
+      )
+      const level =
+        listed && structuredModelEfforts(listed).find((item) => item.value === pick.effort)
+      if (!listed || !level || listed.effortsKnown === false) {
+        continue
+      }
+      // Do not offer a partial restore when the running session locks one of the two options.
+      if (entry.agent === activeAgent) {
+        const pair = { model: pick.model, effort: pick.effort }
+        const writes = liveHarnessPick(pair, live, entry, true)
+        if (
+          (pick.model !== (model.fallbackModel ?? model.kind.currentValue) &&
+            !writes.some(([row]) => row.id === 'model')) ||
+          (pick.effort !== effortLevel && !writes.some(([row]) => row.id === 'effort'))
+        ) {
+          continue
+        }
+      }
+      rows.push({
+        key: JSON.stringify([pick.agent, pick.model, pick.effort]),
+        entry,
+        model: listed,
+        level,
+        label: [entry.label, listed.label, level.label].join(' · '),
+        choices: { model: listed.id, options: { effort: level.value } },
+        current:
+          value?.agent === pick.agent &&
+          value.choices.model === pick.model &&
+          value.choices.options?.effort === pick.effort
+      })
+      if (rows.length === 5) {
+        break
+      }
+    }
+    return rows
+  }, [history, chatEntries, agentDisabledReason, value, live, activeAgent, model, effortLevel])
+  // Some ACP listings resolve levels only when their model is requested.
+  useEffect(() => {
+    for (const pick of history?.slice(0, 5) ?? []) {
+      const entry = chatEntries.find((candidate) => candidate.agent === pick.agent)
+      if (
+        entry?.ownerKey &&
+        !agentDisabledReason?.(entry) &&
+        entry.catalog.origin !== 'unknown' &&
+        entry.catalog.models.some((item) => item.id === pick.model && item.effortsKnown === false)
+      ) {
+        demandAgentPickerModelEfforts(entry.ownerKey, entry.agent, pick.model)
+      }
+    }
+  }, [history, chatEntries, agentDisabledReason])
   // Every pick goes on the draft the next send carries; the running agent's also applies now.
   // The surface (Enter, Use) is ignored: the composer only closes, it never opens anything.
   // A pick resolves as a chat, never as the agent's preferred Terminal setup.
@@ -353,6 +439,7 @@ function HarnessSwitcherBody({
   return (
     <AgentLaunchPickerDropdown
       entries={chatEntries}
+      recentModels={recentModels}
       agent={isTuiAgent(selectedAgent) ? selectedAgent : null}
       keptAgent={isTuiAgent(activeAgent) ? activeAgent : undefined}
       value={value}

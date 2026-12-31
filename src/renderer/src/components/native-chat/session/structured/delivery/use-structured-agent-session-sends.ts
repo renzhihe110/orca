@@ -1,3 +1,7 @@
+import {
+  forgetChatModelSend,
+  trackChatModelSend
+} from '@/lib/agent-session/messaging/recent-chat-models'
 import type {
   StructuredAgentSessionSendControl,
   StructuredAgentSessionAttachment
@@ -142,7 +146,20 @@ export function useStructuredAgentSessionSends(args: {
       const sent = sendStructuredAgentSessionMessage({
         sessionId,
         target,
-        onCreated: request?.onCreated,
+        onCreated: (id) => {
+          // A staged switch belongs to the target, even while the old agent is running.
+          const pick = wire.targetSelection
+          trackChatModelSend(
+            target,
+            sessionId,
+            id,
+            pick?.agent ?? activeAgent,
+            pick && pick.agent !== activeAgent
+              ? pick.options
+              : (pick?.options ?? captured.selection ?? captured.options)
+          )
+          request?.onCreated?.(id)
+        },
         text,
         attachments,
         ...(request?.prepareAttachments ? { prepareAttachments: request.prepareAttachments } : {}),
@@ -159,9 +176,12 @@ export function useStructuredAgentSessionSends(args: {
       if (!sent) {
         return false
       }
-      if (request?.onSettled) {
-        void sent.outcome.then(request.onSettled)
-      }
+      void sent.outcome.then((outcome) => {
+        if (outcome === 'returned' || outcome === 'dropped') {
+          forgetChatModelSend(target, sessionId, sent.clientMessageId)
+        }
+        request?.onSettled?.(outcome)
+      })
       // The same projection that draws the transcript decides it.
       const admitted = getStructuredAgentSessionPendingSends(sessionId).filter(
         (entry) => entry.clientMessageId === sent.clientMessageId

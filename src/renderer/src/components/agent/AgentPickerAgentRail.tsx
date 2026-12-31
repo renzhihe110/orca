@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Check, SquareTerminal } from 'lucide-react'
+import { Check, Clock, SquareTerminal } from 'lucide-react'
 import { AgentVariantIcon } from '@/components/agent/icons/AgentVariantIcon'
 import { Command, CommandGroup, CommandItem, CommandList } from '@/components/ui/command'
 import { useTranslate } from '@/i18n/use-translate'
@@ -87,6 +87,7 @@ export type AgentPickerAgentRailProps = {
   entries: AgentPickerEntry[]
   /** Null while the Blank Terminal tile is the selected agent. */
   pane: Agent | null
+  onRecent?: () => void
   blankTerminal?: AgentPickerChoice
   defaultAgent?: Agent | 'blank' | null
   onSetDefault?: (agent: Agent) => void
@@ -223,6 +224,7 @@ function AgentPickerAgentList({
   entries,
   pane,
   blankTerminal,
+  onRecent,
   defaultAgent,
   onSetDefault,
   onSelect,
@@ -282,6 +284,19 @@ function AgentPickerAgentList({
         }
       }}
     >
+      {onRecent ? (
+        <>
+          <AgentPickerRailTab
+            label={t('agentPicker.recentModels', 'Recently used')}
+            selected={pane === null}
+            variant={variant}
+            onClick={onRecent}
+          >
+            <Clock className="size-4" />
+          </AgentPickerRailTab>
+          <div aria-hidden className="mx-2 my-1 h-px shrink-0 bg-border" />
+        </>
+      ) : null}
       {blankTerminal ? (
         <>
           <AgentDefaultContextMenu
