@@ -10,8 +10,8 @@ export {
   selectSidebarShowsBots
 } from '@/lib/sidebar-list-body'
 
-/** Matches the docked w-16 column in AppRailFrame. */
-export const APP_RAIL_WIDTH = 64
+/** Matches the docked w-14 column in AppRailFrame. */
+export const APP_RAIL_WIDTH = 56
 
 /** The workspace list column; rail items that fill it point here with aria-controls. */
 export const WORKSPACE_LIST_REGION_ID = 'workspace-list-region'

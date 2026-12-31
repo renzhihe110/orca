@@ -93,7 +93,7 @@ export function AppRailButton({
       aria-current={activePage ? 'page' : undefined}
       aria-pressed={pressed}
       className={cn(
-        'flex h-11 w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg outline-none transition-colors focus-visible:ring-2 focus-visible:ring-muted-foreground focus-visible:ring-offset-1 focus-visible:ring-offset-worktree-sidebar [&>svg]:transition-opacity',
+        'flex h-11 w-12 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg outline-none transition-colors focus-visible:ring-2 focus-visible:ring-muted-foreground focus-visible:ring-offset-1 focus-visible:ring-offset-worktree-sidebar [&>svg]:transition-opacity',
         // Why svg opacity, not an alpha color: per-stroke alpha brightens where strokes overlap.
         active
           ? 'text-foreground'

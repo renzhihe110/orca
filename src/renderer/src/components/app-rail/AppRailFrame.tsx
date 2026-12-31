@@ -32,7 +32,7 @@ export function AppRailFrame({
   return (
     <div
       data-app-rail-auto-hide={autoHide ? (peeking ? 'peeking' : 'hidden') : undefined}
-      className={cn('relative flex min-h-0 flex-1 shrink-0 flex-col', autoHide ? 'w-0' : 'w-16')}
+      className={cn('relative flex min-h-0 flex-1 shrink-0 flex-col', autoHide ? 'w-0' : 'w-14')}
     >
       {autoHide ? <AppRailEdgeLip active={!peeking} handlers={lipHandlers} /> : null}
       <nav
@@ -49,7 +49,7 @@ export function AppRailFrame({
             ? // Inset from the edge, rounded and lifted; hidden, it waits off the left edge but stays in the tab order.
               // The ::before bridges the inset gap so a pointer resting on the window edge still counts as over the rail.
               cn(
-                'absolute top-1.5 bottom-1.5 left-1.5 z-40 w-16 rounded-xl before:absolute before:-inset-y-1.5 before:-left-2 before:w-2 before:content-[""] border border-worktree-sidebar-border shadow-floating transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none',
+                'absolute top-1.5 bottom-1.5 left-1.5 z-40 w-14 rounded-xl before:absolute before:-inset-y-1.5 before:-left-2 before:w-2 before:content-[""] border border-worktree-sidebar-border shadow-floating transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none',
                 peeking ? 'translate-x-0' : '-translate-x-[calc(100%+16px)]'
               )
             : cn(
