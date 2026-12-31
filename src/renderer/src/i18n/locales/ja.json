@@ -36806,6 +36806,11 @@
     }
   },
   "appRail": {
+    "shortWorkspaces": "作業場",
+    "shortAutomations": "自動化",
+    "shortMobile": "モバイル",
+    "shortBoard": "ボード",
+    "shortReveal": "現在地",
     "navigationLabel": "アプリのナビゲーション",
     "toolsLabel": "アプリのツール",
     "workspaces": "ワークスペース",

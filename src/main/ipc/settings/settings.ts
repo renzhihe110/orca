@@ -90,6 +90,16 @@ export function registerSettingsHandlers(
     windowSettings(await readSettingsWithRuntimeEnvironmentPreference(store, registryRoot()))
   )
 
+  ipcMain.handle('settings:transfer', async (event, request) => {
+    const { transferProfile } = await import('../../config-transfer/profile')
+    const { applySettingsUpdateSideEffects } = await import('./settings-update-side-effects')
+    return transferProfile(store, event.sender.id, request, {
+      onThemeChanged: (theme) => {
+        nativeTheme.themeSource = theme
+      },
+      applySideEffects: applySettingsUpdateSideEffects
+    })
+  })
   ipcMain.handle('settings:set', async (event, args: Partial<GlobalSettings>) => {
     const [{ handleSettingsSet }, { applySettingsUpdateSideEffects }] = await Promise.all([
       import('./settings-set-handler'),

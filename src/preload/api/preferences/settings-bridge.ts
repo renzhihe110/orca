@@ -1,3 +1,4 @@
+import type { TransferApi } from '../../../shared/config-transfer/types'
 import type { AgentCliAutoUpdateState } from '../../../shared/updater/agent-cli-update-mode'
 import { ipcRenderer } from 'electron'
 import { subscribeToIpc } from '../subscribe-to-ipc'
@@ -21,6 +22,10 @@ import {
 } from '../../../shared/agent-hook-listener/configuration/agent-hook-notice'
 
 export const settingsApi = {
+  transfer: {
+    profile: (request) => ipcRenderer.invoke('settings:transfer', request),
+    native: (request) => ipcRenderer.invoke('keybindings:config-transfer', request)
+  } satisfies TransferApi,
   get: () => ipcRenderer.invoke('settings:get'),
 
   getSync: () => ipcRenderer.sendSync('settings:get-sync'),

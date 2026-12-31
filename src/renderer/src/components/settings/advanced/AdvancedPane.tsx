@@ -1,3 +1,4 @@
+import { ConfigTransferSection } from './config-transfer/ConfigTransferSection'
 import { useState } from 'react'
 import { Info, Loader2, RotateCw } from 'lucide-react'
 import { isOrcaAccountSelfDeleteAvailable } from '../../../../../shared/orca-profiles/account-deletion'
@@ -154,6 +155,10 @@ export function AdvancedPane({ settings, updateSettings }: AdvancedPaneProps): R
       >
         <AdvancedNetworkSettingsSection settings={settings} updateSettings={updateSettings} />
       </SettingsGroup>
+
+      {!isWebClientLocation() && window.api.settings.transfer && (
+        <ConfigTransferSection api={window.api.settings.transfer} />
+      )}
 
       {/* Hidden, not unmounted, so filtering mid-run keeps the run's progress. */}
       <SettingsGroup

@@ -25,6 +25,7 @@ export const BACKEND_SETTINGS_IPC_INVOKE_CHANNELS = [
   'settings:file-status',
   'settings:set-agent-hook-enabled',
   'settings:get-agent-hook-rows',
+  'settings:transfer',
   'settings:set-perf-notice-off',
   'settings:update-pr-bot-author-override',
   'settings:set-active-runtime-environment-preference'

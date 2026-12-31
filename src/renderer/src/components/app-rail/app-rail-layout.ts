@@ -5,8 +5,8 @@ import type { UISlice } from '@/store/slices/ui/ui-slice-contract'
 import type { AppRailIntroStage } from '@/store/slices/ui/ui-slice-contract-contextual'
 import { selectBotsListed } from '../sidebar/sidebar-section-visibility'
 
-/** Matches the right sidebar's side activity bar. */
-export const APP_RAIL_WIDTH = 40
+/** Matches the docked w-16 column in AppRailFrame. */
+export const APP_RAIL_WIDTH = 64
 
 /** The workspace list column; rail items that fill it point here with aria-controls. */
 export const WORKSPACE_LIST_REGION_ID = 'workspace-list-region'
@@ -28,7 +28,9 @@ export function selectAppRailVisible(state: AppRailOnState): boolean {
   return isMainWindow() && isAppRailOn(state)
 }
 
-export function selectBotsRailVisible(state: AppRailOnState & Parameters<typeof selectBotsListed>[0]): boolean {
+export function selectBotsRailVisible(
+  state: AppRailOnState & Parameters<typeof selectBotsListed>[0]
+): boolean {
   return selectAppRailVisible(state) && selectBotsListed(state)
 }
 

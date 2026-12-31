@@ -140,7 +140,9 @@ function Sidebar({
   const sections = useSidebarSectionLayout({
     settings,
     popoutWindow: setScoped,
-    showingAgents, botsVisible, separateBots
+    showingAgents,
+    botsVisible,
+    separateBots
   })
   const sidebarRef = React.useCallback(
     (node: HTMLDivElement | null) => {
@@ -348,9 +350,11 @@ function Sidebar({
                           }
                         />
                       )}
-                      {separateBots ? botsSection : sections.order.map((section) =>
-                        rowsMounted || section === 'threads' ? sectionContent[section] : null
-                      )}
+                      {separateBots
+                        ? botsSection
+                        : sections.order.map((section) =>
+                            rowsMounted || section === 'threads' ? sectionContent[section] : null
+                          )}
                     </>
                   )}
                 </SidebarContentViewport>

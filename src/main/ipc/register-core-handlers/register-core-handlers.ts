@@ -31,7 +31,10 @@ import {
   folderWorkspacePathsFromList,
   taskFolderRootsFromStore
 } from '../../ai-vault/discovery/ai-vault-session-sources-registry'
-import { registerLazyNativeChatHandlers, registerPromptEnhancementHandler } from '../lazy-native-chat-handlers'
+import {
+  registerLazyNativeChatHandlers,
+  registerPromptEnhancementHandler
+} from '../lazy-native-chat-handlers'
 import { registerLazyNativeChatFrameCaptureHandler } from '../../window/capture/lazy-native-chat-frame-capture'
 import { settleWithinMs } from '../../startup/quit/quit-teardown-deadline'
 import { WILL_QUIT_TEARDOWN_DEADLINE_MS } from '#shared/app-lifecycle/shutdown/quit-teardown-deadline'

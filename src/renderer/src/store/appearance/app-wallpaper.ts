@@ -1,3 +1,5 @@
+import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
+import type { Wallpaper } from '../../../../shared/config-transfer/types'
 import { create } from 'zustand'
 import {
   committedTransaction,
@@ -80,6 +82,7 @@ async function writeWallpaperValue(
   const database = await wallpaperDatabase()
   const transaction = database.transaction(STORE, 'readwrite')
   const store = transaction.objectStore(STORE)
+  store.put(createNonSecureContextUuid(), 'revision')
   if (value === null) {
     store.delete(key)
   } else {
@@ -146,4 +149,101 @@ export async function saveAppWallpaperShade(shadeOpacity: number): Promise<void>
       previewAppWallpaperShade(null)
     }
   }
+}
+
+// Read the stored Blob, never an object URL or an uncommitted slider preview.
+export async function wallpaperSnapshot(): Promise<Wallpaper & { revision?: string }> {
+  await loadAppWallpaper()
+  const db = await wallpaperDatabase()
+  const store = db.transaction(STORE).objectStore(STORE)
+  const [image, shade, revision]: [SavedImage | undefined, number | undefined, string | undefined] =
+    await Promise.all([
+      settledRequest(store.get('image')),
+      settledRequest(store.get('shadeOpacity')),
+      settledRequest(store.get('revision'))
+    ])
+  return {
+    bytes: image ? new Uint8Array(await image.blob.arrayBuffer()) : null,
+    name: image?.name ?? '',
+    shade: shade ?? DEFAULT_SHADE_OPACITY,
+    revision
+  }
+}
+
+export function sameWallpaper(a: Wallpaper, b: Wallpaper): boolean {
+  const bytes = b.bytes
+  return (
+    a.shade === b.shade &&
+    (a.bytes === bytes ||
+      (!!a.bytes &&
+        !!bytes &&
+        a.bytes.length === bytes.length &&
+        a.bytes.every((byte, index) => byte === bytes[index])))
+  )
+}
+
+export async function wallpaperBlob(value: Wallpaper): Promise<Blob | null> {
+  if (!Number.isFinite(value.shade) || value.shade < 0 || value.shade > 100) {
+    throw new Error('Invalid shade')
+  }
+  if (!value.bytes) {
+    return null
+  }
+  const info = readStaticRasterImageHeader(value.bytes)
+  if (
+    value.bytes.length > MAX_IMAGE_BYTES ||
+    typeof info === 'string' ||
+    !isRasterImagePreviewDimensions(info)
+  ) {
+    throw new Error('Invalid wallpaper')
+  }
+  const blob = new Blob([value.bytes.slice()], { type: PLUGIN_IMAGE_MIME[info.format] })
+  const image = await createImageBitmap(blob)
+  image.close()
+  return blob
+}
+
+// Compare inside the same transaction as both writes to protect edits made in another window.
+export async function replaceWallpaper(expected: Wallpaper, next: Wallpaper): Promise<boolean> {
+  const blob = await wallpaperBlob(next)
+  const current = await wallpaperSnapshot()
+  if (!sameWallpaper(expected, current)) {
+    return false
+  }
+  const db = await wallpaperDatabase()
+  const transaction = db.transaction(STORE, 'readwrite')
+  const store = transaction.objectStore(STORE)
+  const done = committedTransaction(transaction)
+  let changed = false
+  const revision = store.get('revision')
+  revision.onsuccess = () => {
+    if (revision.result !== current.revision) {
+      changed = true
+      return
+    }
+    if (blob) {
+      store.put({ blob, name: next.name }, 'image')
+    } else {
+      store.delete('image')
+    }
+    store.put(next.shade, 'shadeOpacity')
+    store.put(createNonSecureContextUuid(), 'revision')
+  }
+  await done
+  if (changed) {
+    return false
+  }
+  await readWallpaper()
+  const channel = new BroadcastChannel('orca-wallpaper')
+  channel.postMessage('reload')
+  channel.close()
+  return true
+}
+
+export function subscribeToWallpaperTransfers(): () => void {
+  const channel = new BroadcastChannel('orca-wallpaper')
+  channel.onmessage = () => {
+    void readWallpaper().catch(() => useAppWallpaper.setState({ status: 'unavailable' }))
+  }
+  return () => channel.close()
 }

@@ -9,7 +9,9 @@ import { sidebarSectionVisibility } from './sidebar-section-visibility'
 export function useSidebarSectionLayout({
   settings,
   popoutWindow,
-  showingAgents, botsVisible, separateBots
+  showingAgents,
+  botsVisible,
+  separateBots
 }: {
   settings: GlobalSettings | null
   /** Project, tab and secondary windows ignore the section choices. */

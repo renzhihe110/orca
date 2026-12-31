@@ -32,9 +32,7 @@ import { findBotByWorkspace } from '@/lib/bots/workspaces/bot-workspace'
 import type { Bot } from '../../../../../shared/bot-types'
 import { inboxAgentCopy } from './activity-inbox-agent-copy'
 import { formatBotItemNumber, type BotItem } from '../../../../../shared/bots/items/bot-items'
-import {
-  activityThreadStatusId,
-} from '../threads/activity-thread-presentation'
+import { activityThreadStatusId } from '../threads/activity-thread-presentation'
 import type { AgentPaneThread } from '../threads/activity-thread-types'
 import { ActivityInboxRow, RowTimeLeft } from './ActivityInboxRow'
 import { ActivityInboxBotItemPopover } from './ActivityInboxBotItemPopover'

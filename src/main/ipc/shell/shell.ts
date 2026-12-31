@@ -7,8 +7,7 @@ import { basename, extname, posix, win32 } from 'node:path'
 import type {
   ShellOpenExternalEditorRequest,
   ShellOpenExternalEditorResult,
-  ShellOpenFileResult,
-  ShellOpenLocalPathResult
+  ShellOpenFileResult
 } from '#shared/shell/opening/shell-open-types'
 import type { RuntimeFileOpenPosition } from '#shared/file-access/runtime-editor-file-open'
 import { MAX_REPO_ICON_UPLOAD_BYTES } from '#shared/repository/appearance/repo-icon'

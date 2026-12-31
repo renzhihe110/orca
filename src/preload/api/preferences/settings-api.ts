@@ -1,3 +1,4 @@
+import type { TransferApi } from '../../../shared/config-transfer/types'
 import type { KeybindingActionId, KeybindingFileSnapshot } from '../../../shared/keybindings/types'
 import type {
   WarpThemeImportPreview,
@@ -20,6 +21,7 @@ import type {
 export type AgentHookRowState = { agent: string; present: boolean | null }
 
 export type SettingsApi = {
+  transfer?: TransferApi
   get: () => Promise<GlobalSettings>
   /** Blocking IPC for startup decisions that cannot wait for hydration; call sparingly. */
   getSync: () => GlobalSettings | null

@@ -202,7 +202,8 @@ export function NativeChatToolRun({
     ? (activeCallLabel ?? t('components.native-chat.status.working', 'Working…'))
     : (runSentence ?? fallbackLabel)
 
-  const headerWords = (ownWords && found) || ownWords || (callLabel ? (runSentence ?? fallbackLabel) : summaryLabel)
+  const headerWords =
+    (ownWords && found) || ownWords || (callLabel ? (runSentence ?? fallbackLabel) : summaryLabel)
 
   // Standalone rosters/tasks have no tool calls for a header to summarize.
   if (blocks.length === 0) {

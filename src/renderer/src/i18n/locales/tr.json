@@ -36585,6 +36585,11 @@
     }
   },
   "appRail": {
+    "shortWorkspaces": "Alanlar",
+    "shortAutomations": "Akışlar",
+    "shortMobile": "Mobil",
+    "shortBoard": "Pano",
+    "shortReveal": "Bul",
     "navigationLabel": "Uygulamada gezinme",
     "toolsLabel": "Uygulama araçları",
     "workspaces": "Çalışma Alanları",

@@ -19,7 +19,10 @@ export function BotChatsSkeleton({ toolbar = false }: { toolbar?: boolean }): Re
             </div>
             <div className="flex min-w-0 flex-1 flex-col">
               <div className="flex h-5 items-center">
-                <div data-s4-control="skeleton" className={cn('h-3 max-w-full rounded bg-muted', titleWidth)} />
+                <div
+                  data-s4-control="skeleton"
+                  className={cn('h-3 max-w-full rounded bg-muted', titleWidth)}
+                />
               </div>
               <div className="flex h-4 items-center">
                 <div data-s4-control="skeleton" className="h-2.5 w-3/4 rounded bg-muted/60" />

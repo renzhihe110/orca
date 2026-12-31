@@ -7,6 +7,26 @@ import { searchKeywords } from '../search/settings-search-keywords'
 export const getAdvancedSearchEntry = createLocalizedCatalog(
   () =>
     ({
+      transfer: {
+        title: translate('configTransfer.title', 'Configuration management'),
+        description: translate(
+          'configTransfer.description',
+          'Export, import or restore desktop preferences with an .orca-config file.'
+        ),
+        keywords: [
+          'backup',
+          'export',
+          'import',
+          'restore',
+          'orca-config',
+          '配置',
+          '备份',
+          '导入',
+          '导出',
+          '恢复'
+        ],
+        targetSectionId: 'advanced-config-transfer'
+      },
       http1Compatibility: {
         title: translate(
           'auto.components.settings.advanced.search.11eea3da72',
@@ -71,6 +91,7 @@ export function getAdvancedPaneSearchEntries(
   return [
     ...getAdvancedNetworkSearchEntries(),
     getAdvancedSearchEntry().http1Compatibility,
+    getAdvancedSearchEntry().transfer,
     getAdvancedSearchEntry().uninstall,
     ...(options.includeDeleteAccount ? [getAdvancedSearchEntry().deleteAccount] : [])
   ]

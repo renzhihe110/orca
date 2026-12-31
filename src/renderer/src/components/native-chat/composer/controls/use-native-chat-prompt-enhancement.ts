@@ -13,7 +13,7 @@ import {
 import {
   readNativeChatComposerDraft,
   subscribeToNativeChatComposerDraft
-} from '../../drafts/native-chat-composer-draft-store'
+} from '@/store/native-chat/drafts/native-chat-composer-draft-store'
 import type { NativeChatComposerInput } from '../editor/native-chat-composer-input'
 import type { NativeChatPromptRewriteUndo } from '../editor/native-chat-prompt-rewrite'
 import {

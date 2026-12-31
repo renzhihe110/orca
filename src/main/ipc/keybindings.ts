@@ -18,6 +18,12 @@ export function registerKeybindingHandlers(
     return snapshot
   }
 
+  // Both desktop hosts install the active shortcut service here, including after profile hydration.
+  ipc.handle('keybindings:config-transfer', async (event, request) => {
+    const { nativeTransfer } = await import('../config-transfer/shortcuts')
+    return nativeTransfer(service, event.sender.id, request, onChanged)
+  })
+
   ipc.handle('keybindings:get', () => service.getSnapshot())
 
   ipc.handle('keybindings:ensureFile', () => publish(service.ensureFile()))

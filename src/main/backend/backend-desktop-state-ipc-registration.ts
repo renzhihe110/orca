@@ -146,6 +146,12 @@ export async function registerBackendDesktopStateIpcHandlers(
     registrar,
     { registryRoot: () => userDataPath }
   )
+  registrar.handle('settings:transfer', async (event, request) => {
+    const { transferProfile } = await import('../config-transfer/profile')
+    return transferProfile(store, event.sender.id, request, {
+      applySideEffects: applyBackendSettingsSideEffects
+    })
+  })
   registrar.handle('settings:set', async (event, args: Partial<GlobalSettings>) => {
     const { handleSettingsSet } = await import('../ipc/settings/settings-set-handler')
     const edit = await handleSettingsSet(store, undefined, event, args, pendingRailSaves, {

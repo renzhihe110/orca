@@ -10,7 +10,10 @@ import {
   getWorktreeExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import type { GroupHeaderRow } from '../../../../../../shared/sidebar-list/row-types'
-import { worktreeActivityFields, selectWorktreeActivityStatus } from '../../workspace-card/activity/use-worktree-activity-status'
+import {
+  worktreeActivityFields,
+  selectWorktreeActivityStatus
+} from '../../workspace-card/activity/use-worktree-activity-status'
 import {
   handleRepoHeaderActionPointerDown,
   stopRepoHeaderKeyboardToggle
@@ -25,31 +28,28 @@ export function ProjectHeaderAttentionButton({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const { repo, hostId, hostRepos } = row
-  const count = useAppStoreFields(
-    [...worktreeActivityFields, 'worktreesByRepo'],
-    (state) => {
-      if (!repo) {
-        return 0
-      }
-      const worktreesByRepo = selectWorktreesByRepo(state)
-      const repoHost = hostId ?? getRepoExecutionHostId(repo)
-      // A header scoped to one host counts only that registration of a shared project.
-      const registrations = !hostId && hostRepos ? hostRepos : ([[repoHost, repo]] as const)
-      let waiting = 0
-      for (const [host, registration] of registrations) {
-        for (const worktree of worktreesByRepo[registration.id] ?? []) {
-          if (
-            !worktree.isArchived &&
-            getWorktreeExecutionHostId(worktree, registration, host) === host &&
-            selectWorktreeActivityStatus(state, worktree.id, host) === 'permission'
-          ) {
-            waiting++
-          }
+  const count = useAppStoreFields([...worktreeActivityFields, 'worktreesByRepo'], (state) => {
+    if (!repo) {
+      return 0
+    }
+    const worktreesByRepo = selectWorktreesByRepo(state)
+    const repoHost = hostId ?? getRepoExecutionHostId(repo)
+    // A header scoped to one host counts only that registration of a shared project.
+    const registrations = !hostId && hostRepos ? hostRepos : ([[repoHost, repo]] as const)
+    let waiting = 0
+    for (const [host, registration] of registrations) {
+      for (const worktree of worktreesByRepo[registration.id] ?? []) {
+        if (
+          !worktree.isArchived &&
+          getWorktreeExecutionHostId(worktree, registration, host) === host &&
+          selectWorktreeActivityStatus(state, worktree.id, host) === 'permission'
+        ) {
+          waiting++
         }
       }
-      return waiting
     }
-  )
+    return waiting
+  })
 
   if (count === 0) {
     return null

@@ -23,10 +23,7 @@ import { SectionHeaderActions } from './SectionHeaderActions'
 import { sectionHeaderDragModel } from './section-header-drag-model'
 import { SectionHeaderIcon } from './SectionHeaderIcon'
 import { ProjectHeaderAttentionButton } from './ProjectHeaderAttentionButton'
-import {
-  getProjectGroupHeaderPaddingLeft,
-  PINNED_SECTION_HEADER_PADDING_LEFT,
-} from './indentation'
+import { getProjectGroupHeaderPaddingLeft, PINNED_SECTION_HEADER_PADDING_LEFT } from './indentation'
 import { FolderPathStatusIndicator } from './FolderPathStatusIndicator'
 import { RepoScanUnavailableIndicator } from './RepoScanUnavailableIndicator'
 import { FolderGroupWslBridgeOfflineIndicator } from './FolderGroupWslBridgeOfflineIndicator'
@@ -251,7 +248,9 @@ export function renderWorktreeSectionHeaderRow(
                     {label}
                   </div>
                   {isRepoHeader ? <ProjectHeaderAttentionButton row={row} label={label} /> : null}
-                  {!isProjectHeader && (isPinnedHeader || ctx.foldBesideTitle) ? collapseAffordance : null}
+                  {!isProjectHeader && (isPinnedHeader || ctx.foldBesideTitle)
+                    ? collapseAffordance
+                    : null}
                   {hostContext ? <ProjectHeaderHostLabel context={hostContext} /> : null}
                   <RepoForkIndicator upstream={getRepoForkParent(row.repo)} />
                   <FolderPathStatusIndicator status={projectGroupPathStatus} />

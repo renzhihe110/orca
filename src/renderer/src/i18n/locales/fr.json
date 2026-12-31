@@ -37491,6 +37491,11 @@
     }
   },
   "appRail": {
+    "shortWorkspaces": "Espaces",
+    "shortAutomations": "Flux",
+    "shortMobile": "Mobile",
+    "shortBoard": "Tableau",
+    "shortReveal": "Repérer",
     "navigationLabel": "Navigation de l'application",
     "toolsLabel": "Outils de l'application",
     "workspaces": "Espaces de travail",

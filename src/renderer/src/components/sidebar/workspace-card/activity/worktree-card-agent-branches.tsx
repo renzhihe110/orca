@@ -14,7 +14,10 @@ import { CompactAgentRow } from './worktree-card-compact-agent-row'
 import { useTranslate } from '@/i18n/use-translate'
 import { opensClaudeParentConversation } from '@/lib/agent-session/navigation/claude-agent-row-view'
 import { IdleChildAgentGroupRow } from './worktree-card-idle-child-agents'
-import { sameKeys, type AgentChildren } from '@/store/slices/agent-status/projection/agent-row-display-model'
+import {
+  sameKeys,
+  type AgentChildren
+} from '@/store/slices/agent-status/projection/agent-row-display-model'
 import type { DashboardAgentRow as AgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
 
 // Keep targets under the pointer stable while eligibility and activity continue to update.

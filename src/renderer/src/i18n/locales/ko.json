@@ -36835,6 +36835,11 @@
     }
   },
   "appRail": {
+    "shortWorkspaces": "작업공간",
+    "shortAutomations": "자동화",
+    "shortMobile": "모바일",
+    "shortBoard": "보드",
+    "shortReveal": "위치",
     "navigationLabel": "앱 탐색",
     "toolsLabel": "앱 도구",
     "workspaces": "워크스페이스",

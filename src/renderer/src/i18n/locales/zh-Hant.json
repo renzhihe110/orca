@@ -36834,6 +36834,11 @@
     }
   },
   "appRail": {
+    "shortWorkspaces": "工作區",
+    "shortAutomations": "自動化",
+    "shortMobile": "行動版",
+    "shortBoard": "看板",
+    "shortReveal": "定位",
     "navigationLabel": "應用程式導覽",
     "toolsLabel": "應用程式工具",
     "workspaces": "工作區",

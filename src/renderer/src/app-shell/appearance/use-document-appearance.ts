@@ -33,7 +33,11 @@ import { scheduleRuntimeGraphSync } from '../../runtime/sync-runtime-graph/graph
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { useReduceVisualEffects } from '@/hooks/theme/use-reduce-visual-effects'
 import { useMediaQuery } from '@/hooks/use-media-query'
-import { loadAppWallpaper, useAppWallpaper } from '../../store/appearance/app-wallpaper'
+import {
+  loadAppWallpaper,
+  subscribeToWallpaperTransfers,
+  useAppWallpaper
+} from '../../store/appearance/app-wallpaper'
 
 export function useDocumentAppearance(): void {
   const {
@@ -72,6 +76,15 @@ export function useDocumentAppearance(): void {
   const wallpaper = useAppWallpaper((s) => (reduceEffects || forcedColors ? null : s.image))
   useEffect(() => {
     void loadAppWallpaper()
+    if (!window.api?.settings?.transfer) {
+      return
+    }
+    const unsubscribe = subscribeToWallpaperTransfers()
+    // A renderer can disappear between the file, wallpaper and profile commits.
+    void import('../../components/settings/advanced/config-transfer/recovery')
+      .then(({ notifyInterruptedImport }) => notifyInterruptedImport())
+      .catch(() => {})
+    return unsubscribe
   }, [])
   useEffect(() => {
     syncRootCssNumber('--orca-window-surface-opacity', surfaceOpacity, 1)

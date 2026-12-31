@@ -166,15 +166,16 @@ export function resolveSourceControlAiForOperation(
     input.settings.defaultTuiAgent,
     input.settings.disabledTuiAgents
   )
-  const agentChoice = isEnhancement ? actionRecipe.agentId :
-    resolveUnchosenWorkspaceAgent({
-      ...input,
-      source,
-      repoOverrides,
-      hostKey,
-      recipe: actionRecipe,
-      defaultAgent
-    }) ?? defaultAgent
+  const agentChoice = isEnhancement
+    ? actionRecipe.agentId
+    : (resolveUnchosenWorkspaceAgent({
+        ...input,
+        source,
+        repoOverrides,
+        hostKey,
+        recipe: actionRecipe,
+        defaultAgent
+      }) ?? defaultAgent)
   if (!agentChoice || (isEnhancement && !supportsPromptEnhancement(agentChoice))) {
     return agentUnsupported()
   }

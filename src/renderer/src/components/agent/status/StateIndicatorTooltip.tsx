@@ -7,10 +7,12 @@ export type StateIndicatorTooltipSide = ComponentProps<typeof TooltipContent>['s
 export function StateIndicatorTooltip({
   label,
   side = 'top',
+  contentClassName,
   children
 }: {
   label: string | null
   side?: StateIndicatorTooltipSide
+  contentClassName?: string
   children: ReactElement
 }): React.JSX.Element {
   if (label === null) {
@@ -20,7 +22,7 @@ export function StateIndicatorTooltip({
   return (
     <Tooltip delayDuration={STATE_INDICATOR_TOOLTIP_DELAY_MS}>
       <TooltipTrigger asChild>{children}</TooltipTrigger>
-      <TooltipContent side={side} sideOffset={6}>
+      <TooltipContent side={side} sideOffset={6} className={contentClassName}>
         {label}
       </TooltipContent>
     </Tooltip>

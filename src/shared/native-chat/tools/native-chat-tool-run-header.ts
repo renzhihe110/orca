@@ -58,7 +58,8 @@ export function nativeChatToolRunHeader(
     live,
     callCount,
     fallbackLabel: callCount === 0 ? 'result' : callCount === 1 ? 'countOne' : 'countN',
-    activeCallLabel: live && activeCall ? describeLatestToolCall(activeCall)?.label ?? null : null,
+    activeCallLabel:
+      live && activeCall ? (describeLatestToolCall(activeCall)?.label ?? null) : null,
     latestCallLabel: latest?.label ?? null,
     latestCallCommand: latest?.command ?? null,
     // Whole-run category; completion state belongs to the trailing mark.

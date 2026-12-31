@@ -1,10 +1,11 @@
 import React from 'react'
+import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 export const APP_RAIL_ITEM_ATTRIBUTE = 'data-app-rail-item'
 
-export const APP_RAIL_ICON_SIZE = 15
+export const APP_RAIL_ICON_SIZE = 17
 export const APP_RAIL_ICON_STROKE_WIDTH = 1.75
 
 const APP_RAIL_ITEM_IDS = [
@@ -41,6 +42,27 @@ type AppRailButtonProps = Omit<React.ComponentProps<'button'>, 'id'> & {
   tabStop: boolean
 }
 
+// Keep the full accessible name and tooltip when the tile needs a shorter caption.
+function useRailCaption(itemId: AppRailItemId, label: string): string {
+  const t = useTranslate()
+  switch (itemId) {
+    case 'workspaces':
+      return t('appRail.shortWorkspaces', 'Spaces')
+    case 'automations':
+      return t('appRail.shortAutomations', 'Flows')
+    case 'mobile':
+      return t('appRail.shortMobile', 'Mobile')
+    case 'workspaceBoard':
+      return t('appRail.shortBoard', 'Board')
+    case 'revealCurrent':
+      return t('appRail.shortReveal', 'Locate')
+    case 'more':
+      return t('appRail.more', 'More')
+    default:
+      return label
+  }
+}
+
 export function AppRailButton({
   itemId,
   icon,
@@ -52,6 +74,7 @@ export function AppRailButton({
   className,
   ...props
 }: AppRailButtonProps): React.JSX.Element {
+  const caption = useRailCaption(itemId, label)
   const active = activePage || pressed === true
   return (
     <button
@@ -63,7 +86,7 @@ export function AppRailButton({
       aria-current={activePage ? 'page' : undefined}
       aria-pressed={pressed}
       className={cn(
-        'flex size-7 shrink-0 items-center justify-center rounded-md outline-none transition-colors focus-visible:ring-2 focus-visible:ring-muted-foreground focus-visible:ring-offset-1 focus-visible:ring-offset-worktree-sidebar [&>svg]:transition-opacity',
+        'flex h-11 w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg outline-none transition-colors focus-visible:ring-2 focus-visible:ring-muted-foreground focus-visible:ring-offset-1 focus-visible:ring-offset-worktree-sidebar [&>svg]:transition-opacity',
         // Why svg opacity, not an alpha color: per-stroke alpha brightens where strokes overlap.
         active
           ? 'text-foreground'
@@ -76,6 +99,9 @@ export function AppRailButton({
       )}
     >
       {icon}
+      <span aria-hidden className="max-w-full truncate text-2xs leading-tight">
+        {caption}
+      </span>
     </button>
   )
 }

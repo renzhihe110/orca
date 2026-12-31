@@ -179,7 +179,7 @@ export function migrateLegacyKeybindings(
 }
 
 // Migration and Settings writes must use the same document assembly.
-function writeActivePlatformSection(
+export function writeActivePlatformSection(
   path: string,
   platform: NodeJS.Platform,
   fallbackCommonOverrides: KeybindingOverrides,

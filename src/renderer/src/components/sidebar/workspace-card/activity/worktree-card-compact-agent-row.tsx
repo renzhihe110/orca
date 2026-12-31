@@ -393,8 +393,13 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
     </>
   )
 
+  // Task previews can contain long, unbroken paths that exceed the space beside the sidebar.
   return (
-    <StateIndicatorTooltip label={sendTargetDisabledReason ?? rowDetails} side="right">
+    <StateIndicatorTooltip
+      label={sendTargetDisabledReason ?? rowDetails}
+      side="right"
+      contentClassName="max-w-[min(28rem,var(--radix-tooltip-content-available-width))] text-wrap wrap-anywhere"
+    >
       <div
         draggable={false}
         className={cn(

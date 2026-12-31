@@ -8,7 +8,7 @@ import {
   activateBrowserTabOnOwner,
   activateTerminalTabOnOwner
 } from '@/lib/workspace/tabs/terminal-tab-owner-activation'
-import { focusTerminalTabSurface } from '@/components/terminal-pane/input/focus/focus-terminal-tab-surface'
+import { focusTerminalTabSurface } from '@/lib/pane-manager/pane-focus/focus-terminal-tab-surface'
 import { toVisibleTabType } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import { appStoreActions } from '@/store/actions'
 import { useAppStore } from '@/store/index'

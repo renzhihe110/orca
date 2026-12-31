@@ -38146,6 +38146,11 @@
     }
   },
   "appRail": {
+    "shortWorkspaces": "Области",
+    "shortAutomations": "Сценарии",
+    "shortMobile": "Телефон",
+    "shortBoard": "Доска",
+    "shortReveal": "Найти",
     "navigationLabel": "Навигация по приложению",
     "toolsLabel": "Инструменты приложения",
     "workspaces": "Рабочие пространства",

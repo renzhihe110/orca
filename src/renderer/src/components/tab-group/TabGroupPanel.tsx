@@ -292,19 +292,17 @@ export default function TabGroupPanel({
         className="relative isolate flex-1 min-h-0 overflow-hidden"
         style={bodyAnchorStyle}
       >
-        {activeTabId &&
-          activeTabEntityId &&
-          activeTabIsEditor && (
-            <TabGroupEditorSlot
-              worktreeId={worktreeId}
-              activeFileId={activeTabEntityId}
-              activeViewStateId={activeTabId}
-              isVisible={isVisible}
-              isFocused={isFocused}
-              markdownAnnotationsEnabled={markdownAnnotationsEnabled}
-              attachEditorFileDropOwner={attachEditorFileDropOwner}
-            />
-          )}
+        {activeTabId && activeTabEntityId && activeTabIsEditor && (
+          <TabGroupEditorSlot
+            worktreeId={worktreeId}
+            activeFileId={activeTabEntityId}
+            activeViewStateId={activeTabId}
+            isVisible={isVisible}
+            isFocused={isFocused}
+            markdownAnnotationsEnabled={markdownAnnotationsEnabled}
+            attachEditorFileDropOwner={attachEditorFileDropOwner}
+          />
+        )}
 
         {isVisible && (showsSplitLanding || allTabsElsewhere) ? (
           <SplitPaneLanding

@@ -141,7 +141,9 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   })
   // Like Enter, a typed draft sends while the agent works; Esc still stops.
   const preview =
-    !escapeStopArmed && !editSession && (steerPreview === 'steer-queued' || !sendDisabled) ? steerPreview : null
+    !escapeStopArmed && !editSession && (steerPreview === 'steer-queued' || !sendDisabled)
+      ? steerPreview
+      : null
   const stops = !preview && isWorking && (!hasDraft || escapeStopArmed)
   const pending = !preview && (stops ? isStopping : sendPending)
   const handleCriticalAction = (event: React.MouseEvent<HTMLButtonElement>): void => {
@@ -182,7 +184,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
           shortcut: getNativeChatSendShortcutLabel(sendShortcut)
         })
       : null
-  const sendHint = ([plainHint, alternateHint].filter(Boolean).join(' · ') || null)
+  const sendHint = [plainHint, alternateHint].filter(Boolean).join(' · ') || null
   const interruptsPreview =
     steerInterrupts && isWorking && (preview === 'steer' || preview === 'steer-queued')
   const queues =
@@ -240,12 +242,20 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
       <TooltipTrigger asChild>
         {/* Keep the same button mounted while the action changes, including when it is disabled. */}
         <span className="inline-flex" title={runningHint}>
-    <NativeChatComposerSendStopButton
-      {...{ stops, isStopping, escapeStopArmed, sendPending: pending, sendDisabled: !preview && sendDisabled, sendReason: actionDescription, preview }}
-      sendIcon={<ActionIcon className="size-4" />}
-      focusComposer={focusComposer}
-      onClick={handleCriticalAction}
-    />
+          <NativeChatComposerSendStopButton
+            {...{
+              stops,
+              isStopping,
+              escapeStopArmed,
+              sendPending: pending,
+              sendDisabled: !preview && sendDisabled,
+              sendReason: actionDescription,
+              preview
+            }}
+            sendIcon={<ActionIcon className="size-4" />}
+            focusComposer={focusComposer}
+            onClick={handleCriticalAction}
+          />
         </span>
       </TooltipTrigger>
       {isWorking ? null : (

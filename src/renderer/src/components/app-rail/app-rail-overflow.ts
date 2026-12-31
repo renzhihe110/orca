@@ -1,5 +1,5 @@
-/** One rail button (28px) plus its 14px gap; two groups with 28px between them use exactly one slot per button. */
-export const APP_RAIL_SLOT_PX = 42
+/** Each h-11 tile uses 44px plus a 6px gap, leaving 12px between the two groups at capacity. */
+export const APP_RAIL_SLOT_PX = 50
 
 /** Whole slots that fit in the toolbar's content height (padding already excluded). */
 export function appRailSlotCapacity(contentHeightPx: number): number {

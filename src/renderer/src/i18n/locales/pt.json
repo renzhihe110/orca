@@ -37507,6 +37507,11 @@
     }
   },
   "appRail": {
+    "shortWorkspaces": "Espaços",
+    "shortAutomations": "Fluxos",
+    "shortMobile": "Celular",
+    "shortBoard": "Quadro",
+    "shortReveal": "Localizar",
     "navigationLabel": "Navegação do app",
     "toolsLabel": "Ferramentas do app",
     "workspaces": "Espaços de Trabalho",

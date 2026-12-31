@@ -87,7 +87,10 @@ export function syncStructuredSessionLocationFromStore(
 
 export function createStructuredAgentSessionTabSurface(
   host: Parameters<typeof setStructuredAgentSessionTabVisibility>[0] & {
-    deps: Pick<StructuredAgentSessionHostDeps, 'recoveryCapsule' | 'now' | 'onSessionAtRest' | 'nameProviderConversation'> & {
+    deps: Pick<
+      StructuredAgentSessionHostDeps,
+      'recoveryCapsule' | 'now' | 'onSessionAtRest' | 'nameProviderConversation'
+    > & {
       store: Pick<
         AgentSessionRecordStore,
         | 'getVisibleSessionTabIndex'

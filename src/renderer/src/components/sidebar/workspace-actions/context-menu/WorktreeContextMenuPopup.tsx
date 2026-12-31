@@ -263,18 +263,18 @@ export function WorktreeContextMenuPopup({
                     connectionId={repo?.connectionId ?? null}
                     disabled={isDeleting}
                   />
-              {branchName && (
-                <DropdownMenuItem
-                  disabled={isDeleting}
-                  onSelect={() => window.api.ui.writeClipboardText(branchName)}
-                >
-                  <GitBranch className="size-3.5" />
-                  {t(
-                    'auto.components.sidebar.WorktreeContextMenu.copyCurrentBranch',
-                    'Copy Current Branch Name'
+                  {branchName && (
+                    <DropdownMenuItem
+                      disabled={isDeleting}
+                      onSelect={() => window.api.ui.writeClipboardText(branchName)}
+                    >
+                      <GitBranch className="size-3.5" />
+                      {t(
+                        'auto.components.sidebar.WorktreeContextMenu.copyCurrentBranch',
+                        'Copy Current Branch Name'
+                      )}
+                    </DropdownMenuItem>
                   )}
-                </DropdownMenuItem>
-              )}
                   <WorktreeCopySubMenu model={model} />
                   <WorktreeLineageSubMenu model={model} />
                   <WorktreeProjectGroupSubMenu model={model} />

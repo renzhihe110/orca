@@ -36794,6 +36794,11 @@
     }
   },
   "appRail": {
+    "shortWorkspaces": "Bereiche",
+    "shortAutomations": "Abläufe",
+    "shortMobile": "Mobil",
+    "shortBoard": "Board",
+    "shortReveal": "Finden",
     "navigationLabel": "App-Navigation",
     "toolsLabel": "App-Werkzeuge",
     "workspaces": "Arbeitsbereiche",

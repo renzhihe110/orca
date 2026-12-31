@@ -171,7 +171,10 @@ function SessionOptionPopover(props: SessionOptionPopoverProps): React.JSX.Eleme
   const agentOnly = !knownModel && !pendingSwitch && modelLabel === shownAgentLabel
   // A staged agent has its own catalog. Never apply the live agent's levels to that pick.
   const levels =
-    !pendingSwitch && !harnessSwitch?.pickedTargetSelection && effort?.kind.type === 'select' && !effort.action
+    !pendingSwitch &&
+    !harnessSwitch?.pickedTargetSelection &&
+    effort?.kind.type === 'select' &&
+    !effort.action
       ? effortSliderLevels(effort.kind.choices).stops
       : []
   const selectedLevel = levels.find((level) => level.value === effortChoice?.value)
