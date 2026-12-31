@@ -5,9 +5,9 @@ import { join } from 'node:path'
 import {
   PROMPT_ENHANCEMENT_MAX_LENGTH,
   type NativeChatPromptEnhancementResult
-} from '../../../shared/native-chat/input/composer/native-chat-prompt-enhancement'
-import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import { resolveSourceControlAiForOperation } from '../../../shared/source-control/ai/source-control-ai-operation-resolution'
+} from '#shared/native-chat/input/composer/native-chat-prompt-enhancement'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import { resolveSourceControlAiForOperation } from '#shared/source-control/ai/source-control-ai-operation-resolution'
 import { runGenerationRequest } from '../agent-generation-request'
 import {
   prepareLocalCommitMessageAgentEnv,

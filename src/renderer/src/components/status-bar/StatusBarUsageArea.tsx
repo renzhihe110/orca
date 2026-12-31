@@ -2,7 +2,7 @@ import { selectActiveTabForWorktree } from '@/store/slices/tabs/active-tab-selec
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { selectFocusedTab } from '@/lib/focused-chat-workers'
 import { getFocusedAgentPaneKeyForWorktree } from '@/components/sidebar/workspace-card/activity/focused-agent-row-highlight'
-import { hasUsageData } from '../../../../shared/agent-usage/display/usage-provider-windows'
+import { hasUsageData } from '#shared/agent-usage/display/usage-provider-windows'
 import React, { useId, useMemo, useRef, useState } from 'react'
 import { lazyWithPreload } from '@/app-shell/startup/lazy-with-retry'
 import { ChevronDown, RefreshCw } from 'lucide-react'

@@ -46,3 +46,11 @@ export function showsWorkspaceCreateControl(
     ? !selectActivityInboxEnabled(state)
     : selectProjectsListed(state)
 }
+
+/** Whether bot workspaces are listed under Bots; when not, Projects lists them. Popped-out windows ignore section choices. */
+export function selectBotsListed(
+  state: Pick<AppState, 'settings' | 'orcaProfileAuthStatus'>
+): boolean {
+  const enabled = selectBotsEnabled(state)
+  return isSecondaryAppWindow() ? enabled : sidebarSectionVisibility(state.settings, enabled).bots
+}

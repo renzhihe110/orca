@@ -1,7 +1,7 @@
 import type { JSX } from 'react'
 import { basename, dirname } from '@/lib/path'
-import type { GitFileStatus } from '../../../../../../shared/git/status/git-status-types'
-import { STATUS_LABELS } from '../../../../../../shared/git/status/git-status-labels'
+import type { GitFileStatus } from '#shared/git/status/git-status-types'
+import { STATUS_LABELS } from '#shared/git/status/git-status-labels'
 import { STATUS_COLORS } from '../../../../lib/source-control/paths/git-path-decoration'
 import { DiffLineCounts } from './diff-line-counts'
 

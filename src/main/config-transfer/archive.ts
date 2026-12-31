@@ -7,10 +7,10 @@ import {
   type NativeRequest,
   type PackageData,
   type Values
-} from '../../shared/config-transfer/types'
-import { readStaticRasterImageHeader } from '../../shared/plugins/images/plugin-image-format'
-import { isRasterImagePreviewDimensions } from '../../shared/file-preview/raster-image-preview-limits'
-import { writeFileAtomically } from '../filesystem/atomic-file-publication'
+} from '#shared/config-transfer/types'
+import { readStaticRasterImageHeader } from '#shared/plugins/images/plugin-image-format'
+import { isRasterImagePreviewDimensions } from '#shared/file-preview/raster-image-preview-limits'
+import { writePluginFileAtomically } from '../plugins/installation/plugin-atomic-file-write'
 
 const MB = 1024 * 1024
 const limits = new Map([
@@ -168,6 +168,6 @@ export async function savePackage(
     invalid()
   }
   // Raster assets are already compressed. Store them directly to avoid blocking on recompression.
-  writeFileAtomically(filePath, zipSync(files, { level: 0 }), { mode: 0o600 })
+  await writePluginFileAtomically(filePath, zipSync(files, { level: 0 }), { mode: 0o600 })
   return true
 }

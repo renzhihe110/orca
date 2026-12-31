@@ -1,11 +1,9 @@
 import { closeHistory } from '@tiptap/pm/history'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import type { Editor } from '@tiptap/react'
-import { createNonSecureContextUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
-import type {
-  MarkdownTextChange,
-  MarkdownTextEdit
-} from '../../../../../../shared/native-chat/input/composer/native-chat-markdown-line-edits'
+import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
+import type { MarkdownTextChange } from '#shared/native-chat/input/composer/native-chat-markdown-lines'
+import type { MarkdownTextEdit } from '#shared/native-chat/input/composer/native-chat-markdown-line-edits'
 import { mountedEditorView } from './native-chat-mounted-editor-view'
 import {
   applyPromptTextChanges,

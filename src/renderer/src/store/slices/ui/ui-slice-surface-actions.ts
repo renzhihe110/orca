@@ -11,7 +11,7 @@ import { clampPetSize } from './ui-slice-hydration-sanitizers'
 import { readPersistedFloatingTerminalPanelViewState } from '@/store/workspaces/floating/floating-terminal-panel-view-state'
 import { MAIN_WINDOW_KEY } from '../../../../../shared/window-ownership/window-claims'
 import { currentWindowKey } from '@/lib/workspace/ownership/window-ownership-client'
-import { selectSidebarListBody } from '@/components/app-rail/app-rail-layout'
+import { selectSidebarListBody } from '@/lib/sidebar-list-body'
 import type { AppStoreGet, AppStoreSet } from '../../types'
 
 export function createUiSurfaceActions(set: AppStoreSet, _get: AppStoreGet): Partial<UISlice> {

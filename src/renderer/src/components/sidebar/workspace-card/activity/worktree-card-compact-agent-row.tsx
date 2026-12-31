@@ -398,7 +398,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
     <StateIndicatorTooltip
       label={sendTargetDisabledReason ?? rowDetails}
       side="right"
-      contentClassName="max-w-[min(28rem,var(--radix-tooltip-content-available-width))] text-wrap wrap-anywhere"
+      contentClassName="max-w-[min(28rem,var(--radix-tooltip-content-available-width))] wrap-anywhere"
     >
       <div
         draggable={false}

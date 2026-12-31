@@ -3,7 +3,6 @@ import React from 'react'
 import { Button } from '@/components/ui/button'
 import { HighlightedText } from '@/components/ui/highlighted-text'
 import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
-import { WslHostMark } from '@/components/wsl-host-mark/WslHostMark'
 import { Search } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -261,52 +260,6 @@ export function PaletteState({
         <p className="max-w-sm text-pretty text-xs text-muted-foreground">{subtitle}</p>
       ) : null}
     </div>
-  )
-}
-
-export function FooterKey({
-  children,
-  compact = false
-}: {
-  children: React.ReactNode
-  compact?: boolean
-}): React.JSX.Element {
-  return (
-    <span
-      className={cn(
-        'border border-border/60 bg-muted/35 font-medium text-foreground/85',
-        compact
-          ? 'inline-flex h-[17px] min-w-[16px] items-center justify-center rounded-[4px] px-[3.5px] text-[9.5px] leading-none'
-          : 'rounded-full px-2 py-0.5 text-[10px]'
-      )}
-    >
-      {children}
-    </span>
-  )
-}
-
-export function PaletteHostBadgeChip({
-  badge
-}: {
-  badge: PaletteHostBadge | null
-}): React.JSX.Element | null {
-  const t = useTranslate()
-  const wslDistro = useWslHostDistro(badge?.hostId)
-  if (!badge) {
-    return null
-  }
-  if (wslDistro) {
-    return <WslHostMark distro={wslDistro} />
-  }
-  return (
-    <span
-      aria-label={t('auto.components.WorktreeJumpPalette.paletteHostBadge', 'Host: {{value0}}', {
-        value0: badge.label
-      })}
-      className="max-w-[140px] truncate rounded-[6px] border border-border/60 bg-background px-1.5 py-px text-[9px] font-medium leading-normal text-muted-foreground/88"
-    >
-      {badge.label}
-    </span>
   )
 }
 

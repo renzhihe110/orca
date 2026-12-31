@@ -39,6 +39,10 @@ import {
   useAppWallpaper
 } from '../../store/appearance/app-wallpaper'
 
+function loadTransferRecovery() {
+  return import('./config-transfer-recovery')
+}
+
 export function useDocumentAppearance(): void {
   const {
     theme,
@@ -81,7 +85,7 @@ export function useDocumentAppearance(): void {
     }
     const unsubscribe = subscribeToWallpaperTransfers()
     // A renderer can disappear between the file, wallpaper and profile commits.
-    void import('../../components/settings/advanced/config-transfer/recovery')
+    void loadTransferRecovery()
       .then(({ notifyInterruptedImport }) => notifyInterruptedImport())
       .catch(() => {})
     return unsubscribe

@@ -13,18 +13,20 @@ export const getAdvancedSearchEntry = createLocalizedCatalog(
           'configTransfer.description',
           'Export, import or restore desktop preferences with an .orca-config file.'
         ),
-        keywords: [
-          'backup',
-          'export',
-          'import',
-          'restore',
-          'orca-config',
-          '配置',
-          '备份',
-          '导入',
-          '导出',
-          '恢复'
-        ],
+        keywords: searchKeywords([
+          [
+            'configTransfer.title',
+            'Configuration management',
+            { aliases: ['orca-config', '配置'] }
+          ],
+          ['configTransfer.export', 'Export settings', { aliases: ['export', '导出'] }],
+          ['configTransfer.import', 'Import settings', { aliases: ['import', '导入'] }],
+          [
+            'configTransfer.undo',
+            'Restore previous settings',
+            { aliases: ['restore', '恢复', 'backup', '备份'] }
+          ]
+        ]),
         targetSectionId: 'advanced-config-transfer'
       },
       http1Compatibility: {

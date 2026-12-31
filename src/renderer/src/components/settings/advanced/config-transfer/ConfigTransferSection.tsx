@@ -1,3 +1,5 @@
+import { history } from '@/app-shell/storage/config-transfer-history'
+import { errorMessage } from '#shared/errors/error-message'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -12,11 +14,7 @@ import {
 } from '@/components/ui/dialog'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import {
-  sections,
-  type Section,
-  type TransferApi
-} from '../../../../../../shared/config-transfer/types'
+import { sections, type Section, type TransferApi } from '#shared/config-transfer/types'
 import { getAdvancedSearchEntry } from '../advanced-search'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { matchesSettingsSearch } from '../../search/settings-search'
@@ -25,7 +23,6 @@ import {
   commit,
   dismissPending,
   exportConfig,
-  history,
   previewImport,
   previewUndo,
   PreviewChanged,
@@ -126,17 +123,16 @@ export function ConfigTransferSection({ api }: { api: TransferApi }): React.JSX.
         setError(
           t('configTransfer.stale', 'Settings changed after preview. Close and preview again.')
         )
-        return
+      } else {
+        const message = t(
+          'configTransfer.error',
+          'Could not finish. Check the file, shortcut conflicts and backup, then preview again.'
+        )
+        setError(`${message} ${errorMessage(cause)}`)
       }
-      const message = t(
-        'configTransfer.error',
-        'Could not finish. Check the file, shortcut conflicts and backup, then preview again.'
-      )
-      setError(`${message} ${cause instanceof Error ? cause.message : String(cause)}`)
-    } finally {
-      await refresh().catch(() => setAvailable(false))
-      setBusy(false)
     }
+    await refresh().catch(() => setAvailable(false))
+    setBusy(false)
   }
 
   function open(next: Mode): void {
@@ -266,8 +262,8 @@ export function ConfigTransferSection({ api }: { api: TransferApi }): React.JSX.
           </DialogHeader>
           {plan?.meta && (
             <p className="text-xs text-muted-foreground">
-              Orca {plan.meta.appVersion} · {plan.meta.platform} ·{' '}
-              {new Date(plan.meta.exportedAt).toLocaleString(intlLocale)}
+              {t('configTransfer.version', 'Orca {{version}}', { version: plan.meta.appVersion })} ·{' '}
+              {plan.meta.platform} · {new Date(plan.meta.exportedAt).toLocaleString(intlLocale)}
             </p>
           )}
           {plan && (

@@ -1,7 +1,7 @@
 import type {
   SessionOptionDescriptor,
   SessionOptionValue
-} from '../../../../../../../shared/native-chat/input/native-chat-session-options'
+} from '#shared/native-chat/input/native-chat-session-options'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { agentSessionThrownFailure } from '../../../../../../../shared/agent-session/failures/agent-session-write-failure'

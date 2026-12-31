@@ -1,16 +1,17 @@
-import { isKeybindingActionId } from '../../shared/keybindings/definitions'
-import { findKeybindingConflicts } from '../../shared/keybindings/formatting'
-import { resolveKeybindingOverrides } from '../../shared/keybindings/profile-defaults'
-import { inactiveFloatingWorkspaceActionIds } from '../../shared/settings/floating-workspace-cohort'
+import { isKeybindingActionId } from '#shared/keybindings/definitions'
+import { findKeybindingConflicts } from '#shared/keybindings/formatting'
+import { resolveKeybindingOverrides } from '#shared/keybindings/profile-defaults'
+import { inactiveFloatingWorkspaceActionIds } from '#shared/settings/floating-workspace-cohort'
 import {
   record,
   same,
   type NativeRequest,
   type Plan,
   type Values
-} from '../../shared/config-transfer/types'
+} from '#shared/config-transfer/types'
 import { normalizeWriteBindingValue } from '../keybindings/keybinding-file-parser'
-import { writeActivePlatformSection } from '../keybindings/keybinding-file'
+import { serializeActivePlatformSection } from '../keybindings/keybinding-file'
+import { readShortcutSource, publishShortcuts } from './shortcut-file'
 import type { KeybindingService } from '../keybindings/keybinding-service'
 import { broadcastKeybindingsChanged } from '../keybindings/keybindings-broadcast'
 import { openPackage, savePackage } from './archive'
@@ -31,6 +32,7 @@ export async function nativeTransfer(
   if (request.action === 'save' && !request.sections.includes('shortcuts')) {
     return savePackage(request, {})
   }
+  const source = request.action === 'apply' ? await readShortcutSource(service.getPath()) : null
   const snapshot = service.reload()
   const { platform, commonOverrides, platformOverrides, defaultOverrides } = snapshot
   const local = platformOverrides[platform] ?? {}
@@ -112,11 +114,11 @@ export async function nativeTransfer(
   if (request.action === 'preview') {
     return reviews.remember(sender, plan, request.restore === true)
   }
-  if (request.action !== 'apply' || !same(plan.changes, reviewed)) {
+  if (request.action !== 'apply' || !source || !same(plan.changes, reviewed)) {
     return false
   }
-  writeActivePlatformSection(
-    snapshot.path,
+  const contents = serializeActivePlatformSection(
+    source.document,
     platform,
     commonOverrides,
     (active) => {
@@ -127,11 +129,9 @@ export async function nativeTransfer(
           active[id] = after
         }
       }
-    },
-    defaultOverrides,
-    {},
-    { floatingWorkspaceShortcutsActive: snapshot.floatingWorkspaceShortcutsActive }
+    }
   )
+  await publishShortcuts(snapshot.path, source, contents)
   broadcastKeybindingsChanged(service.reload())
   onChanged?.()
   return true

@@ -5,11 +5,11 @@ import { useAppStore } from '@/store'
 import { useAppStoreKey, subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { selectFrontTab } from '@/store/slices/tabs/active-tab-selection'
 import { useLatestHandler } from '@/lib/use-latest-handler'
-import { supportsPromptEnhancement } from '../../../../../../shared/source-control/ai/generation/commit-message-agent-spec'
+import { supportsPromptEnhancement } from '#shared/source-control/ai/generation/commit-message-agent-spec'
 import {
   PROMPT_ENHANCEMENT_MAX_LENGTH,
   PROMPT_ENHANCEMENT_SETTINGS_SECTION
-} from '../../../../../../shared/native-chat/input/composer/native-chat-prompt-enhancement'
+} from '#shared/native-chat/input/composer/native-chat-prompt-enhancement'
 import {
   readNativeChatComposerDraft,
   subscribeToNativeChatComposerDraft

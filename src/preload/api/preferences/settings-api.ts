@@ -1,4 +1,4 @@
-import type { TransferApi } from '../../../shared/config-transfer/types'
+import type { TransferApi } from '#shared/config-transfer/types'
 import type { KeybindingActionId, KeybindingFileSnapshot } from '../../../shared/keybindings/types'
 import type {
   WarpThemeImportPreview,

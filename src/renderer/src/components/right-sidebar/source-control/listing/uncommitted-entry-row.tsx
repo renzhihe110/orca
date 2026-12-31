@@ -1,3 +1,4 @@
+import { basename } from '@/lib/path'
 import React from 'react'
 import { ChevronDown, MessageSquare, Minus, Plus, Trash, Undo2 } from 'lucide-react'
 import { FileTypeIcon } from '@/components/icons/FileTypeIcon'
@@ -163,7 +164,7 @@ export const UncommittedEntryRow = React.memo(function UncommittedEntryRow({
           <button
             type="button"
             className="flex shrink-0 items-center rounded-sm"
-            aria-label={fileName}
+            aria-label={basename(entry.path)}
             aria-expanded={submoduleExpansion.isExpanded}
             onClick={(e) => {
               e.stopPropagation()

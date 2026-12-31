@@ -8,8 +8,8 @@ import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-reco
 import {
   getRepoExecutionHostId,
   getWorktreeExecutionHostId
-} from '../../../../../../shared/execution-host/execution-host'
-import type { GroupHeaderRow } from '../../../../../../shared/sidebar-list/row-types'
+} from '#shared/execution-host/execution-host'
+import type { GroupHeaderRow } from '#shared/sidebar-list/row-types'
 import {
   worktreeActivityFields,
   selectWorktreeActivityStatus

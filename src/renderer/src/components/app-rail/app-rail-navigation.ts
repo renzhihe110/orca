@@ -84,12 +84,6 @@ export function returnToTerminalView(store: RailNavigationStore): void {
   }
 }
 
-export function isWorkspacesRailItemActive(
-  state: Parameters<typeof isListRailItemActive>[0]
-): boolean {
-  return isListRailItemActive(state, 'workspaces')
-}
-
 export type ListRailItemId = 'bots' | 'workspaces' | 'activity'
 
 const LIST_RAIL_ITEM_BODY: Record<ListRailItemId, UISlice['sidebarBody']> = {

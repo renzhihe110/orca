@@ -8,7 +8,7 @@ import type {
 import type { PreloadApi } from '../../api-types'
 import type { AgentType } from '../../../shared/agent-status/contracts/agent-status-types'
 import type { GrokTranscriptLookup } from '../../../shared/native-chat/grok-transcript-lookup'
-import type { NativeChatPromptEnhancementResult } from '../../../shared/native-chat/input/composer/native-chat-prompt-enhancement'
+import type { NativeChatPromptEnhancementResult } from '#shared/native-chat/input/composer/native-chat-prompt-enhancement'
 import {
   NATIVE_CHAT_VISUAL_GUEST_THEME_PUBLISH,
   type NativeChatVisualTheme

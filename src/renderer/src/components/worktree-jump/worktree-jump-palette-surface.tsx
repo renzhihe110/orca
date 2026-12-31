@@ -56,8 +56,7 @@ export function WorktreeJumpPaletteSurface({
   // Task sources may still answer: say so now instead of implying nothing matched.
   const awaitingTaskResults = resultCount === 0 && controller.taskSearchPending
   // The create-worktree row offers a next step without counting as a search match.
-  const showEmptyState =
-    !hasMatches && !showLoadingSkeleton && !awaitingTaskResults && !controller.taskSourceUrl
+  const showEmptyState = !hasMatches && !showLoadingSkeleton && !awaitingTaskResults
   const { scoped, botsEnabled } = controller.botScope
   const resultSummary = scoped
     ? t('bots.palette.scopedStatus', 'Showing only bots. {{count}} results found.', {

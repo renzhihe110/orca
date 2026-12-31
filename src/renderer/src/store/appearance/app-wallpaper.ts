@@ -1,16 +1,16 @@
-import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
-import type { Wallpaper } from '../../../../shared/config-transfer/types'
+import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
+import type { Wallpaper } from '#shared/config-transfer/types'
 import { create } from 'zustand'
 import {
   committedTransaction,
   indexedDbConnection,
   settledRequest
 } from '@/app-shell/storage/indexeddb-connection'
-import { isRasterImagePreviewDimensions } from '../../../../shared/file-preview/raster-image-preview-limits'
+import { isRasterImagePreviewDimensions } from '#shared/file-preview/raster-image-preview-limits'
 import {
   PLUGIN_IMAGE_MIME,
   readStaticRasterImageHeader
-} from '../../../../shared/plugins/images/plugin-image-format'
+} from '#shared/plugins/images/plugin-image-format'
 
 const STORE = 'wallpaper'
 const DEFAULT_SHADE_OPACITY = 65

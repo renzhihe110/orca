@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { Plan, Change } from '../../shared/config-transfer/types'
+import type { Plan, Change } from '#shared/config-transfer/types'
 
 // Each desktop sender can confirm only a subset of its most recent, validated preview.
 export function reviewCache() {

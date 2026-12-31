@@ -1,4 +1,4 @@
-import type { TransferApi } from '../../../shared/config-transfer/types'
+import type { TransferApi } from '#shared/config-transfer/types'
 import type { AgentCliAutoUpdateState } from '../../../shared/updater/agent-cli-update-mode'
 import { ipcRenderer } from 'electron'
 import { subscribeToIpc } from '../subscribe-to-ipc'

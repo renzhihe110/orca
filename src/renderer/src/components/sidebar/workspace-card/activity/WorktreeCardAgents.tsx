@@ -8,7 +8,7 @@ import { SUMMARY_STATE_ORDER } from '@/lib/agent-status/presentation/agent-summa
 import { Button } from '@/components/ui/button'
 import type { AgentStatusProjection } from '@/store/slices/agent-status/projection/agent-status-projection'
 import { resolveRowProgramStatus } from '@/lib/program-status/agent-row-presentation'
-import { agentRowDisplayDotState } from '../../../../../../shared/agent-row-dot-state'
+import { agentRowDisplayDotState } from '#shared/agent-row-dot-state'
 import { taskActivityTime } from '@/lib/workspace/activity/worktree-title-derived-agent-rows'
 import { useNow } from '@/lib/window-activity/use-now'
 import { useAgentPresentation } from './useWorktreeAgentRows'

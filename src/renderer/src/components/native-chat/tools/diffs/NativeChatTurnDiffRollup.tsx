@@ -8,7 +8,7 @@ import { NATIVE_CHAT_TURN_DIFF_SETTING_SECTION_ID } from '../../../settings/chat
 import { DiffLineCounts } from '../../../right-sidebar/source-control/listing/diff-line-counts'
 import { NativeChatDiffCard } from './NativeChatDiffCard'
 import { warmNativeChatDiffCard } from './native-chat-diff-card-body-preload'
-import { nativeChatFileType } from '../../../../../../shared/native-chat/attachments/native-chat-text-attachment-references'
+import { nativeChatFileType } from '#shared/native-chat/attachments/native-chat-text-attachment-references'
 import { NativeChatFileCard } from '../../files/NativeChatFileCard'
 import { useNativeChatChangedFileOpen } from '../../files/use-native-chat-changed-file-open'
 import { useNativeChatFileOpen } from '../../links/actions/native-chat-link-click-context'

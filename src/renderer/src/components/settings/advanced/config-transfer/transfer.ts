@@ -1,4 +1,4 @@
-import { createNonSecureContextUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
+import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
 import type {
   Change,
   Metadata,
@@ -7,13 +7,14 @@ import type {
   TransferApi,
   Values,
   Wallpaper
-} from '../../../../../../shared/config-transfer/types'
-import { same } from '../../../../../../shared/config-transfer/types'
+} from '#shared/config-transfer/types'
+import { same } from '#shared/config-transfer/types'
 import {
-  indexedDbConnection,
-  committedTransaction,
-  settledRequest
-} from '@/app-shell/storage/indexeddb-connection'
+  history,
+  profileId,
+  saveHistory,
+  type Backup
+} from '@/app-shell/storage/config-transfer-history'
 import {
   replaceWallpaper,
   sameWallpaper,
@@ -23,7 +24,6 @@ import {
 import { appStoreActions } from '@/store/actions'
 
 type ImageChange = { before: Wallpaper; after: Wallpaper }
-type Backup = { id: string; changes: Change[]; image?: ImageChange }
 export type Preview = Plan & {
   meta?: Metadata
   image?: ImageChange
@@ -31,34 +31,6 @@ export type Preview = Plan & {
   profile: string
   keyToken?: string
 }
-type History = { pending?: Backup; last?: Backup }
-
-let connection: (() => Promise<IDBDatabase>) | undefined
-async function historyDatabase(): Promise<IDBDatabase> {
-  connection ??= indexedDbConnection(indexedDB, 'orca-config-transfer', 1, (db) =>
-    db.createObjectStore('history')
-  )
-  return connection()
-}
-
-async function profileId(): Promise<string> {
-  return (await window.api.orcaProfiles.list()).activeProfileId
-}
-
-export async function history(profile = ''): Promise<History> {
-  const id = profile || (await profileId())
-  const db = await historyDatabase()
-  return (await settledRequest(db.transaction('history').objectStore('history').get(id))) ?? {}
-}
-
-// The journal is separate from profile recovery, which also replaces repositories and sessions.
-async function saveHistory(profile: string, state: History): Promise<void> {
-  const db = await historyDatabase()
-  const transaction = db.transaction('history', 'readwrite', { durability: 'strict' })
-  transaction.objectStore('history').put(state, profile)
-  await committedTransaction(transaction)
-}
-
 export async function exportConfig(api: TransferApi, sections: Section[]): Promise<boolean> {
   const settings = await api.profile({ action: 'read', sections })
   const wallpaper = sections.includes('wallpaper') ? await wallpaperSnapshot() : undefined

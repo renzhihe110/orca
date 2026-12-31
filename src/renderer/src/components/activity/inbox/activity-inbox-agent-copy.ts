@@ -1,6 +1,6 @@
 import type { Translate } from '@/i18n/use-translate'
 import type { ActivityInboxEntry } from './activity-inbox-entries'
-import { markdownPlainText } from '../../../../../shared/markdown/markdown-plain-text'
+import { markdownPlainText } from '#shared/markdown/markdown-plain-text'
 import {
   activityThreadRowCopy,
   threadAgentStateLabel

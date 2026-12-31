@@ -1,19 +1,18 @@
 import {
   parseCustomTerminalThemeSelection,
   MAX_TERMINAL_CUSTOM_THEMES
-} from '../../shared/terminal-themes/terminal-custom-themes'
-import { getDefaultSettings } from '../../shared/orca-profiles/constants'
-import { normalizeSourceControlAiSettings } from '../../shared/source-control/ai/settings/source-control-ai-settings'
-import type { GlobalSettings } from '../../shared/settings/global-settings-types'
+} from '#shared/terminal-themes/terminal-custom-themes'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
+import { normalizeSourceControlAiSettings } from '#shared/source-control/ai/settings/source-control-ai-settings'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import {
   record,
   same,
   type ProfileRequest,
   type Plan,
   type Values
-} from '../../shared/config-transfer/types'
+} from '#shared/config-transfer/types'
 import type { Store } from '../persistence/loading-store/store'
-import type { SettingsSetHostEffects } from '../ipc/settings/settings-set-handler'
 import { getLeaf, palettes, portableFields, setLeaf } from './fields'
 import { reviewCache } from './review'
 
@@ -93,7 +92,15 @@ export async function transferProfile(
   store: Store,
   sender: number,
   request: ProfileRequest,
-  effects: SettingsSetHostEffects
+  effects: {
+    onThemeChanged?: (theme: GlobalSettings['theme']) => void
+    applySideEffects?: (args: {
+      store: Store
+      sanitizedArgs: Partial<GlobalSettings>
+      before: GlobalSettings
+      result: GlobalSettings
+    }) => Promise<void> | void
+  }
 ): Promise<Values | Plan | boolean> {
   const current = store.getSettings()
   if (request.action === 'read') {

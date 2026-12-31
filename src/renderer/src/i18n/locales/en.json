@@ -1,5 +1,6 @@
 {
   "configTransfer": {
+    "version": "Orca {{version}}",
     "stale": "Settings changed after preview. Close and preview again.",
     "on": "On",
     "off": "Off",
@@ -24486,7 +24487,6 @@
         "agent": "Background agent",
         "workflow": "Background workflow",
         "command": "Background command",
-        "commandFailed": "Command failed",
         "monitor": "Background monitor",
         "task": "Background task",
         "outputFile": "Output: {{value0}}",

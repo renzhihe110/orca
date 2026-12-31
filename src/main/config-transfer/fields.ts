@@ -1,14 +1,14 @@
-import type { GlobalSettings } from '../../shared/settings/global-settings-types'
-import { UI_LANGUAGE_NATIVE_NAMES } from '../../shared/i18n/ui-language'
-import { HEX_COLOR_RE } from '../../shared/color/color-validation'
-import { normalizeTerminalCustomThemes } from '../../shared/terminal-themes/terminal-custom-themes'
-import { record, type Section, type Values } from '../../shared/config-transfer/types'
-import { isTuiAgent } from '../../shared/agent-launch/catalog/tui-agent-config'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import { UI_LANGUAGE_NATIVE_NAMES } from '#shared/i18n/ui-language'
+import { HEX_COLOR_RE } from '#shared/color/color-validation'
+import { normalizeTerminalCustomThemes } from '#shared/terminal-themes/terminal-custom-themes'
+import { record, sections, type Section, type Values } from '#shared/config-transfer/types'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import {
   getCommitMessageAgentSpec,
   supportsPromptEnhancement
-} from '../../shared/source-control/ai/generation/commit-message-agent-spec'
-import { getAgentSessionOptionLaunchCatalog } from '../../shared/agent-session/options/agent-session-option-catalog'
+} from '#shared/source-control/ai/generation/commit-message-agent-spec'
+import { getAgentSessionOptionLaunchCatalog } from '#shared/agent-session/options/agent-session-option-catalog'
 
 type Check = (value: unknown) => boolean
 const bool: Check = (v) => typeof v === 'boolean'
@@ -27,7 +27,7 @@ const opacity = range(0, 1)
 const ligatures = choice('auto', 'on', 'off')
 
 // A new upstream preference stays private until an explicit validator is added here.
-const groups = {
+const groups: Partial<Record<Section, Partial<Record<keyof GlobalSettings, Check>>>> = {
   appearance: {
     theme: choice('system', 'dark', 'light'),
     uiLanguage: choice(...Object.keys(UI_LANGUAGE_NATIVE_NAMES)),
@@ -102,17 +102,20 @@ const groups = {
     showPinnedWorktreesInGroups: bool,
     ctrlTabOrderMode: choice('mru', 'sequential')
   }
-} satisfies Partial<Record<Section, Partial<Record<keyof GlobalSettings, Check>>>>
+}
 
 type Field = { section: Section; path: string[]; check: Check }
 const fields = new Map<string, Field>()
 function add(section: Section, path: string[], check: Check): void {
   fields.set(path.map(encodeURIComponent).join('/'), { section, path, check })
 }
-for (const [section, entries] of Object.entries(groups)) {
-  // The entries above are checked against Section at declaration.
+for (const section of sections) {
+  const entries = groups[section]
+  if (!entries) {
+    continue
+  }
   for (const [key, check] of Object.entries(entries)) {
-    add(section as Section, [key], check)
+    add(section, [key], check)
   }
 }
 for (const [key, check] of Object.entries({

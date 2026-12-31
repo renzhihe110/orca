@@ -1,5 +1,6 @@
 {
   "configTransfer": {
+    "version": "Orca {{version}}",
     "stale": "预览后配置已更改，请关闭窗口并重新预览。",
     "on": "开启",
     "off": "关闭",
@@ -23219,7 +23220,6 @@
         "agent": "后台智能体",
         "workflow": "后台工作流程",
         "command": "后台命令",
-        "commandFailed": "命令失败",
         "monitor": "后台监控任务",
         "task": "后台任务",
         "outputFile": "输出：{{value0}}",

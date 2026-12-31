@@ -58,7 +58,14 @@ function useRailCaption(itemId: AppRailItemId, label: string): string {
       return t('appRail.shortReveal', 'Locate')
     case 'more':
       return t('appRail.more', 'More')
-    default:
+    case 'account':
+    case 'activity':
+    case 'artifacts':
+    case 'bots':
+    case 'customize':
+    case 'plugins':
+    case 'skills':
+    case 'tasks':
       return label
   }
 }

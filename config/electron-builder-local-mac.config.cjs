@@ -11,7 +11,7 @@ module.exports = {
   ...config,
   // Local staging may contain system symlinks, old installers and private dev state.
   files: [
-    ...config.files,
+    ...(Array.isArray(config.files) ? config.files : [config.files]),
     '!.planning-with-files{,/**/*}',
     '!dist{,/**/*}',
     '!out/dev-instance.json',

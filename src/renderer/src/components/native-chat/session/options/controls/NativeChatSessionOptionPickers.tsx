@@ -29,13 +29,15 @@ import {
   runSessionOptionSurfaceCall,
   withPendingValue
 } from './native-chat-session-option-surface-call'
-import { steppedEffortLevel } from '#shared/native-chat/input/session-options/native-chat-effort-levels'
+import {
+  effortSliderLevels,
+  steppedEffortLevel
+} from '#shared/native-chat/input/session-options/native-chat-effort-levels'
 import { useEffortLabel } from './NativeChatEffortLabel'
 import { NativeChatModelCombobox } from './NativeChatModelCombobox'
 import { useNativeChatPickerFocusReturn } from '../../../composer/focus/native-chat-picker-focus-return'
 import { NativeChatSessionOptionRows } from './NativeChatSessionOptionRows'
 import { NativeChatEffortSegments } from './NativeChatEffortSegments'
-import { effortSliderLevels } from '#shared/native-chat/input/session-options/native-chat-effort-levels'
 import { NativeChatSessionOptionWriteGroup } from './NativeChatSessionOptionWriteGroup'
 import { NativeChatSessionOptionPickerTrigger } from './NativeChatSessionOptionPickerTrigger'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'

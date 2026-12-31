@@ -188,13 +188,30 @@ export function writeActivePlatformSection(
   fallbackOverrides: KeybindingOverrides = {},
   options: KeybindingReadOptions = {}
 ): KeybindingFileSnapshot {
-  const keybindingPlatform = getKeybindingPlatform(platform)
   const readResult = readJsonDocument(path)
   if (!readResult.document) {
     // Never overwrite an unreadable user-owned file; callers surface or retry the error.
     throw new Error(readResult.error ?? 'Could not read keybindings file.')
   }
-  const document = { ...readResult.document }
+  const contents = serializeActivePlatformSection(
+    readResult.document,
+    platform,
+    fallbackCommonOverrides,
+    mutateActivePlatform
+  )
+  writeCanonicalOpenCodePluginAtomically(path, contents, 1)
+  return readKeybindingFile(path, platform, defaultOverrides, fallbackOverrides, options)
+}
+
+// Imports and interactive edits must retain the same common and inactive platform bindings.
+export function serializeActivePlatformSection(
+  source: JsonObject,
+  platform: NodeJS.Platform,
+  fallbackCommonOverrides: KeybindingOverrides,
+  mutateActivePlatform: (activePlatform: JsonObject) => void
+): string {
+  const keybindingPlatform = getKeybindingPlatform(platform)
+  const document = { ...source }
   const common = isJsonObject(document.keybindings)
     ? { ...document.keybindings }
     : { ...fallbackCommonOverrides }
@@ -204,9 +221,8 @@ export function writeActivePlatformSection(
     }
   }
   const platforms = isJsonObject(document.platforms) ? { ...document.platforms } : {}
-  const activePlatform = isJsonObject(platforms[keybindingPlatform])
-    ? { ...(platforms[keybindingPlatform] as JsonObject) }
-    : {}
+  const current = platforms[keybindingPlatform]
+  const activePlatform = isJsonObject(current) ? { ...current } : {}
   mutateActivePlatform(activePlatform)
   document.migrations = {
     ...(isJsonObject(document.migrations) ? document.migrations : {}),
@@ -222,8 +238,7 @@ export function writeActivePlatformSection(
     win32: isJsonObject(platforms.win32) ? platforms.win32 : {},
     [keybindingPlatform]: activePlatform
   }
-  writeCanonicalOpenCodePluginAtomically(path, serializeJsonDocument(document), 1)
-  return readKeybindingFile(path, platform, defaultOverrides, fallbackOverrides, options)
+  return serializeJsonDocument(document)
 }
 
 export function writeKeybindingOverride(

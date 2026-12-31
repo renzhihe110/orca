@@ -8,9 +8,9 @@ import type { StructuredChatNamingDeps } from './structured-chat-naming-types'
 import {
   clampConversationNameFirstPrompt,
   conversationNameSeed
-} from '../../../shared/source-control/ai/generation/conversation-name-generation'
-import { hasStructuredChatPromptText } from '../../../shared/agent-session/requests/structured-agent-session-first-prompt'
-import { readAgentSessionContinuationSourceTitle } from '../../../shared/agent-session/conversation-context/agent-session-continuation-source-title'
+} from '#shared/source-control/ai/generation/conversation-name-generation'
+import { hasStructuredChatPromptText } from '#shared/agent-session/requests/structured-agent-session-first-prompt'
+import { readAgentSessionContinuationSourceTitle } from '#shared/agent-session/conversation-context/agent-session-continuation-source-title'
 import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 
