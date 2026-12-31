@@ -3840,6 +3840,49 @@ html.native-shell .app-layout[data-landing] > .app-shell-frame > [data-floating-
   box-shadow: none;
 }
 
+/* Keep selection visible even when the workspace tint completely covers the usual wash. */
+[data-worktree-tinted] {
+  --card-original-fg: var(--foreground);
+  --card-original-muted: var(--muted-foreground);
+  --card-original-sidebar-fg: var(--worktree-sidebar-foreground);
+  --card-ink: contrast-color(var(--card-tint-base));
+}
+
+@supports (color: contrast-color(white)) {
+  [data-worktree-tinted] > .worktree-card-content {
+    --foreground: var(--card-ink);
+    --muted-foreground: var(--card-ink);
+    --worktree-sidebar-foreground: var(--card-ink);
+    --sidebar-foreground: var(--card-ink);
+    color: var(--card-ink);
+  }
+
+  /* Task rows with their own opaque state surfaces keep their theme's foreground pair. */
+  [data-worktree-tinted]
+    .worktree-agent-row-hover:is(
+      :hover,
+      [data-focused-agent-pane='true'],
+      [data-agent-row-attention],
+      [data-agent-row-menu-open]
+    ) {
+    --foreground: var(--card-original-fg);
+    --muted-foreground: var(--card-original-muted);
+    --worktree-sidebar-foreground: var(--card-original-sidebar-fg);
+    --sidebar-foreground: var(--card-original-sidebar-fg);
+    color: var(--card-original-sidebar-fg);
+  }
+}
+
+[data-worktree-tinted]:hover {
+  outline: 1px solid color-mix(in srgb, var(--card-ink) 35%, transparent);
+  outline-offset: -1px;
+}
+
+[data-worktree-tinted]:is([data-worktree-card-active], [data-worktree-card-selected]) {
+  outline: 2px solid color-mix(in srgb, var(--card-ink) 65%, transparent);
+  outline-offset: -2px;
+}
+
 /* Active and selected cards already use box-shadow. */
 :not([data-agent-row-menu-scope]) > [data-worktree-card-surface][data-worktree-card-menu-open] {
   outline: 1px solid color-mix(in oklab, var(--worktree-sidebar-ring) 60%, transparent);

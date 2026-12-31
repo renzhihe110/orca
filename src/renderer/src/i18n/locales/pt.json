@@ -15773,6 +15773,8 @@
           "modalInstallDescription": "Instale a skill do Linear para seus agentes."
         },
         "WorktreeContextMenu": {
+          "backgroundColor": "Fundo do espaço de trabalho",
+          "backgroundOpacity": "Opacidade",
           "c39c37676a": "Crie um grupo e mova este projeto para dentro dele.",
           "6664418e98": "Novo Grupo de Projeto",
           "e091caab15": "O projeto não pôde ser encontrado",

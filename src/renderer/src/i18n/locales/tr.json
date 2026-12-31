@@ -10057,6 +10057,8 @@
           "livePorts_one": "{{count}} etkin port"
         },
         "WorktreeContextMenu": {
+          "backgroundColor": "Çalışma alanı arka planı",
+          "backgroundOpacity": "Opaklık",
           "c39c37676a": "Bir grup oluşturun ve bu projeyi içine taşıyın.",
           "6664418e98": "Yeni Proje Grubu",
           "e091caab15": "Proje bulunamadı",

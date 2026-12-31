@@ -49,10 +49,13 @@ export type WorktreeContextMenuProps = {
   onLifecycleComplete?: () => void
   /** The row stands for a workspace open in another window: alone, its menu only shows it or brings it back. */
   windowMarker?: boolean
+  /** Standalone thread and tab rows also use this menu, but have no workspace surface. */
+  showBackgroundPicker?: boolean
 }
 
 export function useWorktreeContextMenuModel({
   worktree,
+  showBackgroundPicker = false,
   children,
   contentClassName,
   selectedWorktrees,
@@ -352,6 +355,7 @@ export function useWorktreeContextMenuModel({
   )
 
   return {
+    showBackgroundPicker,
     ...commands,
     showsUnread,
     activeContextWorktrees,

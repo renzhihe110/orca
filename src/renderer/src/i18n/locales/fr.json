@@ -9723,6 +9723,8 @@
           "livePorts_many": "{{count}} ports actifs"
         },
         "WorktreeContextMenu": {
+          "backgroundColor": "Fond de l’espace de travail",
+          "backgroundOpacity": "Opacité",
           "c39c37676a": "Créez un groupe et déplacez-y ce projet.",
           "6664418e98": "Nouveau groupe de projets",
           "e091caab15": "Le projet est introuvable",

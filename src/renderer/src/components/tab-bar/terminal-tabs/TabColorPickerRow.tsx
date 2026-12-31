@@ -2,7 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { ContextMenuItem } from '@/components/ui/context-menu'
 import { motionSafeScrollBehavior } from '@/hooks/theme/usePrefersReducedMotion'
-import { translate } from '@/i18n/i18n'
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
+import { MENU_COLORS } from '@/components/ui/menu-colors'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { bindTabStripContentResizeObservers } from '../strip/tab-strip-content-resize-observers'
@@ -17,70 +18,7 @@ const SWATCH_STEP_PX = 24
 const EDGE_CLEARANCE_PX = 22
 const TRACK_INSET_PX = 4
 
-const TAB_COLORS = [
-  {
-    get label() {
-      return translate('auto.components.tab.bar.SortableTabContextMenu.20baa43c05', 'None')
-    },
-    value: null
-  },
-  {
-    get label() {
-      return translate('auto.components.tab.bar.SortableTabContextMenu.cb3eadefd2', 'Blue')
-    },
-    value: '#3b82f6'
-  },
-  {
-    get label() {
-      return translate('auto.components.tab.bar.SortableTabContextMenu.c2d8b0991f', 'Purple')
-    },
-    value: '#a855f7'
-  },
-  {
-    get label() {
-      return translate('auto.components.tab.bar.SortableTabContextMenu.03cf6dab1a', 'Pink')
-    },
-    value: '#ec4899'
-  },
-  {
-    get label() {
-      return translate('auto.components.tab.bar.SortableTabContextMenu.620aec6729', 'Red')
-    },
-    value: '#ef4444'
-  },
-  {
-    get label() {
-      return translate('auto.components.tab.bar.SortableTabContextMenu.a47629b3cf', 'Orange')
-    },
-    value: '#f97316'
-  },
-  {
-    get label() {
-      return translate('auto.components.tab.bar.SortableTabContextMenu.69682e2ce4', 'Yellow')
-    },
-    value: '#eab308'
-  },
-  {
-    get label() {
-      return translate('auto.components.tab.bar.SortableTabContextMenu.be905e9b0a', 'Green')
-    },
-    value: '#22c55e'
-  },
-  {
-    get label() {
-      return translate('auto.components.tab.bar.SortableTabContextMenu.845576bed1', 'Teal')
-    },
-    value: '#14b8a6'
-  },
-  {
-    get label() {
-      return translate('auto.components.tab.bar.SortableTabContextMenu.7703990447', 'Gray')
-    },
-    value: '#9ca3af'
-  }
-] as const
-
-type TabColorEntry = (typeof TAB_COLORS)[number]
+type TabColorEntry = (typeof MENU_COLORS)[number]
 
 function ColorStripEdgeButton({
   direction,
@@ -116,13 +54,17 @@ function ColorStripEdgeButton({
 }
 
 export function TabColorPickerRow({
+  dropdownLabel,
   selectedColor,
   onSelectColor
 }: {
+  /** Dropdowns keep the menu open for further adjustments. */
+  dropdownLabel?: string
   selectedColor: string | null | undefined
   onSelectColor: (color: string | null) => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const Swatch = dropdownLabel ? DropdownMenuItem : ContextMenuItem
   const rowRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const wheelDestinationRef = useRef<number | null>(null)
@@ -181,7 +123,7 @@ export function TabColorPickerRow({
     if (!track) {
       return
     }
-    const selectedIndex = TAB_COLORS.findIndex((color) => color.value === (selectedColor ?? null))
+    const selectedIndex = MENU_COLORS.findIndex((color) => color.value === (selectedColor ?? null))
     if (selectedIndex !== -1) {
       revealSwatch(selectedIndex, true)
     }
@@ -258,7 +200,7 @@ export function TabColorPickerRow({
     }
   }
 
-  const activeColor = TAB_COLORS.find((color) => color.value === (selectedColor ?? null)) ?? null
+  const activeColor = MENU_COLORS.find((color) => color.value === (selectedColor ?? null)) ?? null
   const displayedLabel = hoveredColor
     ? hoveredColor.label
     : activeColor?.value
@@ -270,7 +212,8 @@ export function TabColorPickerRow({
     <div ref={rowRef} className="w-0 min-w-full px-2.5 pt-1.5 pb-1">
       <div className="mb-1 flex items-center justify-between gap-2">
         <span className="text-2xs font-semibold text-muted-foreground">
-          {t('auto.components.tab.bar.SortableTabContextMenu.35e8892fd0', 'Tab Color')}
+          {dropdownLabel ??
+            t('auto.components.tab.bar.SortableTabContextMenu.35e8892fd0', 'Tab Color')}
         </span>
         {displayedLabel ? (
           <span
@@ -302,10 +245,10 @@ export function TabColorPickerRow({
             getTabStripScrollMaskClassName(overflow)
           )}
         >
-          {TAB_COLORS.map((color, index) => {
+          {MENU_COLORS.map((color, index) => {
             const isSelected = (selectedColor ?? null) === color.value
             return (
-              <ContextMenuItem
+              <Swatch
                 key={color.value ?? 'none'}
                 variant="swatch"
                 aria-label={color.label}
@@ -323,14 +266,17 @@ export function TabColorPickerRow({
                   }
                 }}
                 onBlur={() => setHoveredColor((current) => (current === color ? null : current))}
-                onSelect={() => {
+                onSelect={(event) => {
+                  if (dropdownLabel) {
+                    event.preventDefault()
+                  }
                   onSelectColor(color.value)
                 }}
               >
                 {color.value === null ? (
                   <span className="absolute block h-px w-3 rotate-45 bg-muted-foreground/80" />
                 ) : null}
-              </ContextMenuItem>
+              </Swatch>
             )
           })}
         </div>

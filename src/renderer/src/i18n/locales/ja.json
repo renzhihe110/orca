@@ -8703,6 +8703,8 @@
           "livePorts_one": "稼働中のポート {{count}} 個"
         },
         "WorktreeContextMenu": {
+          "backgroundColor": "ワークスペースの背景色",
+          "backgroundOpacity": "不透明度",
           "c39c37676a": "グループを作成し、このプロジェクトをそのグループに移動します。",
           "6664418e98": "新規プロジェクトグループ",
           "e091caab15": "プロジェクトが見つかりませんでした",

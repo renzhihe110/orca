@@ -10083,6 +10083,8 @@
           "livePorts_one": "{{count}} 個作用中的連接埠"
         },
         "WorktreeContextMenu": {
+          "backgroundColor": "工作區背景色",
+          "backgroundOpacity": "不透明度",
           "c39c37676a": "建立一個群組並將該專案移入其中。",
           "6664418e98": "新專案群組",
           "e091caab15": "找不到該專案",

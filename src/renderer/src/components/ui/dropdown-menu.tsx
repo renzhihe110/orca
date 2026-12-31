@@ -22,6 +22,7 @@ import {
   MENU_ITEM_INDICATOR_CLASS,
   MENU_LABEL_CLASS,
   MENU_SHORTCUT_CLASS,
+  MENU_SWATCH_ITEM_CLASS,
   MENU_SUB_TRIGGER_CHEVRON_CLASS,
   MenuDensityProvider,
   menuIndicatorItemVariants,
@@ -157,6 +158,7 @@ function DropdownMenuItem({
   variant?:
     | 'default'
     | 'destructive'
+    | 'swatch'
     | 'launch'
     | 'combobox'
     | 'switch'
@@ -173,7 +175,9 @@ function DropdownMenuItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        menuItemVariants({ density: rowDensity, menu: 'dropdown' }),
+        variant === 'swatch'
+          ? MENU_SWATCH_ITEM_CLASS
+          : menuItemVariants({ density: rowDensity, menu: 'dropdown' }),
         'data-[variant=combobox]:h-8 data-[variant=combobox]:px-2.5 data-[variant=combobox]:py-0',
         'data-[variant=create]:rounded-[7px] data-[variant=create]:px-2 data-[variant=create]:py-1.5 data-[variant=create]:text-[12px] data-[variant=create]:leading-5 data-[variant=create]:font-medium',
         'data-[variant=account-row]:min-h-9 data-[variant=account-row]:rounded-[8px] data-[variant=account-row]:focus:bg-transparent data-[variant=account-row]:data-[current=true]:bg-transparent dark:data-[variant=account-row]:focus:bg-transparent',

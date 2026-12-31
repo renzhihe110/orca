@@ -17,6 +17,7 @@ import type { WorktreeContextMenuModel } from './use-worktree-context-menu-model
 import { WorktreeStatusMenuItems } from '../../workspace-status/presentation/WorktreeStatusMenuItems'
 import { WorktreeWslHostStartMenuItem } from '../../workspace-card/host/WorktreeWslHostStartMenuItem'
 import { WorktreeContextMenuOverlays } from './WorktreeContextMenuOverlays'
+import { WorktreeBackgroundPicker } from './WorktreeBackgroundPicker'
 import { WorktreeNotificationMuteMenuItem } from './WorktreeNotificationMuteMenuItem'
 import { WorktreeWindowMenuItems } from './WorktreeWindowMenuItems'
 import { WorktreeBatchWindowMenuItems } from './WorktreeBatchWindowMenuItems'
@@ -230,6 +231,17 @@ export function WorktreeContextMenuPopup({
                   )}
                 </>
               )}
+              {model.showBackgroundPicker &&
+                !isMultiContext &&
+                !openedFromAgentRow &&
+                !agentRow &&
+                !isDeleting && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <WorktreeBackgroundPicker worktree={worktree} />
+                    <DropdownMenuSeparator />
+                  </>
+                )}
               {isThreadHome ? null : (
                 <WorktreeStatusMenuItems
                   contextWorkspaceStatus={contextWorkspaceStatus}

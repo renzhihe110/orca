@@ -2,6 +2,7 @@ import React from 'react'
 import { BOT_ROW_END_CLASS_NAME } from '@/components/bots/sidebar/rows/BotRowText'
 import { LoaderCircle } from 'lucide-react'
 
+import { useWorktreeBackground } from './worktree-background'
 import { cn } from '@/lib/class-names'
 import { WINDOW_MARKER_ROW_SURFACE_CLASS_NAME } from '@/components/window-ownership/WindowMarkerBadge'
 import WorktreeContextMenu from '../../workspace-actions/context-menu/WorktreeContextMenu'
@@ -95,6 +96,31 @@ function UnifiedCard({ card }: CardSurfaceProps): React.JSX.Element {
   )
 }
 
+function useCardSurfaceStyle(
+  card: WorktreeCardController,
+  cardStyle: React.CSSProperties | undefined,
+  isWindowMarker: boolean
+) {
+  const { color, opacity } = useWorktreeBackground(card.worktree)
+  const tinted =
+    color &&
+    opacity > 0 &&
+    !card.tab &&
+    !isWindowMarker &&
+    !card.isLineageDropTarget &&
+    !card.titleRenaming
+  // Layer over navigation's live background so hover and active paint can still change.
+  const surfaceStyle = tinted
+    ? {
+        ...cardStyle,
+        backgroundImage: 'linear-gradient(var(--card-tint), var(--card-tint))',
+        '--card-tint': `color-mix(in srgb, ${color} ${opacity}%, transparent)`,
+        '--card-tint-base': `color-mix(in srgb, ${color} ${opacity}%, var(--worktree-sidebar))`
+      }
+    : cardStyle
+  return { tinted, surfaceStyle }
+}
+
 function CardSurface({ card }: CardSurfaceProps): React.JSX.Element {
   const {
     worktree,
@@ -164,6 +190,7 @@ function CardSurface({ card }: CardSurfaceProps): React.JSX.Element {
       templateContent
     )
   const { cardStyle } = geometryFor(frame.statusLane)
+  const { tinted, surfaceStyle } = useCardSurfaceStyle(card, cardStyle, isWindowMarker)
   const titleOnlyCard = frame.singleLine
 
   const cardBody = (
@@ -224,7 +251,8 @@ function CardSurface({ card }: CardSurfaceProps): React.JSX.Element {
       onDragStart={!affiliateListMode && nativeDragEnabled ? handleDragStart : undefined}
       onDragEnd={!affiliateListMode && nativeDragEnabled ? handleDragEnd : undefined}
       aria-busy={isDeleting}
-      style={cardStyle}
+      data-worktree-tinted={tinted || undefined}
+      style={surfaceStyle}
     >
       {isDeleting && (
         <div className="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-background/50 backdrop-blur-[1px]">
@@ -260,6 +288,7 @@ function CardSurface({ card }: CardSurfaceProps): React.JSX.Element {
       onAssignWorkspaceStatus={onAssignWorkspaceStatus}
       onOpenChange={card.detailsHoverControl.setContextMenuOpen}
       windowMarker={isWindowMarker}
+      showBackgroundPicker={!card.tab}
     >
       {cardBody}
     </WorktreeContextMenu>
