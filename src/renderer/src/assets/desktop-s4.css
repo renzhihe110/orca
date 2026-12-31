@@ -378,11 +378,16 @@ html.dark
   --worktree-sidebar-active: color-mix(in srgb, var(--primary) 10%, var(--worktree-sidebar));
 }
 
-/* Cards without a leading status lane still indent their titles past the project name. */
+/* Pinned folders have no section key and keep their original inset. */
+[data-worktree-pinned-folder] {
+  --worktree-title-inset: calc(var(--spacing) * 5);
+}
+
+/* Align cards without a leading status lane with the project name. */
 [data-worktree-sidebar-grouping='repo']
   :where([data-worktree-id]:not([data-worktree-section-key='pinned']))
   [data-worktree-card-parent-content]:not(:has(> [data-worktree-card-status-slot])) {
-  padding-inline-start: calc(var(--spacing) * 5);
+  padding-inline-start: var(--worktree-title-inset, calc(var(--spacing) * 4));
 }
 
 /* Use the workspace's own tree as the nested conversation list. */

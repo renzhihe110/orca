@@ -150,6 +150,7 @@ export function renderFolderWorkspaceOption(args: {
       data-worktree-id={folderWorktree.id}
       data-worktree-host-identity={folderWorktreeIdentity}
       data-worktree-row-key={rowKey}
+      data-worktree-pinned-folder={pinned || undefined}
       data-worktree-window-marker={isWindowMarker ? 'true' : undefined}
       data-worktree-lineage-drop-row=""
       {...(vItem

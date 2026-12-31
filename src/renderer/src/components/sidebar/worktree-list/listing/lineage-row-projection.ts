@@ -135,7 +135,7 @@ export function buildLineageRowProjection(
           getWorktreeCardContentIndentDirect(isGrouped, row.groupDepth, row.depth) - surfaceInset
         )
       }
-      left += parent === null && groupBy === 'repo' && !isPinnedWorktreeRow(row) ? 16 : 0
+      left += parent === null && groupBy === 'repo' && !isPinnedWorktreeRow(row) ? 12 : 0
     }
     frames.push({
       parent,
